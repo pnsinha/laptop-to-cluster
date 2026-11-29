@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { resolveReleaseRefs } from '../../plugins/release-refs.mjs';
+import { REPOSITORY_URL } from '../../src/content/repository.mjs';
 
 const module3 = readFileSync('src/content/docs/guide/compose-to-hpc-translation.md', 'utf8');
 
@@ -18,12 +19,12 @@ describe('release-pinned learner links', () => {
 
   it('uses the token for the clone command on the run page', () => {
     const start = readFileSync('src/content/docs/start.mdx', 'utf8');
-    expect(start).toContain('git clone --branch @release https://github.com/pnsinha/laptop-to-cluster.git && cd laptop-to-cluster');
+    expect(start).toContain(`git clone --branch @release ${REPOSITORY_URL}.git && cd laptop-to-cluster`);
     expect(start).not.toMatch(/--branch v\d/);
   });
 
   it('points the Module 3 package README link at the current release, not v0.1.0', () => {
-    expect(module3).toContain('[package README](https://github.com/pnsinha/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/README.md)');
+    expect(module3).toContain(`[package README](${REPOSITORY_URL}/blob/@release/workflows/baseline-slurm-apptainer/README.md)`);
     expect(module3).not.toContain('blob/v0.1.0/workflows/baseline-slurm-apptainer/README.md');
   });
 

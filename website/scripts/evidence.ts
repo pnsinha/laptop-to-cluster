@@ -6,6 +6,7 @@ import {
 } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { z } from 'astro/zod';
+import { REPOSITORY_ALIASES, REPOSITORY_URL } from '../src/content/repository.mjs';
 import { parse as parseYaml } from 'yaml';
 import { applicabilityRecordSchema, type ApplicabilityRecord } from '../src/content/schema.js';
 
@@ -706,22 +707,25 @@ export function validateApplicabilityAgainstManifest(record: ApplicabilityRecord
 }
 
 /** The public repository whose releases the provenance entries cite. */
-export const REPOSITORY_URL = 'https://github.com/pnsinha/laptop-to-cluster';
-const sameRepository = (value: string) => {
-  const normalise = (url: string) => { try { const { hostname, pathname } = new URL(url); return `${hostname}${pathname}`.toLowerCase().replace(/\/+$/, '').replace(/\.git$/, ''); } catch { return url; } };
-  return normalise(value) === normalise(REPOSITORY_URL);
-};
+export { REPOSITORY_URL };
+const normaliseRepository = (url: string) => { try { const { hostname, pathname } = new URL(url); return `${hostname}${pathname}`.toLowerCase().replace(/\/+$/, '').replace(/\.git$/, ''); } catch { return url; } };
+/** True when `value` is the canonical repository address or one of its former addresses, ignoring case, a trailing slash and `.git`. */
+export const sameRepository = (value: string, addresses: readonly string[] = [REPOSITORY_URL, ...REPOSITORY_ALIASES]) =>
+  addresses.some((address) => normaliseRepository(value) === normaliseRepository(address));
 
 type RepositoryReference = { repository: string; release: string; path: string; integrity: string };
-type IntegrityOptions = { root: string; ci?: boolean; warn?: (message: string) => void };
+type IntegrityOptions = { root: string; ci?: boolean; warn?: (message: string) => void; addresses?: readonly string[] };
 
 /** For every reference that cites this repository, the sha256 of `git show <release>:<path>` must equal the recorded integrity.
  * A release that is not in this checkout is an error under CI and a warning elsewhere, where tags may not have been fetched. */
 function repositoryReferenceErrors(entries: Array<{ label: string; reference: RepositoryReference }>, options: IntegrityOptions): string[] {
-  const { root, ci = process.env.CI === 'true', warn = (message: string) => console.warn(`WARNING: ${message}`) } = options;
+  const { root, ci = process.env.CI === 'true', warn = (message: string) => console.warn(`WARNING: ${message}`), addresses } = options;
   const errors: string[] = [];
   for (const { label, reference } of entries) {
-    if (!sameRepository(reference.repository)) continue;
+    if (!sameRepository(reference.repository, addresses)) {
+      warn(`${label}: repository ${reference.repository} is not ${REPOSITORY_URL} or a listed alias, so its integrity was not checked; skipped`);
+      continue;
+    }
     const known = spawnSync('git', ['rev-parse', '--verify', '--quiet', `${reference.release}^{commit}`], { cwd: root, encoding: 'utf8' });
     if (known.status !== 0) {
       const message = `${label}: release ${reference.release} is not available in this checkout, so ${reference.path} cannot be checked against its recorded integrity (fetch the tags: git fetch --tags)`;

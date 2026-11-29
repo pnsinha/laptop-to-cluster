@@ -6,9 +6,10 @@ import accessibleTables from './plugins/accessible-tables.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { releaseRefs } from './plugins/release-refs.mjs';
 import { CURRENT_RECORD_PATH } from './src/content/current-record.ts';
+import { REPOSITORY_URL } from './src/content/repository.mjs';
 
 const ORIGIN = 'https://laptop-to-cluster.org';
-const REPOSITORY = 'https://github.com/pnsinha/laptop-to-cluster';
+const REPOSITORY = REPOSITORY_URL;
 
 /* github-light and github-dark are kept, except for the few colours that fall under 4.5:1 on the
    code surface (--surface in both themes). Those are swapped for a darker or lighter neighbour. */

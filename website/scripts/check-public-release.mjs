@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CANONICAL_ORIGIN, REDIRECT_HOSTS, resolveReleaseVersion } from './publication.mjs';
+import { REPOSITORY_URL } from '../src/content/repository.mjs';
 
 /** What a release must show publicly once it is live: the home page and every page the build lists in url-manifest.json answer anonymously. */
 export function publicReleasePlan(version, manifest) {
@@ -15,7 +16,7 @@ export function publicReleasePlan(version, manifest) {
 
 async function run() {
   const fallbackUrl = process.env.PAGES_DEV_FALLBACK_URL;
-  const repositoryUrl = process.env.REPOSITORY_URL ?? 'https://github.com/pnsinha/laptop-to-cluster';
+  const repositoryUrl = process.env.REPOSITORY_URL ?? REPOSITORY_URL;
   const releaseRecordPath = process.env.RELEASE_RECORD_PATH;
   const plan = publicReleasePlan(resolveReleaseVersion('.'), JSON.parse(readFileSync('dist/url-manifest.json', 'utf8')));
   const errors = [];
