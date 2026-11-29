@@ -6,9 +6,9 @@
 
 /** The canonical address of the public repository, without a trailing slash or `.git`.
  * @type {string} */
-export const REPOSITORY_URL = 'https://github.com/pnsinha/laptop-to-cluster';
+export const REPOSITORY_URL = 'https://github.com/hpc-native/laptop-to-cluster';
 
 /** Former addresses of the repository that still redirect to it. Empty until the repository moves.
  * Dated records and frozen workflows may keep citing these.
  * @type {string[]} */
-export const REPOSITORY_ALIASES = [];
+export const REPOSITORY_ALIASES = ['https://github.com/pnsinha/laptop-to-cluster'];

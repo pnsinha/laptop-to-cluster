@@ -8,9 +8,9 @@ l2c:
 <article>
 
 ## Report a problem
-- [Content or workflow defect](https://github.com/pnsinha/laptop-to-cluster/issues/new?template=defect.yml)
-- [Accessibility barrier](https://github.com/pnsinha/laptop-to-cluster/issues/new?template=accessibility.yml)
-- [Portability observation](https://github.com/pnsinha/laptop-to-cluster/issues/new?template=portability.yml)
+- [Content or workflow defect](https://github.com/hpc-native/laptop-to-cluster/issues/new?template=defect.yml)
+- [Accessibility barrier](https://github.com/hpc-native/laptop-to-cluster/issues/new?template=accessibility.yml)
+- [Portability observation](https://github.com/hpc-native/laptop-to-cluster/issues/new?template=portability.yml)
 
 ## Include a sanitized technical checklist
 - HPC center, scheduler, and container runtime, including relevant versions

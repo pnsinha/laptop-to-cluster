@@ -56,8 +56,10 @@ describe('repository address consistency', () => {
     for (const path of paths) {
       const name = relative(ROOT, path).split(sep).join('/');
       if (name === self.split(sep).join('/')) continue;
-      /* The frozen publication workflow and the dated applicability records keep the address they were written under. */
-      const frozen = name === '.github/workflows/publication.yml' || name.startsWith('website/src/content/applicability/');
+      /* The frozen publication workflow and the dated applicability records keep the address they were written under,
+         and the module that defines the address lists the former ones as aliases. */
+      const frozen = name === '.github/workflows/publication.yml' || name.startsWith('website/src/content/applicability/')
+        || name === 'website/src/content/repository.mjs';
       readFileSync(path, 'utf8').split('\n').forEach((line, index) => {
         const owners = [...line.matchAll(/github\.com\/([A-Za-z0-9-]+)\/laptop-to-cluster/gi)].map((match) => match[1].toLowerCase());
         const wrong = owners.filter((owner) => !(frozen ? allowed : new Set([current])).has(owner));
