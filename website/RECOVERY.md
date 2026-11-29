@@ -49,4 +49,8 @@ gh release create v0.2.0 --verify-tag --title v0.2.0 --generate-notes v0.2.0-art
 
 Do the same for every later release on the day it deploys. The steps to cut and approve a release are under "Releasing" in [`MAINTENANCE.md`](MAINTENANCE.md).
 
-Settings the workflows cannot enforce: the `production` environment needs a required reviewer, and `production-recovery` must be created with one before its first use.
+Settings the workflows cannot enforce:
+
+- The `production`, `production-recovery` and `preview` environments each need a required reviewer. Create each one, with its reviewer, before the first run that uses it: GitHub creates a missing environment on first use, with no protection.
+- The Cloudflare credentials belong in environment secrets, never in repository secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in all three environments, and `CLOUDFLARE_ZONE_ID` in `production`, where only the frozen `publication.yml` reads it. A job can then read them only after a reviewer approves it.
+- `L2C_BOUNDARY_PATTERN` stays a repository secret, because every `ci` run needs it. If the repository moves to an organization, make it an organization secret shared only with this repository, so that only organization owners can change it, and delete the repository secret: a repository secret with the same name would take precedence.

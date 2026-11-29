@@ -543,7 +543,23 @@ function workflowList(text, key) {
 export function workflowTagPatterns(text) {
   return workflowList(text, 'tags');
 }
-/** release.yml must gate production on the `production` environment, deploy only the validated artifact, and never expand ${{ }} inside a run: script. */
+/** The Cloudflare credentials are environment secrets. A job may read them only while it runs in one of these environments, each of which has a required reviewer. */
+export const CREDENTIAL_ENVIRONMENTS = ['preview', 'production', 'production-recovery'];
+const environmentName = (job) => (typeof job?.environment === 'string' ? job.environment : job?.environment?.name);
+/* A job reads the Cloudflare credentials if it names one (secrets.CLOUDFLARE_X or secrets['CLOUDFLARE_X']),
+   dumps every secret (toJSON(secrets)), or hands all of them to a reusable workflow (secrets: inherit). */
+const readsCredentials = (job) =>
+  /secrets(?:\.|\[\s*\\?['"])CLOUDFLARE_|toJSON\(\s*secrets\s*\)/i.test(JSON.stringify(job ?? {})) || job?.secrets === 'inherit';
+/** Every job in `text` that reads a CLOUDFLARE_ secret must run in a credential environment. */
+export function validateCredentialEnvironments(text, file) {
+  let workflow;
+  try { workflow = parseYaml(text); } catch (error) { return [diagnostic(file, 'yaml', 'CREDENTIAL-ENVIRONMENT', `does not parse: ${error.message}`)]; }
+  return Object.entries(workflow?.jobs ?? {})
+    .filter(([, job]) => readsCredentials(job) && !CREDENTIAL_ENVIRONMENTS.includes(environmentName(job)))
+    .map(([name]) => diagnostic(file, `jobs.${name}`, 'CREDENTIAL-ENVIRONMENT', `can read a Cloudflare secret outside the ${CREDENTIAL_ENVIRONMENTS.join(', ')} environments`));
+}
+
+/** release.yml must gate production on the `production` environment and previews on the `preview` environment, deploy only the validated artifact, and never expand ${{ }} inside a run: script. */
 export function validateReleaseWorkflow(text, file = '.github/workflows/release.yml') {
   const errors = [];
   const fail = (field, message) => errors.push(diagnostic(file, field, 'RELEASE-WORKFLOW', message));
@@ -560,8 +576,9 @@ export function validateReleaseWorkflow(text, file = '.github/workflows/release.
   const deployText = JSON.stringify(jobs.deploy ?? {});
   if (/--branch=preview/.test(deployText) || !/--branch=main/.test(deployText)) fail('jobs.deploy', 'production deploys to --branch=main only');
   const previewText = JSON.stringify(jobs['deploy-preview'] ?? {});
-  if (jobs['deploy-preview']?.environment === 'production' || /--branch=main/.test(previewText) || !/--branch=preview/.test(previewText)) fail('jobs.deploy-preview', 'a preview deploys to --branch=preview and never uses the production environment');
+  if (environmentName(jobs['deploy-preview']) !== 'preview' || /--branch=main/.test(previewText) || !/--branch=preview/.test(previewText)) fail('jobs.deploy-preview', 'a preview runs in the preview environment and deploys to --branch=preview only');
   errors.push(...validateDeploymentWorkflow(text, file, 'deploy'), ...validateDeploymentWorkflow(text, file, 'deploy-preview'));
+  errors.push(...validateCredentialEnvironments(text, file));
   if (!jobs['post-deploy']) fail('jobs.post-deploy', 'the post-deploy checks are required');
   for (const [name, job] of Object.entries(jobs)) {
     for (const step of job.steps ?? []) if (/\$\{\{/.test(step.run ?? '')) fail(`jobs.${name}`, `a run: script expands \${{ }} (step ${JSON.stringify(step.name ?? step.id ?? step.run.slice(0, 30))}); pass it through env:`);
@@ -628,6 +645,10 @@ if (invoked) {
       : [diagnostic('.github/workflows/release.yml', 'file', 'RELEASE-WORKFLOW', 'the release workflow is missing')];
     const frozenErrors = validateFrozenPublicationWorkflow(readFileSync(join(root, '.github/workflows/publication.yml'), 'utf8'));
     errors.push(...releaseErrors, ...frozenErrors);
+    for (const name of ['rollback.yml', 'ci.yml']) {
+      const path = join(root, '.github/workflows', name);
+      if (existsSync(path)) errors.push(...validateCredentialEnvironments(readFileSync(path, 'utf8'), `.github/workflows/${name}`));
+    }
     if (printErrors(errors)) console.log('Canonical, Cloudflare redirect, and build-once deployment policies are valid.');
   } else if (command === 'cloudflare-readiness') {
     const input = JSON.parse(readFileSync(args[0], 'utf8'));

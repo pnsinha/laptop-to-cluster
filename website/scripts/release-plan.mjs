@@ -5,7 +5,7 @@ import { RELEASE_VERSION_PATTERN, resolveReleaseVersion } from './release-versio
 
 /* Decides what a release.yml run may do. Every later job reads these outputs and nothing else decides where a build goes.
    production : a vX.Y.Z tag (pushed, or a manual run on that tag with preview off). Deploys to main after approval and writes the release record.
-   preview    : a manual run with preview on, on any ref. Deploys to the preview alias; no tag, no approval, no record.
+   preview    : a manual run with preview on, on any ref. Deploys to the preview alias after approval in the preview environment; no tag, no record.
    A frozen release is never deployable here.
    `sha` is the commit the workflow checked out. Every later job checks out that exact SHA, so a tag that moves mid-run cannot change what ships. */
 export const FROZEN_RELEASES = ['v0.1.0'];
