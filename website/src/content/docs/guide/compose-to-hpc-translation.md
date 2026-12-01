@@ -24,7 +24,7 @@ l2c:
 
 You have a Docker Compose file and a shared cluster. This page takes you from one to the other in six steps, numbered 0 to 5. You can read it without a cluster account. If "allocation" or "job step" is new to you, take the [five-minute tour](/guide/tour/) first.
 
-The method: keep the example job's orchestration (the allocation, the readiness gate and the cleanup), and replace its placeholder services and its result check with yours. The example job is the baseline workflow in this project's repository, [pinned to a release on GitHub](https://github.com/pnsinha/laptop-to-cluster/tree/@release/workflows/baseline-slurm-apptainer).
+The method: keep the example job's orchestration (the allocation, the readiness gate and the cleanup), and replace its placeholder services and its result check with yours. The example job is the baseline workflow in this project's repository, [pinned to a release on GitHub](https://github.com/hpc-native/laptop-to-cluster/tree/@release/workflows/baseline-slurm-apptainer).
 
 ## Step 0: Is this the right pattern?
 
@@ -76,7 +76,7 @@ For each construct in your Compose file, find its cluster form. The terms [job s
 
 ## Step 3: Fill in the template
 
-Open the [example job](https://github.com/pnsinha/laptop-to-cluster/tree/@release/workflows/baseline-slurm-apptainer). To run your own application you change the files below and a small set of settings.
+Open the [example job](https://github.com/hpc-native/laptop-to-cluster/tree/@release/workflows/baseline-slurm-apptainer). To run your own application you change the files below and a small set of settings.
 
 **Keep**
 
@@ -89,8 +89,8 @@ Open the [example job](https://github.com/pnsinha/laptop-to-cluster/tree/@releas
 | File | What to do |
 |---|---|
 | `slurm/baseline.sbatch` | Set your account, partition, wall time and CPUs, and swap the coordinator and worker launch lines for your services. |
-| `bin/coordinator.py` | Replace with your coordinating service. The health answer it gives is at [lines 27–28](https://github.com/pnsinha/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/bin/coordinator.py#L27-L28). |
-| `bin/readiness.py` | Keep the script and its bounds, but change what "ready" means. The exact answer it waits for is at [lines 29–31](https://github.com/pnsinha/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/bin/readiness.py#L29-L31) and must match what your service returns. |
+| `bin/coordinator.py` | Replace with your coordinating service. The health answer it gives is at [lines 27–28](https://github.com/hpc-native/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/bin/coordinator.py#L27-L28). |
+| `bin/readiness.py` | Keep the script and its bounds, but change what "ready" means. The exact answer it waits for is at [lines 29–31](https://github.com/hpc-native/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/bin/readiness.py#L29-L31) and must match what your service returns. |
 | `bin/worker.py` | Replace with your workers. |
 | `bin/common.py` | Edit it if your tasks differ. It checks the example's task format (an id and a payload with a message and a repeat count), so another shape is rejected as invalid input. |
 | `bin/verify.py` | Replace with your own definition of correct. Checking that every result is right belongs to your application, not to the pattern. |
@@ -99,7 +99,7 @@ Open the [example job](https://github.com/pnsinha/laptop-to-cluster/tree/@releas
 | `container/Apptainer.def` and `container/image-lock.json` | Replace with your image and its pinned base. |
 | `container/acquire.sh`, `diagnostics.json` and `README.md` | Leave unchanged. |
 
-**Settings.** The job takes 14 adapter variables, set with `sbatch --export` or a wrapper your center owns. The [package README](https://github.com/pnsinha/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/README.md) lists the defaults and limits: `WORKER_COUNT`, `TASK_COUNT`, `READINESS_TIMEOUT`, `CLEANUP_TIMEOUT`, `IMAGE_PATH`, `IMAGE_SHA256_FILE`, `INPUT_PATH`, `INPUT_SHA256_FILE`, `EXPECTED_PATH`, `BSSW_SCRATCH_ROOT`, `BSSW_APPTAINER_CMD`, `BSSW_SRUN_CMD`, `BSSW_SLURM_VERSION_CMD` and `BSSW_SHA256_CMD`.
+**Settings.** The job takes 14 adapter variables, set with `sbatch --export` or a wrapper your center owns. The [package README](https://github.com/hpc-native/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/README.md) lists the defaults and limits: `WORKER_COUNT`, `TASK_COUNT`, `READINESS_TIMEOUT`, `CLEANUP_TIMEOUT`, `IMAGE_PATH`, `IMAGE_SHA256_FILE`, `INPUT_PATH`, `INPUT_SHA256_FILE`, `EXPECTED_PATH`, `BSSW_SCRATCH_ROOT`, `BSSW_APPTAINER_CMD`, `BSSW_SRUN_CMD`, `BSSW_SLURM_VERSION_CMD` and `BSSW_SHA256_CMD`.
 
 Set `BSSW_SCRATCH_ROOT` explicitly, to a private job-scoped path your center names. Without it the script falls back to the scheduler's temporary directory and then to `/tmp`, and on a shared node that fallback is not private. Check that the allocation has enough CPUs for the workers you ask for: the example gives each step one CPU, so raise the CPU request along with `WORKER_COUNT`.
 

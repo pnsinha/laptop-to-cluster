@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ACKNOWLEDGMENT_DISCLAIMER, ACKNOWLEDGMENT_STATEMENT } from '../../src/content/acknowledgment';
+import { REPOSITORY_URL } from '../../src/content/repository.mjs';
 import { pages, text } from './dist';
 
 /* Check 4: the BSSw acknowledgment and the DOE/NSF disclaimer, character for character, on every page,
@@ -18,9 +19,9 @@ describe('acknowledgment', () => {
 describe('attribution and licenses', () => {
   const html = pages.find(({ path }) => path === '/about/attribution/')!.html;
   it('links the current license files and calls no deleted file authoritative', () => {
-    expect(html).toContain('href="https://github.com/pnsinha/laptop-to-cluster/blob/main/LICENSE"');
+    expect(html).toContain(`href="${REPOSITORY_URL}/blob/main/LICENSE"`);
     expect(html).toContain('href="https://creativecommons.org/licenses/by/4.0/"');
-    expect(html).toContain('href="https://github.com/pnsinha/laptop-to-cluster/blob/main/README.md#license"');
+    expect(html).toContain(`href="${REPOSITORY_URL}/blob/main/README.md#license"`);
     expect(text(html)).not.toMatch(/authoritative/i);
     expect(html).not.toMatch(/blob\/v0\.1\.0\/licenses\//);
   });

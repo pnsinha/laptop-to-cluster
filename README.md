@@ -11,7 +11,7 @@ A guide and runnable examples for moving a Docker Compose stack onto a Slurm clu
 ## Quick start
 
 ```sh
-git clone https://github.com/pnsinha/laptop-to-cluster.git
+git clone https://github.com/hpc-native/laptop-to-cluster.git
 cd laptop-to-cluster/workflows/baseline-slurm-apptainer
 ```
 

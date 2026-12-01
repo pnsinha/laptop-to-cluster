@@ -8,7 +8,7 @@ l2c:
 <article>
 
 ## Report an accessibility barrier
-Use the public [accessibility issue form](https://github.com/pnsinha/laptop-to-cluster/issues/new?template=accessibility.yml). Include the page, barrier, input method or assistive technology when relevant, and desired outcome. If GitHub Issues is unavailable, use the [support fallback](/about/support/).
+Use the public [accessibility issue form](https://github.com/hpc-native/laptop-to-cluster/issues/new?template=accessibility.yml). Include the page, barrier, input method or assistive technology when relevant, and desired outcome. If GitHub Issues is unavailable, use the [support fallback](/about/support/).
 
 ## Supported access
 The site provides semantic landmarks, a skip link, visible keyboard focus, descriptive links, text status cues, and responsive layouts. Informative images require meaningful text alternatives, decorative images use empty alternatives, and prerecorded media requires captions or transcripts before publication.

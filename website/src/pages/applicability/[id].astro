@@ -8,12 +8,13 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { evidenceRows, formatDate, formatMonthYear, namedVersion } from '../../content/evidence';
 import type { ApplicabilityRecord, RepoRef } from '../../content/schema';
 import { currentRelease } from '../../../plugins/release-refs.mjs';
+import { REPOSITORY_URL } from '../../content/repository.mjs';
 
 export async function getStaticPaths() {
   return (await getCollection('applicability')).map((entry) => ({ params: { id: entry.data.id }, props: { record: entry.data } }));
 }
 const { record } = Astro.props as { record: ApplicabilityRecord };
-const REPOSITORY = 'https://github.com/pnsinha/laptop-to-cluster';
+const REPOSITORY = REPOSITORY_URL;
 const encodePath = (path: string) => path.split('/').map(encodeURIComponent).join('/');
 const repositoryHref = (reference: RepoRef) => `${reference.repository}/blob/${encodeURIComponent(reference.release)}/${encodePath(reference.path)}${reference.line_anchor ?? ''}`;
 /* Evidence is linked at the release that ships it: a provenance entry for the same path names it; otherwise the workflow revision. */

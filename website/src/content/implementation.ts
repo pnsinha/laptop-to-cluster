@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { currentRelease } from '../../plugins/release-refs.mjs';
+import { REPOSITORY_URL } from './repository.mjs';
 
 export type ImplementationLanguage = 'bash' | 'python' | 'json';
 
@@ -28,7 +29,7 @@ export interface ImplementationReference {
 
 const WORKFLOW_ID = 'module-2-baseline';
 const RELEASE = 'v0.1.0';
-const REPOSITORY = 'https://github.com/pnsinha/laptop-to-cluster';
+const REPOSITORY = REPOSITORY_URL;
 const WORKFLOW_ROOT = resolve(process.cwd(), '..', 'workflows/baseline-slurm-apptainer');
 /* The package and README links follow the release being published, like the @release links in content. The excerpt links below stay pinned to the tag the line numbers come from. */
 const CURRENT_RELEASE = currentRelease();

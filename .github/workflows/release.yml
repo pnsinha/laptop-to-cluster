@@ -228,5 +228,5 @@ jobs:
           RELEASE_VERSION: ${{ needs.plan.outputs.version }}
           PAGES_DEV_FALLBACK_URL: ${{ needs.deploy.outputs.pages-url }}
           RELEASE_RECORD_PATH: publication/${{ needs.plan.outputs.version }}/release-manifest.json
-          REPOSITORY_URL: https://github.com/pnsinha/laptop-to-cluster
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
         run: node scripts/check-public-release.mjs

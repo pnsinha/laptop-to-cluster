@@ -6,6 +6,7 @@ import EditLink from '@astrojs/starlight/components/EditLink.astro';
 import LastUpdated from '@astrojs/starlight/components/LastUpdated.astro';
 import Pagination from '@astrojs/starlight/components/Pagination.astro';
 import { ACKNOWLEDGMENT_TEXT } from '../../content/acknowledgment';
+import { REPOSITORY_URL } from '../../content/repository.mjs';
 import { currentRelease } from '../../../plugins/release-refs.mjs';
 
 const release = currentRelease();
@@ -15,7 +16,7 @@ const links = [
   { label: 'Report a problem', href: '/about/support/' },
   { label: 'Accessibility', href: '/about/accessibility/' },
   { label: 'Attribution and licenses', href: '/about/attribution/' },
-  { label: 'GitHub repository (external)', href: 'https://github.com/pnsinha/laptop-to-cluster', external: true },
+  { label: 'GitHub repository (external)', href: REPOSITORY_URL, external: true },
 ];
 ---
 <footer class="l2c-footer not-content">
