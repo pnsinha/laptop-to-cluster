@@ -2,8 +2,10 @@ name: release
 
 # Production: push a vX.Y.Z tag whose commit is already on main. The gate runs once, the production
 # environment waits for the owner's approval, and the exact validated build is deployed and checked live.
-# Preview: run this workflow by hand with "preview" ticked. It builds the chosen ref and deploys it to the
-# preview alias, with no tag and no approval. Untick it on a tag to redeploy that tag to production (needs approval).
+# Preview: run this workflow by hand with "preview" ticked. It builds the chosen ref, waits for the owner's approval
+# in the preview environment, and deploys it to the preview alias, with no tag. Untick it on a tag to redeploy that
+# tag to production (approved in the production environment). The Cloudflare token is account-wide, so every job
+# that reads it runs in an environment with a required reviewer, and the credentials are environment secrets.
 # The first release is frozen and published only by publication.yml. scripts/release-plan.mjs decides which of these a run is.
 on:
   push:
@@ -13,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       preview:
-        description: Preview only (deploys to the preview alias). Untick, with a tag as the ref, to redeploy that tag to production.
+        description: Preview only (deploys to the preview alias after approval). Untick, with a tag as the ref, to redeploy that tag to production.
         type: boolean
         default: true
 
@@ -113,6 +115,7 @@ jobs:
     if: needs.plan.outputs.mode == 'preview'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    environment: preview
     steps:
       - uses: actions/checkout@v4.2.2
         with:

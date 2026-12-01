@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { validateReleaseWorkflow } from '../../scripts/publication.mjs';
+import { validateCredentialEnvironments, validateReleaseWorkflow } from '../../scripts/publication.mjs';
 import { planRelease } from '../../scripts/release-plan.mjs';
 import { releaseLine } from '../../scripts/verify-live-release.mjs';
 
@@ -23,7 +23,7 @@ describe('release.yml', () => {
     expect(releaseYaml.jobs.deploy.environment).toBe('production');
     expect(releaseYaml.jobs.deploy.needs).toEqual(['plan', 'build-once']);
     expect(releaseYaml.jobs.deploy.if).toBe("needs.plan.outputs.mode == 'production'");
-    expect(releaseYaml.jobs['deploy-preview'].environment).toBeUndefined();
+    expect(releaseYaml.jobs['deploy-preview'].environment).toBe('preview');
   });
 
   it('expands no ${{ }} expression inside a run: script', () => {
@@ -45,6 +45,20 @@ describe('release.yml', () => {
   it('rejects a workflow that skips the approval or expands an expression in a script', () => {
     expect(validateReleaseWorkflow(release.replace('environment: production', 'environment: staging')).join('\n')).toContain('production environment');
     expect(validateReleaseWorkflow(release.replace('run: npm run validate', 'run: echo ${{ github.ref_name }}')).join('\n')).toContain('expands');
+    expect(validateReleaseWorkflow(release.replace('    environment: preview\n', '')).join('\n')).toContain('preview environment');
+  });
+
+  it('lets only jobs in a reviewer-gated environment read the Cloudflare credentials', () => {
+    for (const file of ['release.yml', 'rollback.yml', 'ci.yml']) expect(validateCredentialEnvironments(read(file), file), file).toEqual([]);
+    expect(validateCredentialEnvironments(read('rollback.yml').replaceAll('environment: production-recovery', 'environment: staging'), 'rollback.yml')).toHaveLength(2);
+    const ungated = 'jobs:\n  leak:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: echo\n        env:\n          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}\n';
+    expect(validateCredentialEnvironments(ungated, 'ci.yml').join('\n')).toContain('jobs.leak');
+    for (const variant of ["${{ secrets['CLOUDFLARE_API_TOKEN'] }}", '${{ toJSON(secrets) }}']) {
+      expect(validateCredentialEnvironments(ungated.replace('${{ secrets.CLOUDFLARE_API_TOKEN }}', variant), 'ci.yml'), variant).toHaveLength(1);
+    }
+    expect(validateCredentialEnvironments('jobs:\n  call:\n    uses: ./.github/workflows/other.yml\n    secrets: inherit\n', 'ci.yml')).toHaveLength(1);
+    expect(validateCredentialEnvironments(ungated.replace('runs-on: ubuntu-24.04', 'runs-on: ubuntu-24.04\n    environment: preview'), 'ci.yml')).toEqual([]);
+    expect(read('ci.yml')).not.toContain('secrets.CLOUDFLARE_');
   });
 
   it('maps the boundary pattern secret on the boundary scan step only', () => {

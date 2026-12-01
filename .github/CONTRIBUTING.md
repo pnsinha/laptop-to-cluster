@@ -47,7 +47,7 @@ Do not expect `npm run validate` or `npm run publication:validate` to pass on yo
 
 ## Releasing
 
-Only the maintainer releases. A release is a `vX.Y.Z` tag on a commit already on `main`; the `release` workflow runs the same gate as `ci`, waits for the maintainer's approval, then deploys. A manual run of `release` with "preview" ticked deploys any branch to the preview alias. [`website/MAINTENANCE.md`](../website/MAINTENANCE.md) has the steps.
+Only the maintainer releases. A release is a `vX.Y.Z` tag on a commit already on `main`; the `release` workflow runs the same gate as `ci`, waits for the maintainer's approval, then deploys. A manual run of `release` with "preview" ticked deploys any branch to the preview alias once the maintainer approves it. [`website/MAINTENANCE.md`](../website/MAINTENANCE.md) has the steps.
 
 ## Privacy and attribution
 
