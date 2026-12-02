@@ -1,5 +1,5 @@
 ---
-title: "Baseline Pattern: Single-Node Service + Workers"
+title: "Baseline pattern: single-node service + workers"
 description: "Run the smallest service-and-workers pattern inside one allocation, with readiness before workers and verification before success."
 lastUpdated: 2026-12-02
 l2c:
@@ -40,7 +40,7 @@ import { CURRENT_RECORD_ID } from '../../current-record';
 
 ## Your Compose stack, before
 
-The baseline is a three-part Compose stack, sketched in [Scheduler as Orchestrator](/guide/scheduler-as-orchestrator/): a coordinator that hands out work, workers that do it, and a one-shot check of the results. In Compose, each part is a service, and `depends_on` orders them.
+The baseline is a three-part Compose stack, sketched in [Scheduler as orchestrator](/guide/scheduler-as-orchestrator/): a coordinator that hands out work, workers that do it, and a one-shot check of the results. In Compose, each part is a service, and `depends_on` orders them.
 
 | Compose service | What it does | On the cluster |
 |---|---|---|
@@ -203,7 +203,7 @@ Complete only when the job exits zero and the verifier reports the documented ta
 
 ## Continue learning {#related}
 
-- [Scheduler as Orchestrator](/guide/scheduler-as-orchestrator/)
+- [Translate a Compose file](/guide/compose-to-hpc-translation/)
 
 </section>
 <section class="sources-scope" aria-labelledby="sources-scope-heading">

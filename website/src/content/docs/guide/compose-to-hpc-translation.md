@@ -16,7 +16,7 @@ l2c:
 
 <h3>Prerequisites</h3>
 
-- Read [Module 1: Scheduler as Orchestrator](/guide/scheduler-as-orchestrator/), or take the [five-minute tour](/guide/tour/)
+- Read [Module 1: Scheduler as orchestrator](/guide/scheduler-as-orchestrator/), or take the [five-minute tour](/guide/tour/)
 
 </section>
 
@@ -191,10 +191,9 @@ Pick one Compose stack you use. Fill in the Step 1 worksheet, write the cluster 
 
 ## Continue learning {#related}
 
-- [Scheduler as Orchestrator](/guide/scheduler-as-orchestrator/)
-- [Run the example](/start/)
 - [Slurm and PBS launch templates](/guide/slurm-and-pbs-templates/)
 - [Apptainer and Charliecloud](/guide/apptainer-and-charliecloud/)
+- [Evaluate and adopt](/adoption/evaluate/)
 
 </section>
 <section class="sources-scope" aria-labelledby="sources-scope-heading">

@@ -25,6 +25,23 @@ import Timeline from '../../../components/Timeline.astro';
 
 On your laptop, `docker compose up` starts every service of your project. A shared research cluster works differently. It runs no Docker daemon, it gives you no root access (administrator rights), and a scheduler decides what runs, where and for how long. So the same stack has to start another way: from a script that runs inside a block of computer time the scheduler grants you.
 
+## Who this guide is for
+
+- **Researchers** with a multi-service Docker Compose project who need to run it on a shared cluster.
+- **Research software engineers** who support several groups and want a reusable translation model.
+- **Center staff** deciding whether a pattern like this fits their cluster. The [evaluation guide](/adoption/evaluate/) is written for you.
+
+<span id="what-you-should-already-know"></span>
+<span id="what-you-need-access-to"></span>
+
+### What you need {#what-you-need}
+
+- Docker Compose basics: what a service, an image and a volume are.
+- A Unix shell: moving around, editing a file and running a command.
+- To read this guide: nothing else.
+- To run the example: a way to sign in to a cluster that uses Slurm, an account there that lets you request one node, Apptainer on its compute nodes, and a private folder you can write to for job scratch. You do not need to have run a batch job before: [Run the example](/start/) walks you through your first one and shows how to check each item.
+- If your cluster uses PBS, [Module 4](/guide/slurm-and-pbs-templates/#submit-under-pbs) has a PBS version of the job. The PBS template is Shim-tested; on a PBS cluster it is Designed, not run.
+
 ## The big idea
 
 You ask the scheduler (the program, usually Slurm, that shares out the cluster; see [batch scheduler](/about/glossary/#batch-scheduler)) for a fixed share of one machine for a fixed time. That share is your [allocation](/about/glossary/#allocation). When it is granted, one script starts each service inside it, checks that they work, runs the job and cleans up. Everything stops when the allocation ends.
@@ -36,6 +53,9 @@ The figure shows the script's six steps, in order.
 ## The six steps in detail
 
 The steps below describe the example script, in plain terms with the technical term in parentheses.
+
+<details class="tour-steps">
+<summary>Show each step in detail</summary>
 
 ### 1. Get an allocation
 
@@ -61,6 +81,8 @@ With the coordinator still running, a separate check compares every result with 
 
 At the very start, the script registers a cleanup step that runs last, however the job ends: a normal finish, a failure or the scheduler's time limit. It asks every program still running to stop, and then forces any that do not after a short grace period (the forced stop is Shim-tested and the time-limit path is Designed, not run). The job folder is not deleted. When your center clears it depends on the center, so copy out what you want to keep.
 
+</details>
+
 ## Four ideas that change meaning
 
 Four Compose ideas change meaning on a cluster. Each keeps the same color and shape across this site.
@@ -74,13 +96,6 @@ Four Compose ideas change meaning on a cluster. Each keeps the same color and sh
 
 Reaching a service from beyond its node needs access your center approves, such as an [SSH tunnel](/about/glossary/#ssh-tunnel) where it allows one.
 
-## The gate is not the verifier
-
-- **The readiness gate asks: can the coordinator serve?** It proves the service is up and answering correctly, so workers do not start too early. It belongs to the pattern. Keep it, and change only what "ready" means for your service.
-- **Verification asks: are the results right?** Only your science can say. It belongs to your application. Replace the example check with your own, and remove it only if a clean exit truly means success for you, which is rarely true.
-
-A job can pass the gate and still produce wrong answers. Only verification catches that.
-
 ## Did this really run?
 
 Pages on this site use three labels, and each means one thing.
@@ -91,67 +106,37 @@ Pages on this site use three labels, and each means one thing.
 
 The example workflow is Tested. The badge on [Module 2](/guide/baseline-single-node-pattern/) opens its test record. Anything this guide describes beyond that, such as other centers, other schedulers or GPUs, is Shim-tested or Designed, not run. [What was tested where](/adoption/evaluate/#not-tested) lists all three.
 
-## Who this guide is for
+<span id="next-step"></span>
+<span id="related"></span>
 
-- **Researchers** with a multi-service Docker Compose project who need to run it on a shared cluster.
-- **Research software engineers** who support several groups and want a reusable translation model.
-- **Center staff** deciding whether a pattern like this fits their cluster. The [evaluation guide](/adoption/evaluate/) is written for you.
-
-### What you should already know
-
-- Docker Compose basics: what a service, an image and a volume are.
-- A Unix shell: moving around, editing a file and running a command.
-- To run the example: how to sign in to your cluster. You do not need to have run a batch job before: [Run the example](/start/) walks you through your first one.
-
-### What you need access to
-
-To read: nothing. To run the example: an account on a cluster that uses Slurm and lets you request one node, Apptainer on its compute nodes, and a private folder you can write to for job scratch. [Run the example](/start/) shows how to check each. If your cluster uses PBS, [Module 4](/guide/slurm-and-pbs-templates/#submit-under-pbs) has a PBS version of the job. The PBS template is Shim-tested; on a PBS cluster it is Designed, not run.
-
-### How to progress {#how-to-progress}
+## How to progress {#how-to-progress}
 
 Read this tour first. Then follow the path in order, or jump to the page that matches your goal.
 
-- [Module 1: Scheduler as Orchestrator](/guide/scheduler-as-orchestrator/) explains the model in depth.
+- [Module 1: Scheduler as orchestrator](/guide/scheduler-as-orchestrator/) explains the model in depth.
 - [Run the example](/start/) checks your cluster and submits the job.
-- [Module 2: Baseline Pattern](/guide/baseline-single-node-pattern/) walks through the baseline workflow.
+- [Module 2: Baseline pattern](/guide/baseline-single-node-pattern/) walks through the baseline workflow.
 - [Module 3: Translate a Compose file](/guide/compose-to-hpc-translation/) adapts it to your stack.
-- [Module 4: Slurm and PBS launch templates](/guide/slurm-and-pbs-templates/) shows the same job written for Slurm and for PBS.
-- [Module 5: Apptainer and Charliecloud](/guide/apptainer-and-charliecloud/) compares Apptainer and Charliecloud for the same image.
+- [Module 4: Slurm and PBS launch templates](/guide/slurm-and-pbs-templates/) shows the same job written for Slurm and for PBS. Read it if your cluster uses PBS.
+- [Module 5: Apptainer and Charliecloud](/guide/apptainer-and-charliecloud/) runs the same image under both runtimes. Read it to compare them, or if your center offers Charliecloud.
 - [Evaluate and adopt](/adoption/evaluate/) helps you decide whether the pattern fits your center.
+- [The one-page cheat sheet](/about/cheat-sheet/), to print and keep beside your terminal.
+
+<span id="the-gate-is-not-the-verifier"></span>
 
 ## Key points
 
 - A cluster scheduler, not Docker, decides what runs. You ask for an allocation, and a script starts your services inside it.
 - The script has six steps: allocation, coordinator, readiness gate, workers, verification and clean up.
-- The readiness gate proves the coordinator can serve. Verification decides whether the results are right.
+- The readiness gate proves the coordinator can serve. Verification decides whether the results are right: replace the example check with your own, because a clean exit is rarely proof of success.
 - Services use local-only access (loopback) by default. Reaching them from beyond the node needs access your center approves. Your center may clear the job folder, so copy results out promptly.
-
-## Next step
-
-Pick the destination that matches where you are.
-
-- [Translate a Compose file](/guide/compose-to-hpc-translation/): see what each part of your Compose file becomes, then edit the example job to run your own services.
-- [Evaluate and adopt](/adoption/evaluate/): what the pattern assumes, where it was tested, and when a service your center already runs is the better choice.
-- [Run the example](/start/): check your cluster and submit the baseline job.
-- [The one-page cheat sheet](/about/cheat-sheet/), to print and keep beside your terminal
 
 </article>
 <section class="reading-section" aria-labelledby="completion">
 
 ## Complete the decision exercise {#completion}
 
-Tick each skill and access item you already have. For any you lack, note the page you will use before you run the example.
-
-</section>
-
-<section class="reading-section" aria-labelledby="related">
-
-## Continue learning {#related}
-
-- [Run the example](/start/)
-- [Translate a Compose file](/guide/compose-to-hpc-translation/)
-- [Evaluate and adopt](/adoption/evaluate/)
-- [Glossary](/about/glossary/)
+Go through What you need. For each item you lack, note the page you will use to get it.
 
 </section>
 <section class="sources-scope" aria-labelledby="sources-scope-heading">
