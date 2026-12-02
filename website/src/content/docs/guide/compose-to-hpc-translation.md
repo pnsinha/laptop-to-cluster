@@ -1,7 +1,7 @@
 ---
 title: "Translate a Compose file"
 description: "See what each part of your Compose file becomes on a cluster, then edit the example job to run your own services."
-lastUpdated: 2026-11-29
+lastUpdated: 2026-12-02
 l2c:
   kindLine: "Module 3 · Reading · about 25 min"
   lede: "See what each part of your Compose file becomes on a cluster, then edit the example job to run your own services."
@@ -16,7 +16,7 @@ l2c:
 
 <h3>Prerequisites</h3>
 
-- Read Module 1: Scheduler as Orchestrator, or take the five-minute tour
+- Read [Module 1: Scheduler as Orchestrator](/guide/scheduler-as-orchestrator/), or take the [five-minute tour](/guide/tour/)
 
 </section>
 
@@ -47,7 +47,7 @@ Then flag anything that has no direct cluster equivalent.
 
 - **`restart:` policies.** Nothing restarts a service that dies. The allocation ends instead, so decide how a failure should show up.
 - **Service DNS names.** Services on one node reach each other on loopback (127.0.0.1), at a port the coordinator picks and writes to a file. A name like `db` becomes an address read from that file.
-- **State you need next time.** Job storage is temporary. Copy out what you keep before the job ends.
+- **State you need next time.** Job storage is temporary: the example's cleanup never deletes it, but your center may. Copy out what you keep as soon as the job finishes, or set `BSSW_SCRATCH_ROOT` to storage that outlives the job.
 - **Root entrypoints.** Rootless runtimes cannot change file ownership, bind privileged ports or switch users. An image that assumes root needs a different entrypoint.
 - **Ports meant for other people.** Nothing outside the node reaches your services unless your center approves a path.
 - **GPUs.** A GPU is a scheduler request plus a runtime flag. The example job has no GPU step, so treat that part as Designed, not run.
@@ -107,15 +107,22 @@ Set `BSSW_SCRATCH_ROOT` explicitly, to a private job-scoped path your center nam
 
 ## Step 4: Run it
 
-[Run the example](/start/) walks through checking your center, fetching the image and submitting the job. In short, check the input against its checksum record, then submit with absolute paths. Run both from the root of the repository you cloned in [Get the code](/start/#get-the-code). The checksum record names a bare `tasks.json`, so the check runs inside the `inputs` folder. Slurm runs a copy of the batch script from its own spool folder, so the script cannot find the workflow folder by itself; the `--export` list gives it absolute paths. Replace `<path>` with the private scratch path you chose in Step 3.
+[Run the example](/start/) walks through checking your center, fetching the image and submitting the job. In short, check the input against its checksum record, then submit with absolute paths. Start from the root of the repository you cloned in [Get the code](/start/#get-the-code). The checksum record names a bare `tasks.json`, so the check runs inside the `inputs` folder. Slurm runs a copy of the batch script from its own spool folder, so the script cannot find the workflow folder by itself; the `--export` list gives it absolute paths. Replace `<account>` and `<partition>` with your center's values, leaving out either if your center sets a default, and `<path>` with the private scratch path you chose in Step 3. A line that ends in `,\` continues the `--export` list, so the next line starts with no spaces.
 
 ```bash
-(cd workflows/baseline-slurm-apptainer/inputs && sha256sum -c tasks.json.sha256)
-W="$PWD/workflows/baseline-slurm-apptainer"
-sbatch --export=ALL,BSSW_SCRATCH_ROOT=<path>,INPUT_PATH="$W/inputs/tasks.json",EXPECTED_PATH="$W/expected/results.json",IMAGE_PATH="$W/container/baseline.sif",INPUT_SHA256_FILE="$W/inputs/tasks.json.sha256" "$W/slurm/baseline.sbatch"
+cd workflows/baseline-slurm-apptainer
+(cd inputs && sha256sum -c tasks.json.sha256)
+WF=$PWD
+sbatch --account=<account> --partition=<partition> \
+  --export=ALL,BSSW_SCRATCH_ROOT=<path>,\
+IMAGE_PATH=$WF/container/baseline.sif,\
+INPUT_PATH=$WF/inputs/tasks.json,\
+INPUT_SHA256_FILE=$WF/inputs/tasks.json.sha256,\
+EXPECTED_PATH=$WF/expected/results.json \
+  slurm/baseline.sbatch
 ```
 
-When the job finishes, it reports that the workflow completed; it does not print a path. The result is in the job’s private folder, `<path>/bssw-<job ID>`, under the scratch root you set. If you leave `BSSW_SCRATCH_ROOT` out, the script falls back to `${SLURM_TMPDIR}/bssw-<job ID>` when `SLURM_TMPDIR` exists, otherwise to `${TMPDIR:-/tmp}/bssw-<job ID>`, as the package README states.
+When the job finishes, its output file, `slurm-<job ID>.out` in `workflows/baseline-slurm-apptainer/`, reports that the workflow completed; it does not print a path. The result is in the job’s private folder, `<path>/bssw-<job ID>`, under the scratch root you set. If you leave `BSSW_SCRATCH_ROOT` out, the script falls back to `${SLURM_TMPDIR}/bssw-<job ID>` when `SLURM_TMPDIR` exists, otherwise to `${TMPDIR:-/tmp}/bssw-<job ID>`, as the package README states.
 
 ## Step 5: Verify the result
 

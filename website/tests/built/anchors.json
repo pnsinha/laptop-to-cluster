@@ -38,15 +38,19 @@
   "batch-scheduler",
   "bind",
   "checksum-sha-256",
+  "compute-node",
   "coordinator",
+  "core-terms",
   "demonstrator-vs-template",
   "evidence-vocabulary",
   "evidence-words",
   "immutable-image",
   "inert-input",
   "job",
+  "job-id",
   "job-scoped-scratch",
   "job-step",
+  "login-node",
   "loopback",
   "module-load",
   "more-terms",
@@ -233,7 +237,8 @@
   "bssw-worker-exit--recovery-steps",
   "bssw-worker-exit--signal",
   "bssw-worker-exit--verify-the-recovery",
-  "bssw-worker-exit-heading"
+  "bssw-worker-exit-heading",
+  "no-bssw-id"
  ],
  "/events/iguide-forum-2026/": [
   "ack-title",
@@ -397,6 +402,7 @@
   "implementation-callout-heading",
   "record-your-local-values",
   "sources-scope-heading",
-  "submit-the-job"
+  "submit-the-job",
+  "wait-for-the-job"
  ]
 }

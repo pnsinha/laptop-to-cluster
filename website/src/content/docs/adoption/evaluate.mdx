@@ -1,7 +1,7 @@
 ---
 title: "Evaluate and adopt"
 description: "What the pattern assumes, where it was tested, and when a service your center already runs is the better choice."
-lastUpdated: 2026-11-29
+lastUpdated: 2026-12-02
 next: false
 l2c:
   kindLine: "Adoption guide"
@@ -24,7 +24,7 @@ A single-node, single-allocation pattern. One coordinator and one to sixteen wor
 |---|---|---|
 | Slurm job context and `srun` (Slurm only) | The script runs inside an allocation and starts every service as a [job step](/about/glossary/#job-step) with `srun`. | Run `command -v sbatch srun` on a login node. The script also stops with a named error if it is not inside a Slurm job. |
 | Exclusive single-task job steps are allowed (Slurm only) | Each service gets its own `srun --exclusive` step. | Ask your center, or submit a short two-step test job and read the scheduler's reply. |
-| Apptainer on the compute nodes | The services run in an Apptainer image. | In a short job on a compute node, run `apptainer --version`. |
+| Apptainer on the compute nodes | The services run in an Apptainer image. | In a short job on a compute node, run `apptainer --version`. [Run the example](/start/#check-the-prerequisites) shows an interactive job for this. |
 | Loopback connections work on a compute node | The coordinator listens on 127.0.0.1, and the workers connect to it there. | Ask your center whether compute-node loopback connections are permitted on your partition. |
 | A private, writable, job-scoped scratch path | The script keeps all job state in one owner-only folder. | Ask your center which path is job-scoped, then set `BSSW_SCRATCH_ROOT` to it. |
 | `sha256sum` on the compute nodes | The script checks the image and the input against recorded checksums. | Run `command -v sha256sum` in a job on a compute node. |
@@ -92,7 +92,7 @@ This is a draft: v1.0 arrives with the final release, and the full checklist wit
 - Apptainer is available on the compute nodes.
 - Compute-node loopback connections are permitted.
 - A private, job-scoped scratch path exists, and you know how long it lasts.
-- Users have a way to copy results out before the job ends.
+- Job-scoped scratch outlives the job long enough for users to copy results out.
 - Someone owns building and approving the image.
 - For anything sensitive, you have chosen between whole-node requests and added authentication.
 
