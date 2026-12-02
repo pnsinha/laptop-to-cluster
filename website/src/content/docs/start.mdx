@@ -149,7 +149,7 @@ A zero exit alone is not success. [Module 2](/guide/baseline-single-node-pattern
 
 ## Copy your results out
 
-The run folder is [job-scoped scratch](/about/glossary/#job-scoped-scratch). Your center may clear it without notice, and the job's cleanup stops the coordinator and workers but never deletes the folder. Copy out what you want to keep, to storage your center says is durable:
+The run folder is [job-scoped scratch](/about/glossary/#job-scoped-scratch). Your center may clear it without notice, and the job's cleanup stops the coordinator and workers but never deletes the folder. Copy out what you want to keep as soon as the job finishes, to storage your center says is durable:
 
 ```sh
 cp -r <path>/bssw-<job id> ~/bssw-results-<job id>

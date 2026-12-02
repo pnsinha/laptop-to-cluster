@@ -47,7 +47,7 @@ Then flag anything that has no direct cluster equivalent.
 
 - **`restart:` policies.** Nothing restarts a service that dies. The allocation ends instead, so decide how a failure should show up.
 - **Service DNS names.** Services on one node reach each other on loopback (127.0.0.1), at a port the coordinator picks and writes to a file. A name like `db` becomes an address read from that file.
-- **State you need next time.** Job storage is temporary. Copy out what you keep before the job ends.
+- **State you need next time.** Job storage is temporary: the example's cleanup never deletes it, but your center may. Copy out what you keep as soon as the job finishes, or set `BSSW_SCRATCH_ROOT` to storage that outlives the job.
 - **Root entrypoints.** Rootless runtimes cannot change file ownership, bind privileged ports or switch users. An image that assumes root needs a different entrypoint.
 - **Ports meant for other people.** Nothing outside the node reaches your services unless your center approves a path.
 - **GPUs.** A GPU is a scheduler request plus a runtime flag. The example job has no GPU step, so treat that part as Designed, not run.
