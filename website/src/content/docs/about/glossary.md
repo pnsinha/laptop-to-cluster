@@ -7,15 +7,23 @@ l2c:
 ---
 <article>
 
-## Ten core terms
+<span id="ten-core-terms"></span>
+
+## Core terms
 
 Each entry starts in plain language. The "Compose" notes show what the idea replaces if you already know Docker Compose.
 
 <dl>
 <dt id="batch-scheduler"><strong>scheduler (batch scheduler)</strong></dt>
 <dd>The program that decides who gets which part of a shared cluster, and when. Slurm and PBS are examples. On a laptop, you are the scheduler.</dd>
+<dt id="login-node"><strong>login node</strong></dt>
+<dd>The machine you sign in to on a cluster. You edit files and submit jobs there. Everyone signed in shares it, so heavy work does not run there.</dd>
+<dt id="compute-node"><strong>compute node</strong></dt>
+<dd>A machine the scheduler runs jobs on. You reach one only through a job: a batch job, or an interactive job that gives you a shell there. Its software can differ from the login node’s, so check commands such as <code>apptainer</code> on a compute node. <em>Compose:</em> the machine your containers run on; on a laptop, the laptop itself.</dd>
 <dt id="allocation"><strong>allocation</strong></dt>
 <dd>The share of the cluster, for a fixed amount of time, that the scheduler grants to your job. Everything you run happens inside it, and it ends when the time is up. <em>Compose:</em> the stretch between <code>docker compose up</code> and <code>down</code>.</dd>
+<dt id="job-id"><strong>job id</strong></dt>
+<dd>The number the scheduler gives a job when you submit it. Slurm prints it as <code>Submitted batch job 1234</code>; PBS prints an id such as <code>1234.server</code>. You use it to check on the job, cancel it, and find its output.</dd>
 <dt id="job-step"><strong class="c-step">job step</strong></dt>
 <dd>A program the scheduler launches and tracks inside your allocation. In Slurm, each <code>srun</code> command starts one. <em>Compose:</em> a service.</dd>
 <dt id="coordinator"><strong>coordinator</strong></dt>

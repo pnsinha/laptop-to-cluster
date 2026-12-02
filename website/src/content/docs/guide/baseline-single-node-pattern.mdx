@@ -124,7 +124,7 @@ Check each of these with your center before you run or adapt the workflow:
 
 - **Account and partition.** Pass them when you submit (`sbatch --account=<account> --partition=<partition>`), as [Run the example](/start/#submit-the-job) shows; the script sets neither. Ask your center's support for the values, or read its job-script guide.
 - **Time, CPU, and memory limits.** The defaults are small. Raise `--cpus-per-task` before you raise `WORKER_COUNT`.
-- **Apptainer.** How the compute nodes provide it, and the module name. Run `command -v apptainer` in a job.
+- **Apptainer.** How the compute nodes provide it, and the module name. Run `command -v apptainer` on a compute node, in a short interactive job; [Run the example](/start/#check-the-prerequisites) shows the command.
 - **Scratch root.** Set `BSSW_SCRATCH_ROOT` to a private, job-scoped path your center approves. Do not rely on a fallback to `/tmp` on a shared node.
 - **`sha256sum`.** It must be on the compute node's path, or you override `BSSW_SHA256_CMD`.
 - **Exclusive single-task job steps.** Some centers restrict them. A rejected `srun` step is the symptom.

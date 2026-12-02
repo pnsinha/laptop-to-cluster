@@ -52,7 +52,8 @@ Run these from the workflow directory. Slurm runs a copy of the script from its 
 cd workflows/baseline-slurm-apptainer
 (cd inputs && sha256sum -c tasks.json.sha256)
 WF=$PWD
-sbatch --export=ALL,BSSW_SCRATCH_ROOT=<path>,\
+sbatch --account=<account> --partition=<partition> \
+  --export=ALL,BSSW_SCRATCH_ROOT=<path>,\
 IMAGE_PATH=$WF/container/baseline.sif,\
 INPUT_PATH=$WF/inputs/tasks.json,\
 INPUT_SHA256_FILE=$WF/inputs/tasks.json.sha256,\
@@ -63,7 +64,13 @@ EXPECTED_PATH=$WF/expected/results.json \
 On PBS, use `qsub -v` and run it from the workflow directory with your account and queue. The PBS template is Shim-tested; on a PBS cluster it is Designed, not run. PBS deletes its own `TMPDIR` when the job ends, so `BSSW_SCRATCH_ROOT` must point at storage that outlives the job. The default `CLEANUP_TIMEOUT` of 10 seconds equals PBS's default `kill_delay`, so `CLEANUP_TIMEOUT=5` keeps the cleanup inside it.
 
 ```bash
-qsub -v BSSW_SCRATCH_ROOT=<path>,CLEANUP_TIMEOUT=5,IMAGE_PATH=$WF/container/baseline.sif,INPUT_PATH=$WF/inputs/tasks.json,INPUT_SHA256_FILE=$WF/inputs/tasks.json.sha256,EXPECTED_PATH=$WF/expected/results.json -A <account> -q <queue> pbs/baseline.pbs
+qsub -A <account> -q <queue> \
+  -v BSSW_SCRATCH_ROOT=<path>,CLEANUP_TIMEOUT=5,\
+IMAGE_PATH=$WF/container/baseline.sif,\
+INPUT_PATH=$WF/inputs/tasks.json,\
+INPUT_SHA256_FILE=$WF/inputs/tasks.json.sha256,\
+EXPECTED_PATH=$WF/expected/results.json \
+  pbs/baseline.pbs
 ```
 
 Done means the last log line the script printed begins `BSSW workflow completed`, `result.json` holds `"status": "success"`, `events.jsonl` shows `coordinator-ready` before every `worker-start`, and the scheduler reports exit 0 (under PBS, `Exit_status = 0` if your center keeps job history).
