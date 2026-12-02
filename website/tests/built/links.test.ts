@@ -43,8 +43,10 @@ describe('Module 2 code excerpts', () => {
 
 describe('troubleshooting entries', () => {
   const html = pages.find(({ path }) => path === '/diagnostics/')!.html;
-  const ENTRIES = ['bssw-cleanup-child', 'bssw-preq-command', 'bssw-worker-exit', 'bssw-preq-value', 'bssw-preq-apptainer', 'bssw-ready-timeout', 'bssw-preq-storage',
-    'bssw-preq-pbs', 'bssw-preq-slurm', 'bssw-preq-image', 'bssw-coordinator-exit', 'bssw-integrity-image', 'bssw-integrity-input', 'bssw-preq-input', 'bssw-cleanup-signal', 'bssw-verify-result'];
+  /* In the order the job makes its checks (slurm/baseline.sbatch; PBS's context check sits beside Slurm's). */
+  const ENTRIES = ['bssw-preq-slurm', 'bssw-preq-pbs', 'bssw-preq-apptainer', 'bssw-preq-command', 'bssw-preq-value', 'bssw-preq-image',
+    'bssw-preq-input', 'bssw-integrity-input', 'bssw-integrity-image', 'bssw-preq-storage', 'bssw-coordinator-exit',
+    'bssw-ready-timeout', 'bssw-worker-exit', 'bssw-verify-result', 'bssw-cleanup-signal', 'bssw-cleanup-child'];
   const SECTIONS = ['signal', 'likely-causes', 'recovery-steps', 'verify-the-recovery', 'escalate'];
   /* Earlier names that older links and job output still use. */
   const ALIASES = { 'bssw-prereq-apptainer': 'bssw-preq-apptainer', 'bssw-readiness-timeout': 'bssw-ready-timeout', 'bssw-storage-unavailable': 'bssw-preq-storage', 'bssw-prereq-slurm': 'bssw-preq-slurm' };
