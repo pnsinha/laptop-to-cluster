@@ -5,7 +5,7 @@ lastUpdated: 2026-12-02
 l2c:
   lede: "Get the code and the image, record your local values, submit the example job, check that it worked, and copy your results out."
 ---
-import { Aside, LinkButton } from '@astrojs/starlight/components';
+import { Aside } from '@astrojs/starlight/components';
 import { CURRENT_RECORD_PATH } from '../current-record';
 
 <article class="start-path" aria-label="Running the example, step by step">
@@ -31,14 +31,12 @@ Clone the repository at this release. The commands on this page start from its r
 git clone --branch @release https://github.com/hpc-native/laptop-to-cluster.git && cd laptop-to-cluster
 ```
 
-In this release the Slurm job is identical to the tested v0.1.0 revision: `slurm/baseline.sbatch` and the files in `bin/`, `container/`, `inputs/` and `expected/` are unchanged. The release adds the PBS template `pbs/baseline.pbs` (Shim-tested; Designed, not run on a PBS cluster) and two PBS entries in `diagnostics.json`, and updates the README.
-
 <span id="implementation-callout-heading"></span>
 <Aside type="tip" title="Run the baseline">
 
-Use the release-pinned implementation rather than reconstructing the launcher from the conceptual overview.
+Use the script in the release you cloned, rather than rebuilding the launcher from the overview.
 
-<p><LinkButton href="https://github.com/hpc-native/laptop-to-cluster/blob/v0.1.0/workflows/baseline-slurm-apptainer/slurm/baseline.sbatch" variant="secondary" icon="external" rel="external">Open the v0.1.0 sbatch script (external)</LinkButton></p>
+[Open `slurm/baseline.sbatch` in this release (external)](https://github.com/hpc-native/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/slurm/baseline.sbatch)
 
 [Read the annotated implementation reference](/guide/baseline-single-node-pattern/#implementation-reference)
 
@@ -142,10 +140,10 @@ Accept success only when all of these agree:
 
 - The scheduler reports the job `COMPLETED` (for example `sacct -j <job id> --format=JobID,State,ExitCode`).
 - `slurm-<job id>.out` ends with `BSSW workflow completed: result is in the job-scoped runtime directory.`
-- `<path>/bssw-<job id>/result.json` says `"status": "success"`.
+- `<path>/bssw-<job id>/result.json` says `"status": "success"` and `"taskCount": 4`, with one entry in `results` for each task. Verification writes this file only when every task has exactly one result and every check passed.
 - In `<path>/bssw-<job id>/events.jsonl`, `coordinator-ready` comes before every `worker-start`.
 
-A zero exit alone is not success. [Module 2](/guide/baseline-single-node-pattern/#expected-result) describes the complete result-based check.
+A zero exit alone is not success. [Module 2](/guide/baseline-single-node-pattern/#how-the-baseline-works) explains what each check proves.
 
 ## Copy your results out
 
@@ -177,6 +175,7 @@ The example workflow has a published test record: what ran, where it ran, and wh
 <summary>Review source roles and citations</summary>
 <ul>
 <li data-authority="project-decision"><strong>Project decision:</strong> Prerequisite and adaptation sequence for the single-node baseline. <cite>Milestone 1 bounded workflow</cite></li>
+<li data-authority="project-decision"><strong>Why the October 2026 test applies to this release:</strong> the Slurm job in this release is identical to the tested v0.1.0 revision: <code>slurm/baseline.sbatch</code> and the files in <code>bin/</code>, <code>container/</code>, <code>inputs/</code> and <code>expected/</code> are unchanged. The release adds the PBS template <code>pbs/baseline.pbs</code> (Shim-tested; Designed, not run on a PBS cluster) and two PBS entries in <code>diagnostics.json</code>, and updates the README. <cite>Release notes, v0.3.0</cite></li>
 <li data-authority="official-docs"><strong>Slurm documentation:</strong> the job id <code>sbatch</code> prints, checking and cancelling jobs, and a shell in a job with <code>srun --pty</code>. <cite><a href="https://slurm.schedmd.com/sbatch.html">sbatch</a>, <a href="https://slurm.schedmd.com/squeue.html">squeue</a>, <a href="https://slurm.schedmd.com/sacct.html">sacct</a>, <a href="https://slurm.schedmd.com/scancel.html">scancel</a> and <a href="https://slurm.schedmd.com/srun.html">srun</a> manual pages</cite></li>
 </ul>
 <p>Documentation read on 2026-12-02. Project-adopted practices and project decisions are not BSSw Fellowship Program requirements.</p>
