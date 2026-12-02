@@ -36,18 +36,21 @@ Retained release records and validated artifacts expire after 90 days, which is 
 |---|---|---|---|
 | v0.1.0 | publication.yml run 31160844556 | `ea4c7c275ae3187fff227b0524351d4cbbce0485` | expired; the run lists no artifacts as of 2026-11-05 |
 | v0.2.0 | release.yml run 39504561028 (tag `v0.2.0`) | `826c29fdbd9ada2ef9c0de1d06eee610d4b06045` | 2027-01-18 |
+| v0.2.1 | release.yml run 46791755950 (tag `v0.2.1`) | `7f90b29342eeaceb08c3d610614f73bf5afd66c3` | 2027-03-02 |
 
 The v0.1.0 artifacts were not copied before they expired, so restoring v0.1.0 now means rebuilding it from the `v0.1.0` tag. The frozen `publication.yml` does not guard that rebuild, and the rebuilt output may not match the checksum recorded in `releases/recovery-index.json`.
 
-Before 2027-01-18, download the two v0.2.0 artifacts (`validated-site-v0.2.0-…` and `release-record-v0.2.0-…`) and attach them to a GitHub Release for `v0.2.0`, so they outlive the 90-day window:
+Both artifacts of v0.2.0 and of v0.2.1 are attached to their GitHub Releases, so they outlive the 90-day window. Do the same for each new release on the day it deploys. For v0.2.1 (run 46791755950) it was:
 
 ```sh
-gh run download 39504561028 --dir v0.2.0-artifacts
-(cd v0.2.0-artifacts && for d in */; do zip -qr "${d%/}.zip" "$d"; done)
-gh release create v0.2.0 --verify-tag --title v0.2.0 --generate-notes v0.2.0-artifacts/*.zip
+gh run download 46791755950 --dir v0.2.1-artifacts
+cd v0.2.1-artifacts && for d in */; do zip -qrX "${d%/}.zip" "$d"; done
+shasum -a 256 *.zip > SHA256SUMS.txt
+gh release create v0.2.1 --verify-tag --draft --title v0.2.1 --notes-file notes.md *.zip SHA256SUMS.txt
+gh release edit v0.2.1 --draft=false
 ```
 
-Do the same for every later release on the day it deploys. The steps to cut and approve a release are under "Releasing" in [`MAINTENANCE.md`](MAINTENANCE.md).
+Create the release as a draft and check its files first: immutable releases are on, so publishing locks the files and the tag. The notes describe the two files and end with the acknowledgment and disclaimer from `website/src/content/acknowledgment.ts`. The steps to cut and approve a release are under "Releasing" in [`MAINTENANCE.md`](MAINTENANCE.md).
 
 Settings the workflows cannot enforce:
 
