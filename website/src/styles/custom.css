@@ -504,6 +504,7 @@
     --sl-font: var(--font-body);
     --sl-font-mono: var(--font-technical);
     --sl-text-xs: var(--text-fine);
+    --sl-text-2xs: var(--text-fine); /* the search shortcut hint (Starlight's 12px) */
     --sl-text-sm: var(--text-label);
     --sl-text-code: var(--text-code);
     --sl-text-code-sm: var(--text-fine);
