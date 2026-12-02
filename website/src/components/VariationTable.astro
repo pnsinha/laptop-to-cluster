@@ -2,9 +2,11 @@
 /* "What varies by center": one row per value, read from src/content/cluster-values.yml. The Slurm and
    PBS Pro columns are syntax references taken from the public scheduler documentation; they carry no
    status, and a value that is not scheduler syntax shows once, across both. The test-record column is
-   read only from the record: its header names the system and links the record, with no status word
-   (badges belong only on the home page, Module 2 and the milestone pages), and each cell prints the
-   record's own sentence or "Not recorded". Nothing here says where or when anything was tested by hand.
+   read only from the record: a visible line above the table names the system and links the record,
+   with no status word (badges belong only on the home page, Module 2 and the milestone pages), and each
+   cell prints the record's own sentence or "Not recorded". The link sits outside the header row because
+   that row is hidden below 60rem, where a link inside it would take keyboard focus out of sight.
+   Nothing here says where or when anything was tested by hand.
    Each row's "Why it varies" sentence sits on a full-width line under it, tied to the row's header, so
    the four columns keep room for the commands. */
 import { getCollection, getEntry } from 'astro:content';
@@ -33,13 +35,14 @@ const SEE: Record<ClusterValue['why']['href'], string> = {
 };
 ---
 <div class="vt not-content" data-source-id={record.id}>
+  <p class="vt__source">{where} column: from the <a href={`/applicability/${record.id}/`}>test record</a>, {formatMonthYear(record.validation_date)}.</p>
   <table role="table" aria-label="What varies by center">
     <thead role="rowgroup">
       <tr role="row">
         <th role="columnheader" scope="col">Value</th>
         <th role="columnheader" scope="col">Slurm <span class="vt__kind">Generic syntax reference</span></th>
         <th role="columnheader" scope="col">PBS Pro <span class="vt__kind">Generic syntax reference</span></th>
-        <th role="columnheader" scope="col" class="vt__anvil">{where} <span class="vt__kind">From the <a href={`/applicability/${record.id}/`}>test record</a>, {formatMonthYear(record.validation_date)}</span></th>
+        <th role="columnheader" scope="col" class="vt__anvil">{where} <span class="vt__kind">From the test record</span></th>
       </tr>
     </thead>
     <tbody role="rowgroup">

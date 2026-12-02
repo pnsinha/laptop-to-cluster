@@ -1087,6 +1087,7 @@
   .vt td .vt__note:not(:first-child) { margin-block-start: var(--space-1); }
   .vt__none { color: var(--muted); }
   .vt__kind { display: block; color: var(--muted); font-size: var(--text-fine); font-weight: var(--weight-regular); }
+  .vt__source { margin: 0 0 var(--space-3); color: var(--muted); font-size: var(--text-label); }
   @media screen and (min-width: 60rem) {
     .vt thead { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; white-space: normal; }
     .vt table { display: table; }
