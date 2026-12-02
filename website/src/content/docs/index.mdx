@@ -41,9 +41,9 @@ import { CURRENT_RECORD_ID, CURRENT_RECORD_PATH } from '../current-record';
 <section class="home-doors" aria-labelledby="doors-title">
 <h2 id="doors-title">Pick your path</h2>
 <Doors doors={[
-  { id: 'understand', eyebrow: 'New to clusters? Start here', title: 'Understand the model', href: '/guide/tour/', linkText: 'Take the five-minute tour',
-    summary: 'The six steps from request to results, in detail, with a short annotated script you can read without a cluster account.' },
-  { id: 'translate', eyebrow: 'Already have a Compose file?', title: 'Translate it', href: '/guide/compose-to-hpc-translation/', linkText: 'Translate a Compose file',
+  { id: 'understand', eyebrow: 'New to Slurm or PBS? Start here', title: 'Understand the model', href: '/guide/tour/', linkText: 'Take the five-minute tour',
+    summary: 'Why your Compose stack cannot start the same way on a shared cluster, what you do instead in six steps, and whether this guide is for you. No cluster account needed.' },
+  { id: 'translate', eyebrow: 'Already submit batch jobs?', title: 'Translate it', href: '/guide/compose-to-hpc-translation/', linkText: 'Translate a Compose file',
     summary: 'See what each part of your Compose file becomes on a cluster, then edit the example job to run your own services.' },
   { id: 'evaluate', eyebrow: 'Research software engineers & center staff', title: 'Evaluate and adopt', href: '/adoption/evaluate/', linkText: 'Read the evaluation guide',
     summary: 'What the pattern assumes, where it was tested, and when a service your center already runs is the better choice.' },
@@ -56,7 +56,7 @@ import { CURRENT_RECORD_ID, CURRENT_RECORD_PATH } from '../current-record';
 
 <section class="home-close not-content" aria-labelledby="close-title">
 <h2 id="close-title">Ready to start?</h2>
-<p>Most readers begin with the tour. If you already have a Compose file, go straight to the translation guide.</p>
+<p>New to Slurm or PBS? Begin with the tour. If you already submit batch jobs, go straight to the translation guide.</p>
 <div class="home-close__actions">
 <LinkButton href="/guide/tour/" variant="secondary">Take the five-minute tour</LinkButton>
 <LinkButton href="/guide/compose-to-hpc-translation/" variant="minimal">Translate your Compose file</LinkButton>
