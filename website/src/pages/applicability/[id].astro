@@ -46,11 +46,13 @@ const headings: MarkdownHeading[] = [
 ];
 const frontmatter = {
   title: `Test record: ${where}, ${formatMonthYear(record.validation_date)}`,
-  description: `Exact validation record for ${record.workflow_id}.`,
+  /* One name for the page, "test record", as the sidebar, the badges and the cheat sheet call it; the
+     record id stays in the kind line, for citing. */
+  description: `The test record of the example workflow on ${where}, ${formatMonthYear(record.validation_date)}: what ran, where it ran, and what it checked.`,
   prev: false as const,
   next: false as const,
   editUrl: false as const,
-  l2c: { kindLine: `Applicability record ${record.id}`, lede: `What ran, where it ran, and what it checked: the exact validation record for ${record.workflow_id}.` },
+  l2c: { kindLine: `Evidence · ${record.id}`, lede: 'What ran, where it ran, and what it checked.' },
 };
 ---
 <StarlightPage {frontmatter} {headings}>
