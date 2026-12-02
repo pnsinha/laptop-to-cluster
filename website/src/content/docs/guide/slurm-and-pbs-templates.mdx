@@ -206,12 +206,19 @@ The rest of the two files is the same code, apart from the wording of the worker
 ```sh
 cd workflows/baseline-slurm-apptainer
 W="$PWD"
-qsub -v BSSW_SCRATCH_ROOT=<path>,CLEANUP_TIMEOUT=5,IMAGE_PATH="$W/container/baseline.sif",INPUT_PATH="$W/inputs/tasks.json",INPUT_SHA256_FILE="$W/inputs/tasks.json.sha256",EXPECTED_PATH="$W/expected/results.json" -A <account> -q <queue> pbs/baseline.pbs
+qsub -A <account> -q <queue> \
+  -v BSSW_SCRATCH_ROOT=<path>,CLEANUP_TIMEOUT=5,\
+IMAGE_PATH="$W/container/baseline.sif",\
+INPUT_PATH="$W/inputs/tasks.json",\
+INPUT_SHA256_FILE="$W/inputs/tasks.json.sha256",\
+EXPECTED_PATH="$W/expected/results.json" \
+  pbs/baseline.pbs
 ```
 
 Before you run it:
 
 - Replace `<path>` with your scratch root, and `<account>` and `<queue>` with your center's values. Leave out `-A` or `-q` if your center does not use them.
+- A line that ends in `,\` continues the `-v` list, so the next line starts with no spaces.
 - Add any resource lines your center requires.
 - The default `CLEANUP_TIMEOUT` of 10 seconds equals PBS's default `kill_delay`, so `CLEANUP_TIMEOUT=5` keeps the cleanup inside it. If your queue's `kill_delay` is longer, you may raise `CLEANUP_TIMEOUT`, but keep it at least 5 seconds below that value.
 - If you raise `WORKER_COUNT`, also add `-l select=1:ncpus=<n>` with enough CPUs for the coordinator plus every worker.
