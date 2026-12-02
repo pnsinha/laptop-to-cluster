@@ -490,12 +490,14 @@
     --sl-color-green-low: var(--success-surface);
     --sl-color-green: var(--success);
     --sl-color-green-high: var(--success);
-    --sl-color-blue-low: var(--c-step-bg);
-    --sl-color-blue: var(--c-step);
-    --sl-color-blue-high: var(--c-step);
-    --sl-color-purple-low: var(--c-scratch-bg);
-    --sl-color-purple: var(--c-scratch);
-    --sl-color-purple-high: var(--c-scratch);
+    /* Blue and purple are Starlight's note and tip colours (asides, card tiles). They stay off the
+       four concept colours, which mean job step, gate, scratch and loopback everywhere else. */
+    --sl-color-blue-low: var(--surface);
+    --sl-color-blue: var(--primary);
+    --sl-color-blue-high: var(--primary);
+    --sl-color-purple-low: var(--surface);
+    --sl-color-purple: var(--accent);
+    --sl-color-purple-high: var(--accent);
     /* No shadows: the visual policy draws edges with hairlines */
     --sl-shadow-sm: none;
     --sl-shadow-md: none;
@@ -566,6 +568,13 @@
     color: var(--muted);
     font-size: var(--text-fine);
   }
+  /* The page title: the display size and heading leading (PageTitle.astro has no styles of its own) */
+  .content-header h1 {
+    margin-block: 1rem 0;
+    color: var(--sl-color-white);
+    font-size: var(--sl-text-h1);
+    line-height: var(--sl-line-height-headings);
+  }
   @media (min-width: 30rem) {
     .h-compound { white-space: nowrap; }
   }
@@ -628,7 +637,7 @@
   }
   .hero h1 {
     color: var(--primary);
-    font-size: clamp(1.75rem, 1.25rem + 1.6vw, 2.25rem);
+    font-size: var(--text-display);
     line-height: 1.15;
   }
   .hero .tagline {
@@ -695,7 +704,6 @@
   .layout-prose { max-inline-size: var(--measure-prose); }
   .related-evidence { padding-inline-start: 1.125rem; }
   :where([data-has-hero]) .sl-markdown-content {
-    --l-display: clamp(1.75rem, 1.55rem + 0.6vw, 2rem);
     --l-lede: 1.125rem;
     --l-h2: 1.5rem;
     --l-term: 1.25rem;
@@ -706,13 +714,15 @@
   :where([data-has-hero]) .sl-markdown-content > * + * { margin-block-start: var(--space-12); }
   .kicker { margin: 0; color: var(--accent); font-family: var(--font-body); font-size: var(--text-fine); font-weight: var(--weight-semibold); line-height: var(--leading-fine); }
   .site-facts { margin: 0; color: var(--muted); font-family: var(--font-body); font-size: var(--text-fine); line-height: var(--leading-fine); }
-  .home-doors > h2, .concepts > h2, .crosswalk > h2, .home-close > h2 { max-inline-size: var(--measure-prose); font-size: var(--l-h2); line-height: 1.2; }
+  .home-doors > h2, .concepts > h2, .crosswalk > h2, .home-close > h2 { max-inline-size: var(--measure-prose); color: var(--primary); font-family: var(--font-display); font-size: var(--l-h2); font-weight: var(--weight-semibold); line-height: 1.2; text-wrap: balance; }
   .record-context { max-inline-size: var(--measure-prose); font-size: var(--text-fine); }
   .release-notes { margin-block-start: var(--flow-section); }
   .reading-section > * + *, .module-overview > * + * { margin-block-start: var(--flow-body); }
   :where(.reading-section, .module-overview) > :is(h2, h3) + :is(p, ul, ol) { margin-block-start: var(--flow-tight); }
   .layout-data { max-inline-size: 100%; }
   .doors { margin-block-start: var(--space-4); }
+  /* Starlight colours each card's border and icon tile in turn; the doors stay neutral, so no door borrows a concept colour. */
+  .doors .card { --sl-card-border: var(--border); --sl-card-bg: var(--surface); }
   .concept__to { min-inline-size: 0; }
 
   /* ---------- concept utilities (colour + shape + word; the four shapes come from one marks face) ---------- */
@@ -754,7 +764,7 @@
   .env__box { padding: var(--space-2) var(--space-3); color: var(--text); background: var(--canvas); border: var(--border-thin) solid var(--border); border-radius: var(--radius-small); font-family: var(--font-technical); font-size: var(--l-annot, 1rem); text-align: center; }
   .env__alloc { padding: var(--space-3); border: var(--border-strong) dashed var(--primary); border-radius: var(--radius-small); }
   .env__alloc-label { margin: 0 0 var(--space-2); color: var(--primary); font-size: var(--l-annot, 1rem); font-weight: var(--weight-semibold); }
-  .env__facts { margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: var(--l-annot, 1rem); line-height: 1.45; }
+  .env__facts { margin: auto 0 0; padding: 0; list-style: none; color: var(--muted); font-size: var(--l-annot, 1rem); line-height: 1.45; }
   .env__facts li + li { margin-block-start: var(--space-1); }
   .env__alloc-label, .env__cmd code { line-height: 1.45; }
   .hero__figure figcaption { max-inline-size: var(--measure-lede); margin-block-start: var(--space-3); color: var(--muted); font-size: var(--l-caption, var(--text-fine)); line-height: 1.5; }
@@ -780,7 +790,7 @@
   /* ---------- six-step timeline: an ordered list; the bars are borders ---------- */
   .timeline { container-type: inline-size; max-inline-size: var(--measure-wide); margin-block: var(--space-8); --tl-pad: var(--space-4); --overrun: calc(var(--tl-pad) + 2px + 0.5rem); }
   .timeline__title { display: block; margin-block-end: var(--space-4); color: var(--primary); font-family: var(--font-display); font-size: var(--text-h3); font-weight: var(--weight-semibold); line-height: 1.25; }
-  .timeline__steps { margin: 0; padding: var(--tl-pad); list-style: none; border: var(--border-strong) solid var(--border); border-radius: var(--radius-small); }
+  .timeline__steps { margin: 0; padding: var(--tl-pad); list-style: none; border: var(--border-strong) dashed var(--primary); border-radius: var(--radius-small); }
   .timeline__step { display: grid; grid-template-columns: calc(4 * var(--lane-h)) minmax(0, 1fr); column-gap: var(--space-4); align-content: start; }
   .timeline__step[aria-current="step"] { outline: var(--border-strong) solid var(--primary); outline-offset: 0.25rem; border-radius: var(--radius-small); }
   .timeline__num, .timeline__step > strong, .timeline__caption { grid-column: 2; }
@@ -919,7 +929,8 @@
   .talk { padding-block: var(--space-5); border-block-start: var(--border-thin) solid var(--rule); }
   .talk:last-child { border-block-end: var(--border-thin) solid var(--rule); }
   .talk__kind { margin: 0; color: var(--accent); font-size: var(--text-fine); font-weight: var(--weight-semibold); }
-  .talk h3 { margin: var(--space-1) 0 var(--space-2); }
+  .talk h3 { margin: var(--space-1) 0 var(--space-2); color: var(--primary); font-family: var(--font-display); font-size: var(--text-h3); font-weight: var(--weight-semibold); line-height: var(--leading-heading); text-wrap: balance; }
+  .pagination-links .link-title { font-size: var(--text-lede); }
   .talk__meta { margin: 0; color: var(--muted); }
   .talk__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
   .talk__links a { display: inline-block; padding-block: 0.25rem; }
@@ -1058,6 +1069,7 @@
   /* ---------- implementation reference: annotated source excerpts, the code behind a disclosure ---------- */
   .implementation-reference { max-inline-size: var(--measure-data); margin-block: var(--flow-section); scroll-margin-block-start: calc(var(--sl-nav-height) + var(--space-6)); }
   .implementation-reference__intro { max-inline-size: var(--measure-prose); }
+  .implementation-reference__intro h2 { color: var(--primary); font-family: var(--font-display); font-size: var(--text-h2); font-weight: var(--weight-semibold); line-height: var(--leading-heading); text-wrap: balance; }
   .implementation-reference__intro > * + * { margin-block-start: var(--flow-body); }
   .implementation-reference__intro p { font-family: var(--font-reading); line-height: var(--leading-reading); }
   .implementation-reference__actions { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); align-items: center; }
