@@ -1,7 +1,8 @@
 ---
 /* The page footer: Starlight's edit link, last updated and previous/next links, then the site
    information links and the funding acknowledgment, all inside one footer element. The
-   acknowledgment is verbatim text from acknowledgment.ts; a built-site test checks it on every page. */
+   acknowledgment is verbatim text from acknowledgment.ts; a built-site test checks it on every page.
+   It also loads the Copy buttons for code blocks, since it is on every page. */
 import EditLink from '@astrojs/starlight/components/EditLink.astro';
 import LastUpdated from '@astrojs/starlight/components/LastUpdated.astro';
 import Pagination from '@astrojs/starlight/components/Pagination.astro';
@@ -34,3 +35,6 @@ const links = [
     <p class="acknowledgment">{ACKNOWLEDGMENT_TEXT}</p>
   </div>
 </footer>
+<script>
+  import '../../scripts/copy-code';
+</script>

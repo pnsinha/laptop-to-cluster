@@ -945,6 +945,12 @@
   .technical-figure { max-inline-size: 100%; padding: var(--space-4); }
   .technical-figure figcaption { margin-block-end: var(--space-3); color: var(--primary); font-family: var(--font-display); font-size: var(--text-h3); font-weight: var(--weight-semibold); line-height: var(--leading-heading); }
   pre code { padding: 0; font-size: inherit; background: none; border: 0; overflow-wrap: normal; word-break: normal; }
+  /* Copy buttons (scripts/copy-code.ts): a bar above each block, outside the box that scrolls sideways. */
+  .code-copy__bar { display: flex; justify-content: flex-end; margin-block-end: var(--space-1); }
+  .sl-markdown-content .code-copy > pre { margin-block-start: 0; }
+  .code-copy__button { min-block-size: 1.75rem; min-inline-size: 4.5rem; padding: 0 var(--space-3); color: var(--text); font-family: var(--font-body); font-size: var(--text-label); font-weight: var(--weight-regular); line-height: 1; background: var(--surface); border: var(--border-thin) solid var(--border); border-radius: var(--radius-small); cursor: pointer; }
+  .code-copy__button:hover { border-color: var(--text); }
+  .code-copy__status { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .hash, .integrity { overflow-wrap: anywhere; word-break: break-word; }
   .astro-code { color: var(--shiki-light); background-color: var(--surface); }
   .astro-code span { color: var(--shiki-light); }
@@ -1153,6 +1159,7 @@
     .crosswalk__pane pre { overflow: visible; }
     /* Paper cannot scroll, so code wraps and a height-capped excerpt prints whole. */
     pre, pre code, .source-excerpt pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .code-copy__bar { display: none; }
     .source-excerpt pre { max-block-size: none; overflow: visible; }
     .table-overflow { overflow: visible; }
     .timeline, .door, .notice, .record-summary, .evidence-rows, .crosswalk__pane, .hero__figure, .concept { break-inside: avoid; }
