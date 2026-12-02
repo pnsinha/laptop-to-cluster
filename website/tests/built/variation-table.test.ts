@@ -46,11 +46,17 @@ describe('What varies by center table', () => {
         expect(block).not.toContain('evidence-badge');
         expect(text(block)).not.toMatch(/\bTested\b|Shim-tested|Designed, not run/);
       });
-      it('names the system in the record column header and links its record, without a status', () => {
+      it('names the system and links its record on a visible line, without a status, and keeps links out of the header row', () => {
         const header = /<th[^>]*class="vt__anvil"[^>]*>([\s\S]*?)<\/th>/.exec(block)![1];
         const system = SYSTEMS[record.environment.public_name as SystemName].where;
-        expect(text(header).replace(/ ,/g, ',')).toBe(`${system} From the test record, ${month(record.validation_date)}`);
-        expect(header).toContain(`href="/applicability/${id}/"`);
+        expect(text(header)).toBe(`${system} From the test record`);
+        /* The header row is hidden below 60rem; a link in it would take keyboard focus out of sight. */
+        const thead = /<thead[\s\S]*?<\/thead>/.exec(block)![0];
+        expect(thead).not.toMatch(/<a\b|tabindex/);
+        const source = /<p class="vt__source">([\s\S]*?)<\/p>/.exec(block)![1];
+        expect(text(source).replace(/ ,/g, ',').replace(/ \./g, '.')).toBe(`${system} column: from the test record, ${month(record.validation_date)}.`);
+        expect(source).toContain(`href="/applicability/${id}/"`);
+        expect(block.indexOf('vt__source')).toBeLessThan(block.indexOf('<table'));
         expect(block).toContain(`data-label="${system} (test record)"`);
       });
       it('labels the generic columns as syntax references', () => {
