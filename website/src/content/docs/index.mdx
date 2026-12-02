@@ -15,7 +15,7 @@ hero:
       <div class="env"><p class="env__title">Your laptop</p><p class="env__cmd"><code>docker compose up</code></p>
       <ul class="env__services" role="list"><li class="env__box">coordinator</li><li class="env__box">worker</li><li class="env__box">worker</li></ul>
       <ul class="env__facts" role="list"><li>Docker daemon, root access</li><li>Starts whenever you ask</li><li>Ports published to your machine</li></ul></div>
-      <div class="env"><p class="env__title">A shared cluster</p><p class="env__cmd"><code>sbatch slurm/baseline.sbatch</code></p>
+      <div class="env"><p class="env__title">A shared cluster</p><p class="env__cmd"><code>sbatch slurm/<wbr>baseline.sbatch</code></p>
       <div class="env__alloc"><p class="env__alloc-label">One allocation: one node, a fixed time</p>
       <ul class="env__services" role="list"><li class="env__box">coordinator</li><li class="env__box">worker</li><li class="env__box">worker</li></ul></div>
       <ul class="env__facts" role="list"><li>No Docker daemon, no root access</li><li>A scheduler decides when you run</li><li>Local-only access inside the node</li></ul></div>
