@@ -1,7 +1,7 @@
 ---
 title: "One-page cheat sheet"
 description: "A printable reference for one cluster run: the six steps, how Compose ideas map to the cluster, what to set before you submit, and what the error IDs mean."
-lastUpdated: 2026-10-20
+lastUpdated: 2026-11-29
 l2c:
   lede: "A printable reference for one cluster run: the six steps, how Compose ideas map to the cluster, what to set before you submit, and what the error IDs mean."
 ---
@@ -23,7 +23,7 @@ Print this page (Ctrl+P or Cmd+P) for a sheet to keep beside your terminal. The 
 | 4 Run workers | Starts the workers as job steps ■ and waits for the workers, never for the coordinator | Tested |
 | 5 Verify results | With the coordinator still up, checks the results. Only a full pass writes `result.json` | Tested |
 | 6 Clean up | An exit trap stops every child process, and the job folder is kept | Tested |
-| 6 Force stop | Any child still alive after the cleanup timeout is killed | Designed, not run |
+| 6 Force stop | Any child still alive after the cleanup timeout is killed | Shim-tested |
 
 ## Compose idea to cluster form
 
@@ -44,7 +44,7 @@ Print this page (Ctrl+P or Cmd+P) for a sheet to keep beside your terminal. The 
 
 ## Before you submit
 
-Set or confirm: account, partition, wall time, CPUs (one per step, plus one), the Apptainer module, the image path with its `.sha256` file, `BSSW_SCRATCH_ROOT` (set it), `WORKER_COUNT` 1–16, `TASK_COUNT` (the tasks in your input), `READINESS_TIMEOUT` 1–300.
+Set or confirm: account, partition, wall time, CPUs (one per step, plus one; on PBS, `ncpus` at least `WORKER_COUNT` + 1), the Apptainer module, the image path with its `.sha256` file, `BSSW_SCRATCH_ROOT` (set it), `WORKER_COUNT` 1–16, `TASK_COUNT` (the tasks in your input), `READINESS_TIMEOUT` 1–300.
 
 Run these from the workflow directory. Slurm runs a copy of the script from its own spool directory, so pass the file locations as absolute paths.
 
@@ -60,13 +60,19 @@ EXPECTED_PATH=$WF/expected/results.json \
   slurm/baseline.sbatch
 ```
 
-Done means the last log line begins `BSSW workflow completed` and `result.json` holds `"status": "success"`.
+On PBS, use `qsub -v` and run it from the workflow directory with your account and queue. The PBS template is Shim-tested; on a PBS cluster it is Designed, not run. PBS deletes its own `TMPDIR` when the job ends, so `BSSW_SCRATCH_ROOT` must point at storage that outlives the job. The default `CLEANUP_TIMEOUT` of 10 seconds equals PBS's default `kill_delay`, so `CLEANUP_TIMEOUT=5` keeps the cleanup inside it.
+
+```bash
+qsub -v BSSW_SCRATCH_ROOT=<path>,CLEANUP_TIMEOUT=5,IMAGE_PATH=$WF/container/baseline.sif,INPUT_PATH=$WF/inputs/tasks.json,INPUT_SHA256_FILE=$WF/inputs/tasks.json.sha256,EXPECTED_PATH=$WF/expected/results.json -A <account> -q <queue> pbs/baseline.pbs
+```
+
+Done means the last log line the script printed begins `BSSW workflow completed`, `result.json` holds `"status": "success"`, `events.jsonl` shows `coordinator-ready` before every `worker-start`, and the scheduler reports exit 0 (under PBS, `Exit_status = 0` if your center keeps job history).
 
 ## If it fails
 
 **Tested:** `BSSW-READY-TIMEOUT` (75).
 
-**Shim-tested (off-cluster only):** `BSSW-PREQ-INPUT` (73), `BSSW-INTEGRITY-INPUT` (70), `BSSW-COORDINATOR-EXIT` (74), `BSSW-WORKER-EXIT` (76), `BSSW-VERIFY-RESULT` (77), `BSSW-CLEANUP-CHILD` (79).
+**Shim-tested (off-cluster only):** `BSSW-PREQ-INPUT` (73), `BSSW-INTEGRITY-INPUT` (70), `BSSW-COORDINATOR-EXIT` (74), `BSSW-WORKER-EXIT` (76), `BSSW-VERIFY-RESULT` (77), `BSSW-CLEANUP-CHILD` (79). For the PBS template only: `BSSW-PREQ-PBS` (64), and `BSSW-PREQ-INPUT` (69) when the workflow folder is unknown.
 
 **Designed, not run:** `BSSW-PREQ-SLURM` (64), `BSSW-PREQ-APPTAINER` (65), `BSSW-PREQ-COMMAND` (66), `BSSW-PREQ-VALUE` (67), `BSSW-PREQ-IMAGE` (68), `BSSW-PREQ-INPUT` (69), `BSSW-INTEGRITY-IMAGE` (71), `BSSW-PREQ-STORAGE` (72), `BSSW-CLEANUP-SIGNAL` (78). Find your ID on the [Troubleshooting](/diagnostics/) page.
 

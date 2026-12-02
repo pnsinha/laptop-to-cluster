@@ -3,7 +3,7 @@
   "profile": "layered-install-trees",
   "evidenceId": "anvil-layered-trees-YYYYMMDD",
   "evidenceKind": "success",
-  "workflowId": "module-5-layered-install-trees",
+  "workflowId": "layered-install-trees",
   "workflowRevision": "v0.2.0",
   "releaseCandidate": "v0.2.0",
   "environment": { "publicName": "Purdue Anvil", "fallback": false },

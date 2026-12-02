@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "derecho-baseline-YYYYMMDD-success",
+  "schedulerKind": "pbs",
+  "evidenceKind": "success",
+  "workflowId": "module-2-baseline",
+  "workflowRevision": "v0.3.0",
+  "releaseCandidate": "v0.3.0",
+  "environment": { "publicName": "NCAR Derecho", "fallback": false, "operator": "center" },
+  "schedulerVersion": "RECORD_FROM_RUN",
+  "runtimeVersion": "RECORD_FROM_RUN",
+  "containerDigest": "sha256:REPLACE_WITH_64_HEX_CHARACTERS",
+  "nodes": 1,
+  "coordinatorCount": 1,
+  "workerCount": 2,
+  "reviewAfter": "YYYY-MM-DD",
+  "assumptions": ["One PBS node", "Loopback communication is permitted"],
+  "limitations": ["This run does not validate multi-node execution"],
+  "portabilityBoundaries": ["Queue, account, storage, network, and runtime-module policy"],
+  "reviewer": "RECORD_REVIEWER_NAME",
+  "redactValues": ["RECORD_USERNAME", "RECORD_HOSTNAME", "RECORD_ALLOCATION"]
+}

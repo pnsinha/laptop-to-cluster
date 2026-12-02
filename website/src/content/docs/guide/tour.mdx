@@ -1,7 +1,7 @@
 ---
 title: "The five-minute tour"
 description: "Why docker compose up stops working on a shared cluster, what you do instead in six steps, and whether this guide is for you."
-lastUpdated: 2026-10-20
+lastUpdated: 2026-11-29
 prev: false
 l2c:
   kindLine: "Module 0 · Reading · about 5 min"
@@ -59,7 +59,7 @@ With the coordinator still running, a separate check compares every result with 
 
 ### 6. Clean up
 
-At the very start, the script registers a cleanup step that runs last, however the job ends: a normal finish, a failure or the scheduler's time limit. It asks every program still running to stop, and then forces any that do not after a short grace period (the time-limit path and the forced stop are Designed, not run). The job folder is not deleted. When your center clears it depends on the center, so copy out what you want to keep.
+At the very start, the script registers a cleanup step that runs last, however the job ends: a normal finish, a failure or the scheduler's time limit. It asks every program still running to stop, and then forces any that do not after a short grace period (the forced stop is Shim-tested and the time-limit path is Designed, not run). The job folder is not deleted. When your center clears it depends on the center, so copy out what you want to keep.
 
 ## Four ideas that change meaning
 
@@ -105,16 +105,18 @@ The example workflow is Tested. The badge on [Module 2](/guide/baseline-single-n
 
 ### What you need access to
 
-To read: nothing. To run the example: an account on a cluster that uses Slurm and lets you request one node, Apptainer on its compute nodes, and a private folder you can write to for job scratch. [Run the example](/start/) shows how to check each.
+To read: nothing. To run the example: an account on a cluster that uses Slurm and lets you request one node, Apptainer on its compute nodes, and a private folder you can write to for job scratch. [Run the example](/start/) shows how to check each. If your cluster uses PBS, [Module 4](/guide/slurm-and-pbs-templates/#submit-under-pbs) has a PBS version of the job. The PBS template is Shim-tested; on a PBS cluster it is Designed, not run.
 
 ### How to progress {#how-to-progress}
 
 Read this tour first. Then follow the path in order, or jump to the page that matches your goal.
 
-- [Module 1](/guide/scheduler-as-orchestrator/) explains the model in depth.
+- [Module 1: Scheduler as Orchestrator](/guide/scheduler-as-orchestrator/) explains the model in depth.
 - [Run the example](/start/) checks your cluster and submits the job.
-- [Module 2](/guide/baseline-single-node-pattern/) walks through the baseline workflow.
-- [Translate a Compose file](/guide/compose-to-hpc-translation/) adapts it to your stack.
+- [Module 2: Baseline Pattern](/guide/baseline-single-node-pattern/) walks through the baseline workflow.
+- [Module 3: Translate a Compose file](/guide/compose-to-hpc-translation/) adapts it to your stack.
+- [Module 4: Slurm and PBS launch templates](/guide/slurm-and-pbs-templates/) shows the same job written for Slurm and for PBS.
+- [Module 5: Apptainer and Charliecloud](/guide/apptainer-and-charliecloud/) compares Apptainer and Charliecloud for the same image.
 - [Evaluate and adopt](/adoption/evaluate/) helps you decide whether the pattern fits your center.
 
 ## Key points

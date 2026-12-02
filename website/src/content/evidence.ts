@@ -1,4 +1,5 @@
 import type { ApplicabilityRecord } from './schema';
+import { systemWhere } from './systems';
 
 /* The text a Tested badge shows, built only from a test record. TestedBadge and the
    applicability page render it; tests/unit/tested-badge.test.ts checks it against the records. */
@@ -18,11 +19,14 @@ export function namedVersion(name: string, version: string): string {
   return lower === n || lower.startsWith(`${n} `) ? version : `${name} ${version}`;
 }
 
+/** Where the run happened, as public text says it: the center's name, or "a self-managed OpenPBS VM (Jetstream2)" for a self-managed system. */
+export const environmentWhere = (record: ApplicabilityRecord): string => systemWhere(record.environment.public_name);
+
 const LABEL = { validated: 'Tested', stale: 'Review due', failed: 'Last run failed', unvalidated: 'Not yet tested' } as const;
 
 /** The badge word, its where-and-when caption and the one-line sentence ("Tested on Purdue Anvil · Oct 2026"). */
 export function badgeParts(record: ApplicabilityRecord): { label: string; context?: string; sentence: string } {
-  const where = `${record.environment.public_name} · ${formatMonthYear(record.validation_date)}`;
+  const where = `${environmentWhere(record)} · ${formatMonthYear(record.validation_date)}`;
   switch (record.status) {
     case 'validated': return { label: LABEL.validated, context: where, sentence: `Tested on ${where}` };
     case 'stale': return { label: LABEL.stale, context: `Last tested on ${where}`, sentence: `Review due: last tested on ${where}` };
@@ -47,10 +51,22 @@ export function recordSummary(record: ApplicabilityRecord): { tested: string; sc
     tested: badgeParts(record).sentence,
     scope: [
       `Scheduler: ${namedVersion(record.scheduler.family, record.scheduler.version)}`,
+      ...(record.environment.operator === 'self-managed' ? ['Run on a self-managed system, not by a computing center'] : []),
       `Runtime: ${namedVersion(record.runtime.name, record.runtime.version)}`,
       `Workflow revision: ${record.workflow_revision}`,
       ...evidenceRows(record)[0].items,
       ...record.limitations,
     ],
   };
+}
+
+/** The text a test record holds at a pointer such as "assumptions.1" or "result.checks.0"; undefined if it is not there. */
+export function recordItem(record: ApplicabilityRecord, ref: string): string | undefined {
+  const [list, ...rest] = ref.split('.');
+  const items: readonly string[] | undefined = list === 'result' ? record.result.checks
+    : list === 'assumptions' ? record.assumptions
+    : list === 'limitations' ? record.limitations
+    : list === 'portability_boundaries' ? record.portability_boundaries
+    : undefined;
+  return items?.[Number(rest[rest.length - 1])];
 }

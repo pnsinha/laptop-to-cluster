@@ -66,6 +66,7 @@ provenance:
       path: evidence/anvil-baseline-20261007-readiness-timeout/manifest.json
       integrity: sha256:8b61ac4d05c45d09743b7788ce1f94cadc80dd1883cc977c06f016a03d2e1b69
 review_after: "2027-01-07"
+resource_acknowledgment: access-anvil
 plain_language:
   tested:
     text: "The example workflow ran start to finish and every result was correct. A second run was made to fail on purpose; it stopped at the check that the coordinator can serve (the readiness gate), before any worker started."

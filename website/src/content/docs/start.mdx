@@ -1,7 +1,7 @@
 ---
 title: "Run the example"
 description: "Get the code and the image, record your local values, submit the example job, check that it worked, and copy your results out."
-lastUpdated: 2026-07-31
+lastUpdated: 2026-11-29
 l2c:
   lede: "Get the code and the image, record your local values, submit the example job, check that it worked, and copy your results out."
 ---
@@ -22,6 +22,8 @@ Confirm these assumptions before you run anything:
 - **Runtime and image:** Apptainer is available on the compute nodes, and you can build or obtain the image (see "Get the container image").
 - **Readiness:** the coordinator and workers can reach each other over loopback inside the node.
 
+On a PBS cluster, follow this page through [Check the input](#check-the-input), then [submit under PBS](/guide/slurm-and-pbs-templates/#submit-under-pbs). The PBS template is Shim-tested; on a PBS cluster it is Designed, not run.
+
 ## Get the code
 
 Clone the repository at this release. The commands on this page start from its root, `laptop-to-cluster`, unless they say otherwise:
@@ -30,7 +32,7 @@ Clone the repository at this release. The commands on this page start from its r
 git clone --branch @release https://github.com/hpc-native/laptop-to-cluster.git && cd laptop-to-cluster
 ```
 
-The code of the example workflow (`workflows/baseline-slurm-apptainer`) in this release is identical to the tested v0.1.0 revision; only its README changed.
+In this release the Slurm job is identical to the tested v0.1.0 revision: `slurm/baseline.sbatch` and the files in `bin/`, `container/`, `inputs/` and `expected/` are unchanged. The release adds the PBS template `pbs/baseline.pbs` (Shim-tested; Designed, not run on a PBS cluster) and two PBS entries in `diagnostics.json`, and updates the README.
 
 <span id="implementation-callout-heading"></span>
 <Aside type="tip" title="Run the baseline">
@@ -55,9 +57,9 @@ Write these down before you submit. The right-hand column says how to find each 
 
 | Value | What it is | How to find it |
 |---|---|---|
-| Account or project | The allocation your jobs are charged to | `sacctmgr show associations user=$USER format=Account,Partition`, or your center's account page |
-| Partition or queue | The group of nodes your job runs on | `sinfo -s` lists them; your center's guide says which ones you may use |
-| Wall time | The longest the job may run | The script asks for 10 minutes (`#SBATCH --time=00:10:00`). `scontrol show partition <name>` shows the partition's limit |
+| Account or project | The allocation your jobs are charged to | `sacctmgr show associations user=$USER format=Account,Partition`, or your center's account page. On PBS, your center's documentation says which account to use; you pass it with `qsub -A` |
+| Partition or queue | The group of nodes your job runs on | `sinfo -s` lists them; your center's guide says which ones you may use. On PBS, `qstat -Q` lists queues and `pbsnodes -a` lists nodes |
+| Wall time | The longest the job may run | The script asks for 10 minutes (`#SBATCH --time=00:10:00`). `scontrol show partition <name>` shows the partition's limit. On PBS, `qstat -Qf <queue>` shows the queue's limits |
 | CPUs and memory | What the job asks for on its one node | The script asks for 4 CPUs (`--cpus-per-task=4`) and sets no memory, so your partition's default applies. Add `#SBATCH --mem=` if your center requires it |
 | Apptainer module | How the compute nodes provide the runtime | `module spider apptainer`, or your center's software guide |
 | Scratch root (`BSSW_SCRATCH_ROOT`) | A private, job-scoped directory under which the job makes its `bssw-<job id>` run folder | Your center's storage guide. Set it explicitly; do not rely on the fallback to `/tmp` |
@@ -65,6 +67,8 @@ Write these down before you submit. The right-hand column says how to find each 
 | Worker and task counts | How many workers run, and how many tasks they share | The defaults are 2 workers and 4 tasks (`WORKER_COUNT`, `TASK_COUNT`). `TASK_COUNT` must equal the number of tasks in `inputs/tasks.json` |
 | Readiness timeout | How long the gate waits for the coordinator | The default is 30 seconds (`READINESS_TIMEOUT`, 1 to 300) |
 | Tunnel or accelerator request | Needed only if you extend the example | Your center's documentation. The example uses neither |
+
+The PBS commands in this table come from the PBS Professional documentation and are Designed, not run: nobody has run them for this guide, and your center's PBS setup may differ. The PBS template is Shim-tested; on a PBS cluster it is Designed, not run. To submit the example under PBS, see [Module 4: Submit under PBS](/guide/slurm-and-pbs-templates/#submit-under-pbs).
 
 ## Get the container image
 

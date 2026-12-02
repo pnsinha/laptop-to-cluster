@@ -1,5 +1,7 @@
 /* Schemas for the records the site loads: applicability (test) records, talks and the update feed. */
 import { z } from 'astro/zod';
+import { OPERATORS, SCHEDULER_KINDS, SYSTEMS, SYSTEM_NAMES, TERMINAL_STATE_HELP, isSuccessfulRun, systemRuleErrors } from './systems';
+import { RESOURCE_ACKNOWLEDGMENTS, RESOURCE_ACKNOWLEDGMENT_KEYS } from './resource-acknowledgments';
 
 export const CANONICAL_ORIGIN = 'https://laptop-to-cluster.org' as const;
 
@@ -27,7 +29,7 @@ export const repoRefSchema = z.object({
 }).strict();
 export type RepoRef = z.infer<typeof repoRefSchema>;
 
-const traceRef = z.string().regex(/^(?:assumptions|portability_boundaries|limitations|result\.checks|related_evidence)(?:\.\d+)?$/, 'must reference a record list (optionally .<index>)');
+export const traceRef = z.string().regex(/^(?:assumptions|portability_boundaries|limitations|result\.checks|related_evidence)(?:\.\d+)?$/, 'must reference a record list (optionally .<index>)');
 export const plainLanguageItemSchema = z.object({ text: nonEmpty, from: z.array(traceRef).min(1) }).strict();
 export const plainLanguageSchema = z.object({
   tested: plainLanguageItemSchema,
@@ -42,9 +44,13 @@ export const applicabilityRecordSchema = z.object({
   workflow_id: nonEmpty,
   status: z.enum(['validated', 'failed', 'unvalidated', 'stale']),
   environment: z.object({
-    public_name: z.enum(['Purdue Anvil', 'SDSC Expanse']), fallback: z.boolean(), notes: nonEmpty,
+    public_name: z.enum(SYSTEM_NAMES), fallback: z.boolean(), notes: nonEmpty,
+    /* Who runs the system. A self-managed system (for example an OpenPBS virtual machine) is never described as a center's. */
+    operator: z.enum(OPERATORS).default('center'),
   }).strict(),
-  scheduler: z.object({ family: nonEmpty, version: nonEmpty }).strict(),
+  /* kind picks the scheduler's rules for a successful run: slurm needs terminal_state COMPLETED,
+     pbs needs terminal_state F (a finished job). Existing records are Slurm. */
+  scheduler: z.object({ family: nonEmpty, version: nonEmpty, kind: z.enum(SCHEDULER_KINDS).default('slurm') }).strict(),
   runtime: z.object({ name: nonEmpty, version: nonEmpty }).strict(),
   secondary_runtime: z.object({ name: nonEmpty, version: nonEmpty }).strict().optional(),
   container_digest: sha256,
@@ -59,21 +65,35 @@ export const applicabilityRecordSchema = z.object({
   evidence: evidenceReferenceSchema,
   provenance: z.array(z.object({ label: nonEmpty, reference: repoRefSchema }).strict()).min(1),
   review_after: isoDate,
+  /* A provider's own acknowledgment for the resource used; see resource-acknowledgments.ts. */
+  resource_acknowledgment: z.enum(RESOURCE_ACKNOWLEDGMENT_KEYS).optional(),
   plain_language: plainLanguageSchema.optional(),
   related_evidence: z.array(relatedEvidenceSchema).default([]),
   superseded_by: stableRouteId.optional(),
   review_extension: reviewExtensionSchema.optional(),
 }).strict().superRefine((record, context) => {
   const issue = (path: string, message: string) => context.addIssue({ code: 'custom', path: [path], message });
-  if (record.environment.public_name === 'Purdue Anvil' && record.environment.fallback) issue('environment.fallback', 'Purdue Anvil is the primary environment');
-  if (record.environment.public_name === 'SDSC Expanse' && !record.environment.fallback) issue('environment.fallback', 'SDSC Expanse must be explicitly marked fallback');
+  for (const message of systemRuleErrors({
+    publicName: record.environment.public_name, fallback: record.environment.fallback,
+    operator: record.environment.operator, scheduler: record.scheduler.kind,
+  })) issue('environment', message);
+  const required = SYSTEMS[record.environment.public_name].requiredAcknowledgment;
+  /* Name the YAML value to write, and what it is. */
+  const acknowledgment = (key: keyof typeof RESOURCE_ACKNOWLEDGMENTS) => `resource_acknowledgment: ${key} (${RESOURCE_ACKNOWLEDGMENTS[key].heading})`;
+  if (required && record.resource_acknowledgment !== required) {
+    issue('resource_acknowledgment', `a run on ${record.environment.public_name} must set ${acknowledgment(required)}`);
+  }
+  if (record.resource_acknowledgment && record.resource_acknowledgment !== required) {
+    issue('resource_acknowledgment', `${acknowledgment(record.resource_acknowledgment)} does not apply to ${record.environment.public_name}`);
+  }
   if (record.execution_date > record.validation_date) issue('validation_date', 'cannot precede execution_date');
   if (record.validation_date > record.review_after) issue('review_after', 'cannot precede validation_date');
-  if (record.status === 'validated' && (record.result.terminal_state !== 'COMPLETED' || record.result.exit_code !== 0)) {
-    issue('result', 'validated evidence requires terminal COMPLETED and exit code 0');
+  const successful = isSuccessfulRun(record.scheduler.kind, record.result.terminal_state, record.result.exit_code);
+  if (record.status === 'validated' && !successful) {
+    issue('result', `validated ${record.scheduler.kind} evidence requires ${TERMINAL_STATE_HELP[record.scheduler.kind]}`);
   }
   if (record.status === 'failed' && record.result.exit_code === 0) issue('result.exit_code', 'failed evidence requires a nonzero exit code');
-  if (record.status === 'unvalidated' && record.result.terminal_state === 'COMPLETED' && record.result.exit_code === 0) {
+  if (record.status === 'unvalidated' && successful) {
     issue('result', 'unvalidated status cannot contain a successful representative result');
   }
   const listLengths: Record<string, number> = {
@@ -146,3 +166,54 @@ export const feedEntrySchema = z.object({
   title: nonEmpty.optional(),
 }).strict();
 export type FeedEntry = z.infer<typeof feedEntrySchema>;
+
+/* One row of the "What varies by center" table (src/content/cluster-values.yml). The same rows will
+   feed the "Your cluster" builder later, so each carries the script binding the builder needs.
+   Scheduler syntax is written here once; Anvil cells are never written here, only pointed at the
+   test record with `anvil_from`, and the page prints the record's own words. */
+const whyHref = z.enum([
+  '/guide/baseline-single-node-pattern/#what-varies-by-center',
+  '/adoption/evaluate/#assumptions-about-your-center',
+  '/start/#record-your-local-values',
+  '/start/#get-the-container-image',
+]);
+const schedulerForm = z.object({
+  /** The form as a reader writes it: a directive, a submit flag or an environment variable. Absent when there is nothing to write. */
+  form: nonEmpty.optional(),
+  /** The flag or variable name alone, for the builder (for example --account, walltime, BSSW_SCRATCH_ROOT). */
+  flag: nonEmpty.optional(),
+  /** The command that finds the value; absent when only the center can say. */
+  discover: nonEmpty.optional(),
+  /** A plain sentence shown under the form; backticks mark a command. */
+  note: nonEmpty.optional(),
+}).strict().refine((value) => value.form !== undefined || value.note !== undefined, 'needs a form or a note');
+export const clusterValueSchema = z.object({
+  id: stableRouteId,
+  order: z.number().int().positive(),
+  group: z.enum(['run-setting', 'center-policy']),
+  label: nonEmpty,
+  slurm: schedulerForm.optional(),
+  pbs: schedulerForm.optional(),
+  /** A value that is not scheduler syntax: one form for both schedulers, shown once across both columns. */
+  both: schedulerForm.optional(),
+  /* How the unchanged slurm/baseline.sbatch and pbs/baseline.pbs treat the value. Checked against both
+     templates by tests/unit/cluster-values.test.ts. `pbs` is the PBS template's own directive (without
+     "#PBS ") or qsub flag. */
+  script: z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('directive'), directive: nonEmpty, pbs: z.string().regex(/^-l [a-z_]+=\S+$/) }).strict(),
+    z.object({ kind: z.literal('variable'), name: z.string().regex(/^[A-Z][A-Z0-9_]*$/), default: z.string().optional() }).strict(),
+    z.object({ kind: z.literal('submit-time'), flag: z.string().regex(/^--[a-z-]+$/), pbs: z.string().regex(/^-[A-Za-z]$/) }).strict(),
+    z.object({ kind: z.literal('not-in-script') }).strict(),
+  ]),
+  why: z.object({ text: nonEmpty, href: whyHref }).strict(),
+  anvil_from: z.array(z.string().regex(/^(?:assumptions|portability_boundaries|limitations|result\.checks)\.\d+$/, 'must point at one item of a record list, such as assumptions.1')).default([]),
+}).strict().superRefine((row, context) => {
+  const separate = row.slurm !== undefined && row.pbs !== undefined;
+  if (row.both ? row.slurm !== undefined || row.pbs !== undefined : !separate) {
+    context.addIssue({ code: 'custom', path: ['both'], message: 'give either both, or a slurm and a pbs form' });
+  }
+  if (row.both && row.script.kind !== 'not-in-script') {
+    context.addIssue({ code: 'custom', path: ['both'], message: 'only a value the scripts do not set can share one form' });
+  }
+});
+export type ClusterValue = z.infer<typeof clusterValueSchema>;

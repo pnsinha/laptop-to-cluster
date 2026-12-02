@@ -1,0 +1,22 @@
+---
+/* One acknowledgment a computing resource's organizations ask for: the sentence, who requires it and how
+   it differs from their wording, the citations they ask for, and the pages the wording comes from. Test
+   record pages and the attribution page both use it, so the two never word it differently. The texts
+   come only from resource-acknowledgments.ts. */
+import type { ResourceAcknowledgment, ResourceAcknowledgmentKey } from '../content/resource-acknowledgments';
+import ResourceCitations from './ResourceCitations.astro';
+
+interface Props {
+  id: ResourceAcknowledgmentKey;
+  acknowledgment: ResourceAcknowledgment;
+  /** The system it applies to, shown before the sentence where a page lists several. */
+  label?: string;
+}
+const { id, acknowledgment, label } = Astro.props;
+const { sources } = acknowledgment;
+const joiner = (index: number) => (index === 0 ? '' : index === sources.length - 1 ? ' and ' : ', ');
+---
+<p class="resource-acknowledgment" data-resource-acknowledgment={id}>{label && <><strong>{label}:</strong> </>}{acknowledgment.text}</p>
+<p class="provenance-note">{acknowledgment.note} It is separate from the fellowship acknowledgment in the page footer.</p>
+<ResourceCitations intro={acknowledgment.citationsIntro} citations={acknowledgment.citations} />
+<p class="provenance-note resource-sources">Wording from {sources.map((source, index) => <>{joiner(index)}<a href={source.url}>{source.title}</a></>)}.</p>

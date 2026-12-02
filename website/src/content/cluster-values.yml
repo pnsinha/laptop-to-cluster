@@ -1,0 +1,125 @@
+# What varies by center. One row per value a reader sets or asks about. Scheduler syntax comes from
+# the public Slurm and PBS Pro documentation; a value that is not scheduler syntax has one form under
+# `both`. Purdue Anvil cells are never written here: anvil_from points at items in the test record and
+# the page prints the record's own words. A row with no pointer shows "Not recorded". script says how
+# the unchanged slurm/baseline.sbatch and pbs/baseline.pbs treat the value; the unit test checks it
+# against both scripts. In a note, backticks mark a command.
+- id: account
+  order: 1
+  group: run-setting
+  label: Account or project
+  slurm:
+    form: "sbatch --account=<account>"
+    flag: "--account"
+    discover: "sacctmgr show associations user=$USER format=Account,Partition"
+  pbs:
+    form: "qsub -A <account>"
+    flag: "-A"
+  script: { kind: submit-time, flag: "--account", pbs: "-A" }
+  why: { text: "Each center names its allocations differently, and neither script sets one.", href: "/start/#record-your-local-values" }
+  anvil_from: ["portability_boundaries.0"]
+- id: partition
+  order: 2
+  group: run-setting
+  label: Partition or queue
+  slurm:
+    form: "sbatch --partition=<partition>"
+    flag: "--partition"
+    discover: "sinfo -s"
+  pbs:
+    form: "qsub -q <queue>"
+    flag: "-q"
+    discover: "qstat -Q"
+  script: { kind: submit-time, flag: "--partition", pbs: "-q" }
+  why: { text: "Which node groups you may use, and their names, are set by your center.", href: "/start/#record-your-local-values" }
+  anvil_from: ["assumptions.0"]
+- id: wall-time
+  order: 3
+  group: run-setting
+  label: Wall time
+  slurm:
+    form: "#SBATCH --time=00:10:00"
+    flag: "--time"
+    discover: "scontrol show partition <name>"
+  pbs:
+    form: "#PBS -l walltime=00:10:00"
+    flag: "walltime"
+    discover: "qstat -Qf <queue>"
+  script: { kind: directive, directive: "--time=00:10:00", pbs: "-l walltime=00:10:00" }
+  why: { text: "Partitions and queues cap the longest job differently.", href: "/guide/baseline-single-node-pattern/#what-varies-by-center" }
+- id: memory
+  order: 4
+  group: run-setting
+  label: Memory
+  slurm:
+    form: "#SBATCH --mem=<size>"
+    flag: "--mem"
+    discover: "scontrol show partition <name>"
+  pbs:
+    form: "#PBS -l select=1:ncpus=4:mem=<size>"
+    flag: "mem"
+    discover: "qstat -Qf <queue>"
+  script: { kind: not-in-script }
+  why: { text: "Neither script requests memory, so each center's default applies; some centers require a request.", href: "/guide/baseline-single-node-pattern/#what-varies-by-center" }
+- id: scratch-root
+  order: 5
+  group: run-setting
+  label: Scratch root
+  slurm:
+    form: "sbatch --export=ALL,BSSW_SCRATCH_ROOT=<path>"
+    flag: "BSSW_SCRATCH_ROOT"
+  pbs:
+    form: "qsub -v BSSW_SCRATCH_ROOT=<path>"
+    flag: "BSSW_SCRATCH_ROOT"
+    note: "PBS deletes the job's own `TMPDIR` when the job ends, so choose a folder that outlives the job."
+  script: { kind: variable, name: "BSSW_SCRATCH_ROOT" }
+  why: { text: "Centers provide job-scoped storage in different places. Set it explicitly rather than rely on a fallback.", href: "/guide/baseline-single-node-pattern/#what-varies-by-center" }
+- id: apptainer
+  order: 6
+  group: run-setting
+  label: How Apptainer is provided
+  slurm:
+    form: "sbatch --export=ALL,BSSW_APPTAINER_CMD=<command>"
+    flag: "BSSW_APPTAINER_CMD"
+    discover: "command -v apptainer"
+  pbs:
+    form: "qsub -v BSSW_APPTAINER_CMD=<command>"
+    flag: "BSSW_APPTAINER_CMD"
+    discover: "command -v apptainer"
+    note: "Run it inside a job (`qsub -I`): a module loaded before `qsub` does not reach the job unless you add `-V`."
+  script: { kind: variable, name: "BSSW_APPTAINER_CMD", default: "apptainer" }
+  why: { text: "Some centers put Apptainer on the default path; others make you load a module first.", href: "/guide/baseline-single-node-pattern/#what-varies-by-center" }
+  anvil_from: ["assumptions.1"]
+- id: build-privileges
+  order: 7
+  group: center-policy
+  label: Container build privileges
+  both:
+    form: "apptainer build <image>.sif <definition>"
+    note: "Find out by running `container/acquire.sh` where your center allows builds."
+  script: { kind: not-in-script }
+  why: { text: "Rootless builds need a helper that some centers do not install. Where they fail, build elsewhere and copy the image in.", href: "/start/#get-the-container-image" }
+  anvil_from: ["portability_boundaries.4"]
+- id: network-policy
+  order: 8
+  group: center-policy
+  label: Compute-node network policy
+  both:
+    note: "The example uses loopback only, so there is nothing to request."
+  script: { kind: not-in-script }
+  why: { text: "Whether loopback connections work on a compute node, and what leaves the node, is center policy.", href: "/adoption/evaluate/#assumptions-about-your-center" }
+  anvil_from: ["assumptions.2"]
+- id: gpu
+  order: 9
+  group: center-policy
+  label: GPU requests
+  slurm:
+    form: "#SBATCH --gres=gpu:1"
+    flag: "--gres"
+    discover: "sinfo -o \"%P %G\""
+  pbs:
+    form: "#PBS -l select=1:ncpus=4:ngpus=1"
+    flag: "ngpus"
+    discover: "pbsnodes -av | grep ngpus"
+  script: { kind: not-in-script }
+  why: { text: "GPU resources are named and requested differently at each center. The example asks for none.", href: "/adoption/evaluate/#assumptions-about-your-center" }

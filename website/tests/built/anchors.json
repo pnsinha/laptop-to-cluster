@@ -20,6 +20,7 @@
  "/about/attribution/": [
   "attribution-heading",
   "category-and-third-party-records",
+  "computing-resources",
   "documentation-and-training",
   "executable-artifacts",
   "licenses"
@@ -241,6 +242,20 @@
   "the-argument",
   "three-contracts"
  ],
+ "/guide/apptainer-and-charliecloud/": [
+  "completion",
+  "field-notes",
+  "image-formats-and-building",
+  "key-points",
+  "module-overview-heading",
+  "one-image-two-runtimes",
+  "related",
+  "sources-scope-heading",
+  "the-launch-line-mapped",
+  "versions",
+  "what-a-center-must-allow",
+  "what-was-tested"
+ ],
  "/guide/baseline-single-node-pattern/": [
   "adapt-it",
   "ah",
@@ -294,6 +309,28 @@
   "timeline-title",
   "what-varies-by-center",
   "your-compose-stack-before"
+ ],
+ "/guide/slurm-and-pbs-templates/": [
+  "1-the-directives",
+  "2-finding-the-workflow-folder",
+  "3-the-job-id",
+  "4-starting-the-services",
+  "5-the-scratch-fallback",
+  "6-the-version-record",
+  "completion",
+  "everything-else",
+  "key-points",
+  "module-overview-heading",
+  "one-contract-two-schedulers",
+  "related",
+  "repository",
+  "slurm-to-pbs-crosswalk",
+  "sources-scope-heading",
+  "submit-under-pbs",
+  "walk-through-the-pbs-template",
+  "what-stays-the-same",
+  "what-varies-by-center",
+  "what-was-tested"
  ],
  "/guide/tour/": [
   "1-get-an-allocation",
