@@ -68,8 +68,8 @@ export function validateFrontendPolicy(manifest, astroConfig, sourceEntries = []
     errors.push(diagnostic('package.json', 'dependencies', 'DEPENDENCY-EXCLUSION', 'production dependencies must remain the pinned Astro, Starlight and sitemap closed set'));
   }
   const integrationCalls = topLevelCalls(astroConfig.slice(astroConfig.search(/integrations\s*:\s*\[/)));
-  const expectedIntegrations = ['starlight', 'sitemap', 'canonicalPolicy', 'accessibleTables'];
-  if (integrationCalls.join(',') !== expectedIntegrations.join(',')) errors.push(diagnostic('astro.config.mjs', 'integrations', 'INTEGRATION-EXCLUSION', `only Starlight, sitemap and the repository-owned canonical policy and accessible tables integrations are allowed, in that order; found ${integrationCalls.join(', ') || '<none>'}`));
+  const expectedIntegrations = ['starlight', 'sitemap', 'canonicalPolicy', 'accessibleTables', 'noTranslateCode'];
+  if (integrationCalls.join(',') !== expectedIntegrations.join(',')) errors.push(diagnostic('astro.config.mjs', 'integrations', 'INTEGRATION-EXCLUSION', `only Starlight, sitemap and the repository-owned canonical policy, accessible tables and no-translate code integrations are allowed, in that order; found ${integrationCalls.join(', ') || '<none>'}`));
   if (/ViewTransitions|adapter|server\s*:|session|auth/i.test(astroConfig)) errors.push(diagnostic('astro.config.mjs', 'configuration', 'TECHNOLOGY-EXCLUSION', 'view transitions, adapters, server state, sessions, and authentication are forbidden'));
   for (const { path, text } of sourceEntries) {
     for (const issue of fontFaceIssues(text)) errors.push(diagnostic(path, 'font', 'REMOTE-FONT', issue));
