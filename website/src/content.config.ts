@@ -6,7 +6,7 @@ import { docsSchema } from '@astrojs/starlight/schema';
 import { applicabilityRecordSchema, clusterValueSchema, talkSchema } from './content/schema.js';
 
 /* Every page is a Starlight docs entry under src/content/docs/. Besides Starlight's own fields, a
-   page may set a kind line above its title ("Module 2 · Hands-on · about 30 min") and a one-sentence
+   page may set a kind line above its title ("Module 4 · Hands-on · about 25 min") and a one-sentence
    lede below it; the PageTitle override shows both. */
 const pageChromeSchema = z.object({
   l2c: z.object({
