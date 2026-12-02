@@ -854,8 +854,7 @@
 
   /* ---------- crosswalk: rule + shape by default ---------- */
   .crosswalk { container-type: inline-size; }
-  .crosswalk__subtitle { max-inline-size: var(--measure-prose); color: var(--muted); }
-  .crosswalk__legend { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); margin-block: var(--space-6); }
+  .crosswalk__legend { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); margin-block: var(--space-4) 0; }
   .crosswalk__term { display: flex; flex-direction: column; gap: 0.25rem; }
   .crosswalk__term[data-concept="step"] { --cc: var(--c-step); }
   .crosswalk__term[data-concept="gate"] { --cc: var(--c-gate); }

@@ -5,8 +5,8 @@
 const section = document.querySelector<HTMLElement>('.crosswalk');
 const legend = section?.querySelector('dl');
 if (section && legend) {
-  for (const dt of legend.querySelectorAll('dt')) dt.innerHTML = `<button aria-pressed=false>${dt.innerHTML}</button>`;
-  legend.insertAdjacentHTML('afterend', '<p class=crosswalk__status role=status>Select a term to highlight its lines.</p><button class=crosswalk__clear hidden>Show all</button>');
+  for (const dt of legend.querySelectorAll('dt')) dt.innerHTML = `<button type=button aria-pressed=false>${dt.innerHTML}</button>`;
+  legend.insertAdjacentHTML('afterend', '<p class=crosswalk__status role=status>Select a term to highlight its lines.</p><button type=button class=crosswalk__clear hidden>Show all</button>');
   const status = legend.nextElementSibling!;
   const clear = status.nextElementSibling as HTMLButtonElement;
   // The code panes sit behind a disclosure; a selection opens it so the lit lines are visible.

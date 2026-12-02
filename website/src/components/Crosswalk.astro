@@ -1,6 +1,7 @@
 ---
-/* The home page crosswalk: the four concepts as a legend, then the Compose file, the batch script
-   and the coordinator line behind one disclosure. Optional slot "record": the Test record link,
+/* The home page crosswalk: behind one disclosure, the four concepts as a legend (buttons that light
+   their lines, from scripts/crosswalk-highlight.ts), then the Compose file and the batch script. The
+   big-idea rows just above already list the four ideas, so nothing here repeats them closed. Optional slot "record": the Test record link,
    shown beside the script pane's revision label. The label itself never claims a test. */
 import { CONCEPTS, type ConceptKey } from '../content/concepts';
 import { CROSSWALK } from '../content/crosswalk';
@@ -17,14 +18,13 @@ const recordLink = Astro.slots.has('record') ? await Astro.slots.render('record'
 ---
 <section class="crosswalk not-content" id="crosswalk" aria-labelledby="crosswalk-title">
   <h2 id="crosswalk-title">{CROSSWALK.title}</h2>
-  <p class="crosswalk__subtitle">{CROSSWALK.subtitle}</p>
-  <dl class="crosswalk__legend">
-    {CONCEPTS.map(({ key, label, was, mark }) => (
-      <div class="crosswalk__term" data-concept={key}><dt><span class="crosswalk__mark" aria-hidden="true">{mark}</span> {label}</dt><dd>was {was}</dd></div>
-    ))}
-  </dl>
   <details class="crosswalk__disclosure">
     <summary>{CROSSWALK.disclosure}</summary>
+    <dl class="crosswalk__legend">
+      {CONCEPTS.map(({ key, label, was, mark }) => (
+        <div class="crosswalk__term" data-concept={key}><dt><span class="crosswalk__mark" aria-hidden="true">{mark}</span> {label}</dt><dd>was {was}</dd></div>
+      ))}
+    </dl>
     <div class="crosswalk__panes">
       {CROSSWALK.panes.map((pane) => (
         <figure class="crosswalk__pane" data-pane={pane.id}>
