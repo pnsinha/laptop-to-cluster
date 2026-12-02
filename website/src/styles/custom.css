@@ -725,6 +725,13 @@
   .c-gate::before { content: var(--mark-gate); }
   .c-scratch::before { content: var(--mark-scratch); }
   .c-net::before { content: var(--mark-net); }
+  /* Shapes typed into page text (the cheat sheet): the marks' face and colours, hidden from
+     screen readers by aria-hidden in the page, because the words beside them name the concept. */
+  .concept-mark { font-family: var(--font-marks); font-weight: var(--weight-regular); line-height: 1; }
+  .concept-mark[data-concept="step"] { color: var(--c-step); }
+  .concept-mark[data-concept="gate"] { color: var(--c-gate); }
+  .concept-mark[data-concept="scratch"] { color: var(--c-scratch); }
+  .concept-mark[data-concept="net"] { color: var(--c-net); }
   /* The shape is decoration: empty alt text keeps it out of the accessible name. The guard keeps the glyph in engines without the alt syntax. */
   @supports (content: "a" / "") {
     .c-step::before { content: var(--mark-step) / ""; }

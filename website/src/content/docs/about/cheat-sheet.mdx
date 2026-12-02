@@ -11,30 +11,30 @@ import { CURRENT_RECORD_PATH } from '../../current-record';
 
 <div class="cheat-sheet">
 
-Print this page (Ctrl+P or Cmd+P) for a sheet to keep beside your terminal. The shapes ■ job step, ◆ readiness gate, ▲ job-scoped scratch and ● loopback keep their meaning in black and white. **Tested**: see <a href={CURRENT_RECORD_PATH}>the test record</a>. **Shim-tested** means it ran off-cluster against test fixtures, never on a cluster. **Designed, not run** means the design describes it, but nobody has run it on a cluster.
+Print this page (Ctrl+P or Cmd+P) for a sheet to keep beside your terminal. Each idea keeps its shape, so the sheet still works in black and white: <span class="concept-mark" data-concept="step" aria-hidden="true">■</span> job step, <span class="concept-mark" data-concept="gate" aria-hidden="true">◆</span> readiness gate, <span class="concept-mark" data-concept="scratch" aria-hidden="true">▲</span> job-scoped scratch, <span class="concept-mark" data-concept="net" aria-hidden="true">●</span> loopback. **Tested**: see <a href={CURRENT_RECORD_PATH}>the test record</a>. **Shim-tested** means it ran off-cluster against test fixtures, never on a cluster. **Designed, not run** means the design describes it, but nobody has run it on a cluster.
 
 ## Six steps in one allocation
 
 | Step | What the script does | Evidence |
 |---|---|---|
-| 1 Get an allocation | Asks for one node and a time limit, checks its inputs and makes a private job folder ▲ | Tested |
-| 2 Start coordinator | Starts the coordinator as a job step ■. It listens only on `127.0.0.1` ● and writes its address to `endpoint.json` | Tested |
-| 3 Readiness gate ◆ | Waits for an exact `/health` answer within the timeout, otherwise stops with `BSSW-READY-TIMEOUT` | Tested |
-| 4 Run workers | Starts the workers as job steps ■ and waits for the workers, never for the coordinator | Tested |
+| 1 Get an allocation | Asks for one node and a time limit, checks its inputs and makes a private job folder <span class="concept-mark" data-concept="scratch" aria-hidden="true">▲</span> | Tested |
+| 2 Start coordinator | Starts the coordinator as a job step <span class="concept-mark" data-concept="step" aria-hidden="true">■</span>. It listens only on `127.0.0.1` <span class="concept-mark" data-concept="net" aria-hidden="true">●</span> and writes its address to `endpoint.json` | Tested |
+| 3 Readiness gate <span class="concept-mark" data-concept="gate" aria-hidden="true">◆</span> | Waits for an exact `/health` answer within the timeout, otherwise stops with `BSSW-READY-TIMEOUT` | Tested |
+| 4 Run workers | Starts the workers as job steps <span class="concept-mark" data-concept="step" aria-hidden="true">■</span> and waits for the workers, never for the coordinator | Tested |
 | 5 Verify results | With the coordinator still up, checks the results. Only a full pass writes `result.json` | Tested |
-| 6 Clean up | An exit trap stops every child process, and the job folder is kept | Tested |
-| 6 Force stop | Any child still alive after the cleanup timeout is killed | Shim-tested |
+| 6a Clean up | An exit trap asks every child process to stop, and the job folder is kept | Tested |
+| 6b Forced stop | A child still running after `CLEANUP_TIMEOUT` seconds is forced to stop | Shim-tested |
 
 ## Compose idea to cluster form
 
 | Compose | On the cluster | Evidence |
 |---|---|---|
-| a service ■ | a job step started with `srun` | Tested |
+| a service <span class="concept-mark" data-concept="step" aria-hidden="true">■</span> | a job step started with `srun` | Tested |
 | `deploy.replicas: N` | a loop of N job steps, each waited on | Tested |
-| `healthcheck` with `service_healthy` ◆ | a two-stage gate: the endpoint file appears, then `/health` answers | Tested |
+| `healthcheck` with `service_healthy` <span class="concept-mark" data-concept="gate" aria-hidden="true">◆</span> | a two-stage gate: the endpoint file appears, then `/health` answers | Tested |
 | `service_completed_successfully` | plain sequential steps in the script | Tested |
-| a named volume ▲ | job-scoped scratch at `$SCRATCH_ROOT/bssw-$SLURM_JOB_ID`, mode 700 | Tested |
-| `ports: "8080:8080"` ● | `127.0.0.1` and a port chosen at start, published in `endpoint.json` | Tested |
+| a named volume <span class="concept-mark" data-concept="scratch" aria-hidden="true">▲</span> | job-scoped scratch at `$SCRATCH_ROOT/bssw-$SLURM_JOB_ID`, mode 700 | Tested |
+| `ports: "8080:8080"` <span class="concept-mark" data-concept="net" aria-hidden="true">●</span> | `127.0.0.1` and a port chosen at start, published in `endpoint.json` | Tested |
 | reaching a service from your laptop | an SSH tunnel by a route your center approves | Designed, not run |
 | `build:` | a prebuilt `.sif` image whose checksum is checked at start | Tested |
 | a GPU reservation | `--gres=gpu:N` and `apptainer exec --nv` | Designed, not run |
