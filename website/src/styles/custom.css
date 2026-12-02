@@ -607,12 +607,13 @@
   }
 
   /* Hero (the home page). The override in components/starlight/Hero.astro puts the copy first
-     and the two-environment figure after it, so this draws the layout Starlight's hero would
-     have drawn: one column on a phone, copy left and figure right from 50rem. */
+     and the two-environment figure after it. One column until the hero is 55.25rem wide (a
+     1232px window beside the sidebar); narrower, the two panels have no room for their boxes and
+     commands. Then copy left and figure right, both from the top. */
   .hero {
     display: grid;
     grid-template-columns: 100%;
-    align-items: center;
+    align-items: start;
     gap: var(--space-6);
     padding-block-end: var(--space-4);
   }
@@ -643,10 +644,12 @@
     line-height: var(--leading-fine);
   }
   @media (min-width: 50rem) {
+    .hero { padding-block: clamp(2rem, 1rem + 4vmin, 4rem) var(--space-6); }
+  }
+  @container (min-width: 55.25rem) {
     .hero {
       grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
       gap: 4%;
-      padding-block: clamp(2rem, 1rem + 4vmin, 4rem) var(--space-6);
     }
   }
 
@@ -961,9 +964,11 @@
     :root[data-l2c-js][data-theme="dark"] .astro-code, :root[data-l2c-js][data-theme="dark"] .astro-code span { color: var(--shiki-dark); }
   }
 
-  /* ---------- diagrams: all SVG text is 14 px or more ---------- */
-  .diagram { max-inline-size: 100%; margin-block: var(--space-6); padding: var(--space-4); background: var(--canvas); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); }
-  .diagram-svg { inline-size: 100%; block-size: auto; color: var(--primary); }
+  /* ---------- diagrams: drawn at their design size (a 720-unit viewBox at 45rem), so SVG text is
+     14px at every width; a narrower screen scrolls the figure sideways, as it does a table ---------- */
+  .diagram { max-inline-size: 100%; margin-block: var(--space-6); padding: var(--space-4); overflow-x: auto; overscroll-behavior-inline: contain; background: var(--canvas); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); }
+  .diagram:focus-visible { outline-offset: var(--space-1); }
+  .diagram-svg { display: block; inline-size: 45rem; max-inline-size: none; block-size: auto; margin-inline: auto; color: var(--primary); }
   .diagram-svg .lbl, .diagram-svg .step { font-family: var(--font-technical); font-size: 14px; }
   .diagram-svg .mark { fill: var(--text); font-family: var(--font-marks); font-size: 14px; }
   .diagram-svg .lbl { fill: var(--text); }
@@ -1137,6 +1142,18 @@
     max-inline-size: none;
     margin-inline: calc((100% - var(--l2c-wide)) / 2);
   }
+  /* A diagram is drawn at 45rem, so its frame grows no wider than the drawing and its padding. */
+  .sl-markdown-content .diagram:not(:where(.not-content .not-content *)) {
+    --l2c-wide: min(100cqw, calc(45rem + 2 * var(--space-4) + 2 * var(--border-thin)));
+  }
+  /* Below 72rem Starlight puts the reading column at the left of the panel, not in its middle, so
+     a figure centred on the column would start off the screen or under the sidebar. There it starts
+     at the column's edge and takes the room to its right. */
+  @media (max-width: 71.99rem) {
+    .sl-markdown-content :is(.timeline, .implementation-reference, .diagram, .technical-figure, .vt):not(:where(.not-content .not-content *)) {
+      margin-inline: 0 calc(100% - var(--l2c-wide));
+    }
+  }
 
   .crosswalk__sr { position: absolute !important; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; -webkit-user-select: none; user-select: none; }
 
@@ -1157,6 +1174,8 @@
     /* The head script opens every disclosure before printing; the summary is only a screen control. */
     .source-excerpt__code > summary { display: none; }
     .crosswalk__pane pre { overflow: visible; }
+    .diagram { overflow: visible; }
+    .diagram-svg { inline-size: 100%; }
     /* Paper cannot scroll, so code wraps and a height-capped excerpt prints whole. */
     pre, pre code, .source-excerpt pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
     .code-copy__bar { display: none; }
