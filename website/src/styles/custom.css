@@ -775,7 +775,7 @@
   .timeline__num, .timeline__step > strong, .timeline__caption { grid-column: 2; }
   .timeline__num { padding-block-start: var(--space-1); color: var(--muted); font-size: var(--text-fine); font-variant-numeric: tabular-nums; }
   .timeline__step > strong { font-weight: var(--weight-semibold); }
-  .timeline__caption { display: block; padding-block: var(--space-1) var(--space-5); color: var(--muted); font-size: 0.9375rem; }
+  .timeline__caption { display: block; max-inline-size: var(--measure-prose); padding-block: var(--space-1) var(--space-5); color: var(--muted); font-size: 0.9375rem; }
   .timeline__bars { position: relative; display: grid; grid-column: 1; grid-row: 1 / span 3; grid-template-columns: repeat(4, var(--lane-h)); }
   .timeline__lane { position: relative; }
   .timeline__lane[data-lane="scratch"] { --bw: var(--bar-scratch); --bc: var(--c-scratch); }
@@ -804,7 +804,9 @@
   @container (max-width: 24rem) {
     .timeline__steps { --lane-h: 1rem; }
   }
-  @container (min-width: 48rem) {
+  /* Six columns only where each caption gets a readable measure. The 52rem reading frame stays below
+     66rem, so every guide page shows the vertical list, with captions at reading width. */
+  @container (min-width: 66rem) {
     /* The fade line runs 2rem past the last step; keep that 2rem inside the timeline so it never widens the page. */
     .timeline__steps { --overrun: calc(var(--tl-pad) + 2px + 2rem); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-inline-end: 2rem; }
     .timeline__step { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
