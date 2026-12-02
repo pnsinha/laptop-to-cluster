@@ -16,7 +16,7 @@ l2c:
 
 <h3>Prerequisites</h3>
 
-- Read Module 1: Scheduler as Orchestrator, or take the five-minute tour
+- Read [Module 1: Scheduler as Orchestrator](/guide/scheduler-as-orchestrator/), or take the [five-minute tour](/guide/tour/)
 
 </section>
 
