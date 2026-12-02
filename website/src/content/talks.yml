@@ -14,7 +14,8 @@
   event_date: "2026-11-17"
   location: "Chicago, IL"
   links:
-    - { label: "Poster artifact repository", href: "https://github.com/pnsinha/union-of-containers" }
+    - { label: "Poster page", href: "/events/sc26-2026/" }
+    - { label: "Poster artifact repository", href: "https://github.com/pnsinha/union-of-containers/tree/sc26-poster" }
 - id: iguide-forum-2026-poster
   kind: poster
   title: "I-GUIDE Forum 2026 poster"

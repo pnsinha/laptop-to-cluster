@@ -1,7 +1,7 @@
 ---
 title: "Translate a Compose file"
 description: "See what each part of your Compose file becomes on a cluster, then edit the example job to run your own services."
-lastUpdated: 2026-10-20
+lastUpdated: 2026-11-29
 l2c:
   kindLine: "Module 3 · Reading · about 25 min"
   lede: "See what each part of your Compose file becomes on a cluster, then edit the example job to run your own services."
@@ -68,11 +68,13 @@ For each construct in your Compose file, find its cluster form. The terms [job s
 | `ports`, to reach a service from your laptop | An SSH tunnel, where your center allows one | Designed, not run |
 | `build:` | A prebuilt image, checked against a recorded checksum before use | [Tested](/adoption/evaluate/#not-tested) |
 | cleanup on `down` | A cleanup step, registered at the start, that runs on any exit and stops every job step | [Tested](/adoption/evaluate/#not-tested) |
-| stopping a stuck service by force, and the scheduler's time-limit signal | A short grace period, then a forced stop | Designed, not run |
+| stopping a stuck service by force | A short grace period, then a forced stop | Shim-tested; Designed, not run on a cluster |
+| the scheduler's time-limit signal | The script catches the signal and runs the same cleanup | Designed, not run |
 | a GPU device request | A scheduler GPU request plus the runtime's GPU flag | Designed, not run |
-| the same pattern on PBS-family schedulers or with Charliecloud | The same structure with different commands | Designed, not run |
+| the same pattern on a PBS-family scheduler | `pbs/baseline.pbs`: each service is an ordinary background process inside the allocation, not a job step ([Module 4](/guide/slurm-and-pbs-templates/)) | Shim-tested; Designed, not run on a PBS cluster |
+| the same pattern with Charliecloud instead of Apptainer | A `ch-run` launch line ([Module 5](/guide/apptainer-and-charliecloud/)) | Designed, not run |
 
-**Tested** rows ran in the example job on a cluster. [What was tested where](/adoption/evaluate/#not-tested) names the cluster and links the full test record. Rows marked Designed, not run follow the same pattern, but nobody has run them yet.
+**Tested** rows ran in the example job on a cluster. [What was tested where](/adoption/evaluate/#not-tested) names the cluster and links the full test record. The Shim-tested row ran only off-cluster, against a fake scheduler and a fake container runtime. Rows marked Designed, not run follow the same pattern, but nobody has run them yet.
 
 ## Step 3: Fill in the template
 
@@ -144,9 +146,23 @@ The structure stays the same. These values change from center to center.
 
 Record your local values before you adapt anything. [Run the example](/start/) lists them.
 
+## What this guide claims across schedulers and runtimes {#portability-boundaries}
+
+The pattern is the same under any scheduler and any rootless container runtime. What has been run is much narrower. Each row uses one of the three labels from [Evaluate and adopt](/adoption/evaluate/#not-tested).
+
+| Combination | Label | What that means |
+|---|---|---|
+| Slurm with Apptainer | Tested | Run on Purdue Anvil only. The [dated test record](/applicability/m2-baseline-anvil-2026-10/) gives the system, versions and date. |
+| PBS-family scheduler with Apptainer | Shim-tested; Designed, not run on a PBS cluster | The PBS template ran off-cluster against a fake PBS job environment and a fake Apptainer. Nobody has run it on a PBS cluster, so there is no test record. |
+| Slurm or PBS with Charliecloud, using this workflow | Designed, not run | The pattern does not depend on Apptainer, but this workflow has not been run with Charliecloud. |
+
+What carries over: the readiness gate, job-scoped scratch, loopback, the verification check and the cleanup. What changes under PBS: a service becomes an ordinary background process instead of an `srun` job step, and the submit command, its resource lines, the job id form and how the container runtime reaches the job all differ.
+
+[Module 4: Slurm and PBS launch templates](/guide/slurm-and-pbs-templates/) walks through the PBS template, how to submit it and what varies by center. [Module 5: Apptainer and Charliecloud](/guide/apptainer-and-charliecloud/) covers the runtime side.
+
 ## Key points
 
-- Translate by construct: a service becomes a job step, `depends_on` becomes a readiness gate, a named volume becomes job-scoped scratch, and a published port becomes loopback.
+- Translate by construct: a service becomes a job step (under PBS, a background process), `depends_on` becomes a readiness gate, a named volume becomes job-scoped scratch, and a published port becomes loopback.
 - Keep the gate and the cleanup. Replace the services and the verification check with yours.
 - Success is `result.json` with `"status": "success"`, written by your verifier, plus readiness before any worker.
 - Rows marked Designed, not run follow the pattern but have not been run.
@@ -170,6 +186,8 @@ Pick one Compose stack you use. Fill in the Step 1 worksheet, write the cluster 
 
 - [Scheduler as Orchestrator](/guide/scheduler-as-orchestrator/)
 - [Run the example](/start/)
+- [Slurm and PBS launch templates](/guide/slurm-and-pbs-templates/)
+- [Apptainer and Charliecloud](/guide/apptainer-and-charliecloud/)
 
 </section>
 <section class="sources-scope" aria-labelledby="sources-scope-heading">

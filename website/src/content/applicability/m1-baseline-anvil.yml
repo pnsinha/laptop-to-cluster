@@ -18,6 +18,7 @@ provenance:
   - label: "Released workflow package (source)"
     reference: { repository: "https://github.com/pnsinha/laptop-to-cluster", release: v0.1.0, path: workflows/baseline-slurm-apptainer/README.md, integrity: "sha256:c711b40cf374131da0522ba9a3bfff9599063cd1f4e91f55a54b4f4f4879a261" }
 review_after: "2026-10-31"
+resource_acknowledgment: access-anvil
 related_evidence:
   - { id: anvil-v0-1-0-readiness-timeout-20260725, path: evidence/anvil-v0-1-0-readiness-timeout-20260725/manifest.json, integrity: "sha256:2c6ce19719a85c26fb6c66848eb56f921747c87d49478a01f77362271c5c128a", role: negative-test }
 plain_language:

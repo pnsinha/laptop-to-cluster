@@ -63,7 +63,7 @@ export default defineConfig({
          mid-task, then the evidence, then the project record. The pager follows this order. */
       sidebar: [
         { label: 'Guide', link: '/resources/' },
-        { label: 'Learning path', items: ['guide/tour', 'guide/scheduler-as-orchestrator', 'start', 'guide/baseline-single-node-pattern', 'guide/compose-to-hpc-translation', 'adoption/evaluate'] },
+        { label: 'Learning path', items: ['guide/tour', 'guide/scheduler-as-orchestrator', 'start', 'guide/baseline-single-node-pattern', 'guide/compose-to-hpc-translation', 'guide/slurm-and-pbs-templates', 'guide/apptainer-and-charliecloud', 'adoption/evaluate'] },
         { label: 'While you run it', items: [
           { label: 'Troubleshooting', slug: 'diagnostics' },
           { label: 'Cheat sheet', slug: 'about/cheat-sheet' },

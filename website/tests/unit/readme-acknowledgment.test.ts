@@ -2,9 +2,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { ACKNOWLEDGMENT_DISCLAIMER, ACKNOWLEDGMENT_STATEMENT } from '../../src/content/acknowledgment';
+import { FUNDED_READMES } from './content-helpers';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
-const READMES = ['README.md', 'evidence/README.md', 'workflows/baseline-slurm-apptainer/README.md', 'workflows/layered-install-trees/README.md'];
+const READMES = FUNDED_READMES;
 
 describe('READMEs carry the funding acknowledgment, verbatim', () => {
   for (const path of READMES) {

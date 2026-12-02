@@ -1,43 +1,65 @@
 ---
 title: "Milestone 2: Portability and Dissemination"
-description: "What is planned and in progress for the December 15, 2026 portability milestone, and where to find it."
+description: "What the December 15, 2026 portability milestone delivers, and where to find each item."
 lastUpdated: 2026-12-01
 l2c:
-  lede: "What is planned and in progress for the December 15, 2026 portability milestone, and where to find it."
+  lede: "What the December 15, 2026 portability milestone delivers, and where to find each item."
 ---
 import TestedBadge from '../../../components/TestedBadge.astro';
 
-<p class="record-context"><strong>Status:</strong> Published · <strong>Due:</strong> <time datetime="2026-12-15">December 15, 2026</time></p>
+<p class="record-context"><strong>Status:</strong> In progress · <strong>Due:</strong> <time datetime="2026-12-15">December 15, 2026</time></p>
 
 <TestedBadge record="m2-baseline-anvil-2026-10" />
 
 <article>
 
-Milestone 2 extends the Milestone 1 baseline toward portability across schedulers and runtimes, adds an orientation tour, documents the adaptation seams that let adopters reuse the reference workflow for their own applications, and publishes the guide through talks and posters.
+Milestone 2 extends the Milestone 1 baseline toward portability across schedulers and runtimes, adds an orientation tour, documents the adaptation seams that let adopters reuse the reference workflow for their own applications, and presents the guide in talks and posters. The first three tables follow the milestone's three deliverables; the fourth lists the other pages published for it.
+
+## Portability modules {#portability-modules}
 
 | Deliverable | Status | Public URL | Revision |
 |---|---|---|---|
+| Module 4: Slurm and PBS launch templates | Published | [Slurm and PBS launch templates](/guide/slurm-and-pbs-templates/) | Initial publication (SOW topic 2) |
+| Module 5: Apptainer and Charliecloud | Published | [Apptainer and Charliecloud](/guide/apptainer-and-charliecloud/) | Initial publication (SOW topic 3) |
+| Portability boundaries | Published | [Module 3: what this guide claims across schedulers and runtimes](/guide/compose-to-hpc-translation/#portability-boundaries) and [Module 5: what a center must allow](/guide/apptainer-and-charliecloud/#what-a-center-must-allow) | Initial publication |
+
+## Launch templates and what varies by center {#launch-templates}
+
+| Deliverable | Status | Public URL |
+|---|---|---|
+| Slurm template, `slurm/baseline.sbatch` | Tested (see the badge and test record above) | [The file in this release](https://github.com/hpc-native/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/slurm/baseline.sbatch) |
+| PBS template, `pbs/baseline.pbs` | Shim-tested; Designed, not run on a PBS cluster | [The file in this release](https://github.com/hpc-native/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/pbs/baseline.pbs) |
+| What varies by center | Published | [Module 4: what varies by center](/guide/slurm-and-pbs-templates/#what-varies-by-center) |
+
+## Dissemination engagements {#dissemination}
+
+The statement of work asks for two dissemination engagements with materials publicly posted. The two for this milestone are the I-GUIDE Forum 2026 poster and the US-RSE’26 talk. The SC26 research poster is listed too, as an additional engagement. The last column says what is public for each.
+
+| Engagement | Status | Public URL | Materials posted |
+|---|---|---|---|
+| I-GUIDE Forum 2026 poster | Delivered 2026-08-05 | [I-GUIDE Forum 2026](/events/iguide-forum-2026/) | The poster PDF, on its event page |
+| US-RSE’26 talk | Delivered 2026-10-20 | [Talks and papers](/about/talks-and-papers/#usrse26-talk) | Not yet: the slides are not posted |
+| SC26 research poster (additional) | Presented 2026-11-17 | [SC26 poster page](/events/sc26-2026/) | The program entry and the artifact repository; the poster file is not posted yet |
+
+## Also published (not SOW-listed) {#also-published}
+
+| Item | Status | Public URL | Revision |
+|---|---|---|---|
 | The five-minute tour (Module 0) | Published | [The tour](/guide/tour/) | Initial publication |
-| Module 3: Compose-to-HPC translation | Published | [Translate a Compose file](/guide/compose-to-hpc-translation/) | Initial publication |
-| Module 4: Slurm and PBS-family launch templates | Planned | n/a | SOW topic 2 |
-| Module 5: Reuse one CPU software layer across GPU variants | Planned | n/a | SOW topic 3; draft due 2026-11-13 |
+| Module 3: Translate a Compose file | Published | [Translate a Compose file](/guide/compose-to-hpc-translation/) | Initial publication |
 | Adaptation-seam documentation in Module 2 | Published | [Module 2](/guide/baseline-single-node-pattern/) | Revised for v0.2.0 |
-| I-GUIDE Forum 2026 poster | Delivered | [I-GUIDE Forum 2026](/events/iguide-forum-2026/) | Delivered 2026-08-05 |
-| US-RSE’26 talk | Accepted | [Talks and papers](/about/talks-and-papers/) | Tuesday 2026-10-20 |
-| SC26 research poster | Accepted | [Talks and papers](/about/talks-and-papers/) | November 2026 |
 
 ## Scope notes
 
 The tour is additive to the fellowship statement of work: it is not a SOW-listed deliverable. It is tracked here as `M2-MODULE-0` for transparency, and it answers the program-review suggestion quoted below.
 
-Modules 4 and 5 are the SOW "portability modules" deliverable (SOW topics 2 and 3). Module 3 is supporting material for that deliverable, not a SOW-listed deliverable itself.
+Modules 4 and 5 are the SOW "portability modules" deliverable. Module 4 covers SOW topic 2, Slurm and PBS-family launch templates with "what varies by center" notes. Module 5 covers SOW topic 3, Apptainer and Charliecloud portability boundaries. Module 3 is supporting material for that deliverable, not a SOW-listed deliverable itself.
 
 Talks and posters are linked from [Talks and papers](/about/talks-and-papers/). This site links to them where they are hosted and hosts none of their files, except the I-GUIDE Forum 2026 poster, which has its own [event page](/events/iguide-forum-2026/).
 
-## Planned
+## Moved to Milestone 3 {#planned}
 
-- **Module 5: reuse one CPU software layer across GPU variants** (SOW topic 3, runtime portability). Draft due 2026-11-13.
-- **Module 4: Slurm and PBS-family launch templates** (SOW topic 2). Scope to be determined.
+- **Layered install trees: reuse one CPU software layer across GPU variants.** This was planned here as Module 5. It moves to Milestone 3, and Module 5 now covers Apptainer and Charliecloud portability boundaries.
 
 ## Feedback traceability
 
@@ -58,6 +80,41 @@ Source: Milestone 1 program review, 2026-08-14. Where each part is answered:
 | Whether the JSON files are for people or tools | [Module 2: files the workflow reads and writes](/guide/baseline-single-node-pattern/#files-the-workflow-reads-and-writes) |
 
 </article>
+<section class="release-notes" id="release-v0-3-0" aria-labelledby="release-v0-3-0-heading">
+
+## Release v0.3.0: included changes {#release-v0-3-0-heading}
+
+<h3 id="release-v0-3-0-added">Added</h3>
+
+- Module 4, [Slurm and PBS launch templates](/guide/slurm-and-pbs-templates/): the example job written for PBS (`pbs/baseline.pbs`), a walk-through of each change, how to submit it, and a "What varies by center" table. The PBS template is Shim-tested; on a PBS cluster it is Designed, not run.
+- Module 5, [Apptainer and Charliecloud](/guide/apptainer-and-charliecloud/): how the same image is built and run under each runtime, and what a center must allow. Charliecloud with this workflow is Designed, not run.
+- A [portability-boundaries section](/guide/compose-to-hpc-translation/#portability-boundaries) in Module 3 that labels each scheduler and runtime combination.
+- An [SC26 poster page](/events/sc26-2026/) that links to the poster’s program entry and its artifact repository.
+- A troubleshooting entry for [BSSW-PREQ-PBS](/diagnostics/#bssw-preq-pbs), PBS notes in the entries both templates share, and glossary entries for the container terms Module 5 uses.
+- Test records can now describe a PBS run. None exists yet.
+- The ACCESS acknowledgment for Purdue Anvil, without the allocation number, with the two citations ACCESS and Purdue ask for. It is on each Anvil test record, in a new [Computing resources](/about/attribution/#computing-resources) section of the attribution page, and in the four READMEs that carry the fellowship acknowledgment.
+
+<h3 id="release-v0-3-0-changed">Changed</h3>
+
+- Layered install trees, planned as Module 5, move to Milestone 3.
+- This page lists each Milestone 2 deliverable under the deliverable it belongs to.
+- This page names the two dissemination engagements the statement of work asks for, the I-GUIDE Forum 2026 poster and the US-RSE’26 talk, and lists the SC26 research poster as an additional one.
+- Run the example, Evaluate and adopt and the tour point PBS readers to Module 4, and the cheat sheet gives the PBS submit command.
+- Run the example says which parts of the workflow folder are unchanged since the tested v0.1.0 revision: the Slurm job is, and the PBS template is new.
+
+<h3 id="release-v0-3-0-deprecated">Deprecated</h3>
+
+None in this release.
+
+<h3 id="release-v0-3-0-corrected">Corrected</h3>
+
+None in this release.
+
+<h3 id="release-v0-3-0-immutable-citation">Immutable citation</h3>
+
+Cite [repository release v0.3.0](https://github.com/hpc-native/laptop-to-cluster/releases/tag/v0.3.0).
+
+</section>
 <section class="release-notes" id="release-v0-2-1" aria-labelledby="release-v0-2-1-heading">
 
 ## Release v0.2.1: included changes {#release-v0-2-1-heading}

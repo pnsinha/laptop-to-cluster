@@ -1,13 +1,13 @@
 {
   "name": "bssw-fellowship-resource-site",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22.23.4"
   },
   "scripts": {
-    "build": "astro build",
+    "build": "astro build --force",
     "check": "astro check",
     "test": "npm run test:unit",
     "test:unit": "vitest run --project unit",

@@ -1,7 +1,7 @@
 ---
 title: "Glossary"
 description: "Definitions for the HPC and container terms used across the Laptop-to-Cluster guide."
-lastUpdated: 2026-07-27
+lastUpdated: 2026-11-29
 l2c:
   lede: "Definitions for the HPC and container terms used across the Laptop-to-Cluster guide."
 ---
@@ -68,12 +68,24 @@ Each entry starts in plain language. The "Compose" notes show what the idea repl
 <dl>
 <dt id="bind"><strong>bind</strong></dt>
 <dd>A host filesystem path mounted at a chosen path inside a container.</dd>
+<dt id="fakeroot"><strong>fakeroot</strong></dt>
+<dd>A program that makes commands believe they run as root, so that package installers work while an image is built. Apptainer may use the host’s copy when no extra user ids are set up for you.</dd>
+<dt id="fuse"><strong>FUSE</strong></dt>
+<dd>A way to mount a file system without administrator rights. Apptainer and Charliecloud can use it to mount an image file.</dd>
 <dt id="immutable-image"><strong>immutable image</strong></dt>
 <dd>A read-only container image, such as an Apptainer <code>.sif</code> file, replaced through a verified rebuild rather than edited during a run.</dd>
 <dt id="module-load"><strong>module load</strong></dt>
 <dd>A command that makes center-managed software available in the current environment.</dd>
+<dt id="overlay"><strong>overlay (overlayfs)</strong></dt>
+<dd>A writable layer over a read-only image: changes go into the layer, and the image stays as it was. overlayfs is the Linux kernel’s version; fuse-overlayfs is one built on FUSE.</dd>
 <dt id="rootless-runtime"><strong>rootless runtime</strong></dt>
 <dd>A container runtime, such as Apptainer or Charliecloud, that launches containers without a privileged daemon or root access.</dd>
+<dt id="setuid-helper"><strong>setuid helper</strong></dt>
+<dd>A program installed with administrator rights that any user may run, to do one privileged task, such as setting up extra user ids for a container.</dd>
+<dt id="subuid-subgid"><strong><code>/etc/subuid</code> and <code>/etc/subgid</code></strong></dt>
+<dd>The lists of extra user and group ids each user may use inside a container. An administrator writes them; the fullest rootless builds need them.</dd>
+<dt id="user-namespace"><strong>user namespace</strong></dt>
+<dd>A Linux kernel feature that lets an ordinary user set up a container without administrator rights. Both Apptainer and Charliecloud depend on it, and some systems keep it off until an administrator turns it on.</dd>
 </dl>
 
 ### Workflow mechanics

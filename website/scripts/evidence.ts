@@ -9,6 +9,9 @@ import { z } from 'astro/zod';
 import { REPOSITORY_ALIASES, REPOSITORY_URL } from '../src/content/repository.mjs';
 import { parse as parseYaml } from 'yaml';
 import { applicabilityRecordSchema, type ApplicabilityRecord } from '../src/content/schema.js';
+import {
+  OPERATORS, SCHEDULER_KINDS, SYSTEM_NAMES, TERMINAL_STATE_HELP, isSuccessfulRun, systemRuleErrors,
+} from '../src/content/systems.js';
 
 /* The workflow prints a few diagnostic IDs under an older spelling than the one the evidence
    records use; both name the same diagnostic. */
@@ -73,10 +76,12 @@ export const recordRunMetadataSchema = z.object({
   schemaVersion: z.literal(1),
   profile: evidenceProfileSchema.default('baseline-service-workers'),
   evidenceId: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  /* The scheduler that ran the job. PBS success is job_state F with Exit_status 0 (see systems.ts). */
+  schedulerKind: z.enum(SCHEDULER_KINDS).default('slurm'),
   evidenceKind: z.enum(['success', 'readiness-timeout']),
   workflowId: z.string().min(1), workflowRevision: revision, releaseCandidate: z.string().min(1),
   environment: z.object({
-    publicName: z.enum(['Purdue Anvil', 'SDSC Expanse']), fallback: z.boolean(),
+    publicName: z.enum(SYSTEM_NAMES), fallback: z.boolean(), operator: z.enum(OPERATORS).default('center'),
     primaryUnavailableReason: z.string().min(1).optional(),
   }).strict(),
   schedulerVersion: z.string().min(1), runtimeVersion: z.string().min(1), containerDigest: digest,
@@ -93,11 +98,12 @@ export const recordRunMetadataSchema = z.object({
   redactValues: z.array(z.string().min(1)).default([]),
 }).strict().superRefine((metadata, context) => {
   const issue = (path: string, message: string) => context.addIssue({ code: 'custom', path: path.split('.'), message });
-  if (metadata.environment.publicName === 'Purdue Anvil' && metadata.environment.fallback) {
-    issue('environment.fallback', 'Purdue Anvil is the primary environment');
-  }
-  if (metadata.environment.publicName === 'SDSC Expanse' && (!metadata.environment.fallback || !metadata.environment.primaryUnavailableReason)) {
+  for (const message of systemRuleErrors({ ...metadata.environment, scheduler: metadata.schedulerKind })) issue('environment', message);
+  if (metadata.environment.publicName === 'SDSC Expanse' && !metadata.environment.primaryUnavailableReason) {
     issue('environment', 'Expanse requires fallback true and a primary-unavailable reason');
+  }
+  if (metadata.profile === 'layered-install-trees' && metadata.schedulerKind !== 'slurm') {
+    issue('schedulerKind', 'the layered-install-trees profile records Slurm jobs only');
   }
   if (metadata.profile === 'baseline-service-workers') {
     for (const key of ['nodes', 'coordinatorCount', 'workerCount'] as const) {
@@ -147,10 +153,11 @@ export const evidenceManifestSchema = z.object({
   evidenceKind: z.enum(['success', 'readiness-timeout']), workflowId: z.string().min(1),
   workflowRevision: revision, releaseCandidate: z.string().min(1),
   representativeEnvironment: z.object({
-    publicName: z.enum(['Purdue Anvil', 'SDSC Expanse']), fallback: z.boolean(),
+    publicName: z.enum(SYSTEM_NAMES), fallback: z.boolean(), operator: z.enum(OPERATORS).default('center'),
     primaryUnavailableReason: z.string().min(1).optional(),
   }).strict(),
   run: z.object({
+    schedulerKind: z.enum(SCHEDULER_KINDS).default('slurm'),
     schedulerVersion: z.string().min(1), runtimeVersion: z.string().min(1), containerDigest: digest,
     secondaryRuntimeVersion: z.string().min(1).optional(),
     submissionId: z.string().min(1), startedAt: isoDateTime, endedAt: isoDateTime,
@@ -168,6 +175,13 @@ export const evidenceManifestSchema = z.object({
   reviewer: z.string().min(1), reviewAfter: isoDate,
 }).strict().superRefine((manifest, context) => {
   const issue = (path: string, message: string) => context.addIssue({ code: 'custom', path: path.split('.'), message });
+  for (const message of systemRuleErrors({ ...manifest.representativeEnvironment, scheduler: manifest.run.schedulerKind })) issue('representativeEnvironment', message);
+  if (manifest.representativeEnvironment.publicName === 'SDSC Expanse' && !manifest.representativeEnvironment.primaryUnavailableReason) {
+    issue('representativeEnvironment', 'Expanse evidence requires fallback designation and primary-unavailable reason');
+  }
+  if (manifest.profile === 'layered-install-trees' && manifest.run.schedulerKind !== 'slurm') {
+    issue('run.schedulerKind', 'the layered-install-trees profile records Slurm jobs only');
+  }
   if (manifest.profile === 'baseline-service-workers') {
     for (const key of ['nodes', 'coordinatorCount', 'workerCount'] as const) {
       if (manifest.run[key] === undefined) issue(`run.${key}`, 'is required for the baseline-service-workers profile');
@@ -203,6 +217,93 @@ export interface EvidenceValidationReport {
   kind?: EvidenceManifest['evidenceKind'];
   checks: Array<{ name: string; passed: boolean; detail: string }>;
   errors: string[];
+}
+
+/* PBS Pro and OpenPBS print a finished job with `qstat -fx -F json <jobid>`:
+   { "pbs_version": "...", "Jobs": { "<id>.<server>": { "job_state": "F", "Exit_status": 0, "stime": "...", ... } } }.
+   Success is job_state F with Exit_status 0. A job that has not finished has no Exit_status. */
+export interface PbsJob {
+  /** The job ID without the server suffix ("12345.server" becomes "12345"). */
+  jobId: string;
+  jobState: string;
+  exitStatus?: number;
+  /** ISO times, present only when the caller gave the server's UTC offset (PBS prints server-local times without a zone). */
+  startedAt?: string;
+  endedAt?: string;
+  fields: Record<string, unknown>;
+}
+
+const PBS_TIME = /^[A-Z][a-z]{2} ([A-Z][a-z]{2}) {1,2}(\d{1,2}) (\d{2}):(\d{2}):(\d{2}) (\d{4})$/;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "Wed Nov 25 10:00:00 2026" in a server whose offset from UTC is `utcOffset` ("+00:00", "-06:00") becomes an ISO time with that offset. */
+export function pbsTimeToIso(value: string, utcOffset: string): string {
+  const match = PBS_TIME.exec(value.trim());
+  if (!match) throw new Error(`unrecognized PBS time ${JSON.stringify(value)}`);
+  if (!/^[+-]\d{2}:\d{2}$/.test(utcOffset)) throw new Error(`UTC offset must look like +00:00 or -06:00, got ${JSON.stringify(utcOffset)}`);
+  const [, month, day, hour, minute, second, year] = match;
+  const index = MONTHS.indexOf(month);
+  if (index < 0) throw new Error(`unrecognized PBS month in ${JSON.stringify(value)}`);
+  return `${year}-${String(index + 1).padStart(2, '0')}-${day.padStart(2, '0')}T${hour}:${minute}:${second}${utcOffset}`;
+}
+
+export function parseQstatJson(text: string, options: { jobId?: string; utcOffset?: string } = {}): PbsJob {
+  let document: { Jobs?: Record<string, Record<string, unknown>> };
+  try { document = JSON.parse(text); } catch { throw new Error('qstat output is not JSON; run qstat -fx -F json <jobid>'); }
+  const jobs = Object.entries(document.Jobs ?? {});
+  if (jobs.length === 0) throw new Error('qstat JSON holds no jobs (finished jobs need qstat -x)');
+  const matches = options.jobId ? jobs.filter(([key]) => key === options.jobId || key.split('.')[0] === options.jobId) : jobs;
+  if (matches.length !== 1) throw new Error(options.jobId ? `qstat JSON does not hold exactly one job ${options.jobId}` : `qstat JSON holds ${jobs.length} jobs; pass the job ID`);
+  const [key, fields] = matches[0];
+  const jobState = fields.job_state;
+  if (typeof jobState !== 'string' || !jobState) throw new Error(`job ${key} has no job_state`);
+  const rawExit = fields.Exit_status;
+  if (rawExit !== undefined && !Number.isInteger(rawExit)) throw new Error(`job ${key} has a non-integer Exit_status`);
+  const time = (name: string): string | undefined => {
+    const value = fields[name];
+    if (typeof value !== 'string' || !options.utcOffset) return undefined;
+    return pbsTimeToIso(value, options.utcOffset);
+  };
+  return {
+    jobId: key.split('.')[0], jobState, ...(rawExit !== undefined ? { exitStatus: rawExit as number } : {}),
+    ...(time('stime') ? { startedAt: time('stime') } : {}),
+    ...((time('obittime') ?? time('mtime')) ? { endedAt: time('obittime') ?? time('mtime') } : {}),
+    fields,
+  };
+}
+
+const PBS_JOB_FIELDS = ['job_state', 'substate', 'Exit_status', 'queue', 'ctime', 'qtime', 'etime', 'stime', 'mtime', 'obittime'] as const;
+const PBS_RESOURCE_FIELDS = ['walltime', 'ncpus', 'ngpus', 'mem', 'cput', 'nodect', 'select', 'place'] as const;
+
+/** The publishable projection of a PBS job: state, exit status, times, queue and resource totals. Owner, hosts, paths, environment and comments are dropped. */
+export function sanitizedPbsJobJson(job: PbsJob, pbsVersion?: string): string {
+  const pick = (source: unknown, names: readonly string[]) => {
+    const out: Record<string, unknown> = {};
+    if (source && typeof source === 'object') for (const name of names) if ((source as Record<string, unknown>)[name] !== undefined) out[name] = (source as Record<string, unknown>)[name];
+    return out;
+  };
+  const projection = {
+    scheduler: 'pbs', ...(pbsVersion ? { pbs_version: pbsVersion } : {}), Job_Id: job.jobId,
+    ...pick(job.fields, PBS_JOB_FIELDS),
+    resources_used: pick(job.fields.resources_used, PBS_RESOURCE_FIELDS),
+    Resource_List: pick(job.fields.Resource_List, PBS_RESOURCE_FIELDS),
+  };
+  return `${JSON.stringify(projection, null, 2)}\n`;
+}
+
+/** Fill the scheduler-derived fields of record-run metadata from a PBS job, refusing any metadata value that disagrees with it. */
+export function metadataFromPbsJob(metadata: Record<string, unknown>, job: PbsJob): Record<string, unknown> {
+  if (job.exitStatus === undefined) throw new Error(`PBS job ${job.jobId} is not finished (job_state ${job.jobState}, no Exit_status); record a run only after it ends`);
+  if (metadata.schedulerKind !== undefined && metadata.schedulerKind !== 'pbs') throw new Error(`metadata schedulerKind ${String(metadata.schedulerKind)} conflicts with a PBS job record`);
+  const derived: Record<string, unknown> = { schedulerKind: 'pbs', submissionId: job.jobId, terminalState: job.jobState, exitCode: job.exitStatus };
+  for (const key of ['submissionId', 'terminalState', 'exitCode'] as const) {
+    if (metadata[key] !== undefined && metadata[key] !== derived[key]) throw new Error(`metadata ${key} ${JSON.stringify(metadata[key])} conflicts with the PBS job record (${JSON.stringify(derived[key])})`);
+  }
+  for (const [key, value] of [['startedAt', job.startedAt], ['endedAt', job.endedAt]] as const) {
+    if (metadata[key] === undefined && value === undefined) throw new Error(`${key} is missing: put it in the metadata or pass --qstat-utc-offset so PBS's server-local times can be converted`);
+    if (metadata[key] === undefined) derived[key] = value;
+  }
+  return { ...metadata, ...derived };
 }
 
 export function sha256File(path: string): string {
@@ -279,7 +380,7 @@ function layeredSubmissionTarget(role: LayeredSubmissionRole, jobId: string): st
   return `scheduler/${role}-${jobId}.log`;
 }
 
-function collectSourceFiles(runDirectory: string, schedulerLog: string, metadata: RecordRunMetadata): Array<{ source: string; target: string }> {
+function collectSourceFiles(runDirectory: string, schedulerLog: string, metadata: RecordRunMetadata, schedulerJob?: string): Array<{ source: string; target: string }> {
   if (metadata.profile === 'layered-install-trees') {
     const files = [...(metadata.artifacts ?? []).map(({ source, target }) => ({ source, target }))];
     const submissionSources = new Set<string>();
@@ -296,6 +397,7 @@ function collectSourceFiles(runDirectory: string, schedulerLog: string, metadata
   }
   const files = [
     { source: schedulerLog, target: 'scheduler.log' },
+    ...(schedulerJob ? [{ source: schedulerJob, target: 'scheduler-job.json' }] : []),
     { source: join(runDirectory, 'events.jsonl'), target: 'artifacts/events.jsonl' },
     { source: join(runDirectory, 'versions.txt'), target: 'artifacts/versions.txt' },
   ];
@@ -386,7 +488,7 @@ export function recomputeLayeredGate(gate: LayeredGate, bundleDirectory: string)
 
 function layeredSemanticErrors(manifest: EvidenceManifest, bundleDirectory: string): string[] {
   const errors: string[] = [];
-  if (manifest.run.terminalState !== 'COMPLETED' || manifest.run.exitCode !== 0) {
+  if (!isSuccessfulRun(manifest.run.schedulerKind, manifest.run.terminalState, manifest.run.exitCode)) {
     errors.push('layered success evidence requires terminal COMPLETED and exit code 0 on the primary submission');
   }
   const provider = orderedIndex(manifest.events, 'provider-built');
@@ -437,7 +539,9 @@ function semanticErrors(manifest: EvidenceManifest, bundleDirectory: string): st
   const failed = manifest.events.find((event) => event.type === 'failed');
   const resultPath = join(bundleDirectory, 'artifacts/result.json');
   if (manifest.evidenceKind === 'success') {
-    if (manifest.run.terminalState !== 'COMPLETED' || manifest.run.exitCode !== 0) errors.push('success evidence requires terminal COMPLETED and exit code 0');
+    if (!isSuccessfulRun(manifest.run.schedulerKind, manifest.run.terminalState, manifest.run.exitCode)) {
+      errors.push(`success evidence requires ${TERMINAL_STATE_HELP[manifest.run.schedulerKind]}`);
+    }
     if (!(coordinator >= 0 && coordinator < ready && ready < worker && worker < verified)) errors.push('success event ordering must be coordinator-started < ready < workers-started < verified');
     if (!existsSync(resultPath)) errors.push('success evidence requires artifacts/result.json');
     else {
@@ -460,6 +564,8 @@ function semanticErrors(manifest: EvidenceManifest, bundleDirectory: string): st
 
 export function recordRun(options: {
   metadata: unknown; runDirectory: string; schedulerLog: string; outputRoot: string;
+  /** Path of a sanitized scheduler job record (see sanitizedPbsJobJson), stored as scheduler-job.json. */
+  schedulerJob?: string;
 }): string {
   const metadata = recordRunMetadataSchema.parse(options.metadata);
   const output = join(resolve(options.outputRoot), metadata.evidenceId);
@@ -469,7 +575,7 @@ export function recordRun(options: {
   mkdirSync(temporary, { recursive: true, mode: 0o755 });
   try {
     const redactions = new Set<string>();
-    const copied = collectSourceFiles(resolve(options.runDirectory), resolve(options.schedulerLog), metadata);
+    const copied = collectSourceFiles(resolve(options.runDirectory), resolve(options.schedulerLog), metadata, options.schedulerJob ? resolve(options.schedulerJob) : undefined);
     for (const file of copied) {
       for (const name of copyRedacted(file.source, join(temporary, file.target), metadata.redactValues)) redactions.add(name);
     }
@@ -496,7 +602,7 @@ export function recordRun(options: {
       return { ...gate, detail: recomputed.detail };
     });
     const checks = layered ? layeredChecks : metadata.evidenceKind === 'success' ? [
-      { name: 'scheduler completion', passed: metadata.terminalState === 'COMPLETED' && metadata.exitCode === 0, detail: `${metadata.terminalState} exit ${metadata.exitCode}` },
+      { name: 'scheduler completion', passed: isSuccessfulRun(metadata.schedulerKind, metadata.terminalState, metadata.exitCode), detail: `${metadata.terminalState} exit ${metadata.exitCode}` },
       { name: 'success marker', passed: existsSync(join(temporary, 'artifacts/result.json')), detail: 'artifacts/result.json exists and is schema-checked' },
       { name: 'event ordering', passed: true, detail: 'coordinator readiness precedes worker start and verification' },
     ] : [
@@ -510,7 +616,7 @@ export function recordRun(options: {
       workflowId: metadata.workflowId, workflowRevision: metadata.workflowRevision,
       releaseCandidate: metadata.releaseCandidate, representativeEnvironment: metadata.environment,
       run: {
-        schedulerVersion: metadata.schedulerVersion, runtimeVersion: metadata.runtimeVersion,
+        schedulerKind: metadata.schedulerKind, schedulerVersion: metadata.schedulerVersion, runtimeVersion: metadata.runtimeVersion,
         containerDigest: metadata.containerDigest, submissionId: metadata.submissionId,
         startedAt: metadata.startedAt, endedAt: metadata.endedAt,
         ...(metadata.secondaryRuntimeVersion ? { secondaryRuntimeVersion: metadata.secondaryRuntimeVersion } : {}),
@@ -588,10 +694,6 @@ export function validateEvidenceBundle(bundleDirectory: string): EvidenceValidat
   let manifest: EvidenceManifest | undefined;
   check('manifest schema', () => {
     manifest = evidenceManifestSchema.parse(JSON.parse(readFileSync(join(bundleDirectory, 'manifest.json'), 'utf8')));
-    if (manifest.representativeEnvironment.publicName === 'Purdue Anvil' && manifest.representativeEnvironment.fallback) throw new Error('Anvil cannot be fallback evidence');
-    if (manifest.representativeEnvironment.publicName === 'SDSC Expanse' && (!manifest.representativeEnvironment.fallback || !manifest.representativeEnvironment.primaryUnavailableReason)) {
-      throw new Error('Expanse evidence requires fallback designation and primary-unavailable reason');
-    }
     return `schemaVersion ${manifest.schemaVersion}`;
   });
   check('bundle checksums', () => {
@@ -684,9 +786,11 @@ export function validateApplicabilityAgainstManifest(record: ApplicabilityRecord
   if (manifest.workflowId !== record.workflow_id) errors.push(`${record.id}: workflow ID does not match manifest`);
   if (manifest.workflowRevision !== record.workflow_revision) errors.push(`${record.id}: workflow revision does not match manifest`);
   if (manifest.run.containerDigest !== record.container_digest) errors.push(`${record.id}: container digest does not match manifest`);
-  if (manifest.representativeEnvironment.publicName !== record.environment.public_name || manifest.representativeEnvironment.fallback !== record.environment.fallback) {
-    errors.push(`${record.id}: representative environment or fallback designation does not match manifest`);
+  if (manifest.representativeEnvironment.publicName !== record.environment.public_name || manifest.representativeEnvironment.fallback !== record.environment.fallback
+    || manifest.representativeEnvironment.operator !== record.environment.operator) {
+    errors.push(`${record.id}: representative environment, operator or fallback designation does not match manifest`);
   }
+  if (manifest.run.schedulerKind !== record.scheduler.kind) errors.push(`${record.id}: scheduler kind does not match manifest`);
   if (manifest.run.schedulerVersion !== record.scheduler.version || manifest.run.runtimeVersion !== record.runtime.version) errors.push(`${record.id}: scheduler/runtime versions do not match manifest`);
   if (manifest.profile === 'layered-install-trees') {
     if (!record.secondary_runtime) errors.push(`${record.id}: layered profile requires secondary_runtime`);
@@ -756,8 +860,7 @@ export function validateEvidenceRepository(root: string, now = new Date().toISOS
   const validRecordIds = new Set<string>();
   for (const record of records) {
     const evidencePath = resolve(root, record.evidence.path);
-    if (record.environment.public_name === 'Purdue Anvil' && record.environment.fallback) errors.push(`${record.id}: Purdue Anvil cannot be marked fallback`);
-    if (record.environment.public_name === 'SDSC Expanse' && !record.environment.fallback) errors.push(`${record.id}: SDSC Expanse must be marked fallback`);
+    errors.push(...systemRuleErrors({ publicName: record.environment.public_name, fallback: record.environment.fallback, operator: record.environment.operator, scheduler: record.scheduler.kind }).map((message) => `${record.id}: ${message}`));
     if (!existsSync(evidencePath)) { errors.push(`${record.id}: evidence path is missing: ${record.evidence.path}`); continue; }
     if (record.status === 'unvalidated') {
       if (sha256File(evidencePath) !== record.evidence.integrity) errors.push(`${record.id}: status evidence integrity mismatch`);

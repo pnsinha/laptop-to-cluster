@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# PBS has no srun. This stub sits first on the PBS fixture's PATH, so a template that
+# calls srun fails here as it would on a PBS compute node.
+printf 'srun: command not found (PBS fixture)\n' >&2
+exit 127

@@ -60,6 +60,7 @@
   --weight-display: 600; /* variable serif; no opsz axis is shipped */
   /* Measure: a physical width, not ch, so sans captions, mono and serif prose share one right edge */
   --measure-prose: 40rem; /* about 80–88 characters of 16px reading serif */
+  --measure-reading: 44rem; /* running prose in the 52rem desktop frame: 77 characters a line on average */
   --measure-lede: 40rem;
   --measure-wide: 72rem;
   --measure-data: 84rem;
@@ -520,6 +521,17 @@
   [data-has-hero] {
     --sl-content-width: 72rem;
   }
+  /* On a desktop window the content frame is 52rem, so code, tables, figures and the troubleshooting
+     ledger get the room, while running prose keeps a reading measure: paragraphs, lists, quotes,
+     asides and headings stop at 44rem. Measured over every page at 1800px (Dec 1, 2026): 77
+     characters a line on average, 4% of lines over 95. Zero specificity in this layer, so any
+     component's own width wins. */
+  @media (min-width: 72rem) {
+    :root:not([data-has-hero]) { --sl-content-width: 52rem; }
+    :where(.sl-markdown-content) :where(p, ul, ol, dl, blockquote, h2, h3, h4, h5, h6, .starlight-aside, details):not(:where(.not-content, .not-content *, td *, th *, li *, figure *, .diagnostic-entry)) {
+      max-inline-size: var(--measure-reading);
+    }
+  }
 
   /* Headings in the display serif, running prose in the reading serif, interface in the sans */
   h1,
@@ -968,22 +980,59 @@
   .diagram-svg .ok { fill: var(--success); font-family: var(--font-body); font-size: 14px; font-weight: 700; }
   .diagram-svg .no { fill: var(--danger); font-family: var(--font-body); font-size: 14px; font-weight: 700; }
 
-  /* ---------- troubleshooting index ---------- */
-  .diagnostic-index { display: grid; gap: 0; max-inline-size: var(--measure-prose); margin-block: var(--space-6); padding: 0; list-style: none; }
-  .diagnostic-index li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); align-items: baseline; padding-block: var(--space-2); border-block-start: var(--border-thin) solid var(--rule); }
-  .diagnostic-index li:last-child { border-block-end: var(--border-thin) solid var(--rule); }
-  .diagnostic-index code { font-size: var(--text-fine); }
-  .diagnostic-code { font-family: var(--font-technical); font-size: var(--text-code); }
-  .diagnostic-stable-id { margin-inline-start: var(--space-2); color: var(--muted); font-family: var(--font-body); font-size: var(--text-fine); }
-  /* Each entry is a Starlight-styled <details> whose summary holds the entry's h2 (closed by default;
-     a fragment link opens it, and print opens all). The chevron and the heading share one line. */
-  .diagnostic-entry { margin-block-start: var(--space-6); }
-  .diagnostic-entry > summary { display: flex; align-items: center; }
-  .diagnostic-entry > summary > h2 { margin: 0; }
-  .diagnostic-entry > summary::before { flex: none; }
-  .diagnostic-entry > h3 { margin-block-start: var(--space-6); font-family: var(--font-display); font-size: var(--text-h3); }
+  /* ---------- troubleshooting: the ID ledger ---------- */
+  /* Each entry is a <details> whose summary holds its h2: the ID exactly as the job prints it, then
+     what you see. Closed, the entries read as one list, an ID column beside a symptom column. Open,
+     an entry's text sits under the symptom at the reading measure, so the ID column stays clear for
+     scanning. A fragment link opens its entry, and print opens all. The ledger is the page's index,
+     so the page has no "On this page" column and its content may use a wider frame. */
+  .diagnostic-earlier-name { color: var(--muted); font-family: var(--font-body); font-size: var(--text-label); }
+  .diagnostic-entry {
+    --diag-lead: calc(1.25rem + var(--space-2)); /* the chevron and its gap */
+    --diag-id: 13rem; /* BSSW-INTEGRITY-IMAGE, the longest ID, in 14px Plex Mono, plus air */
+    --diag-gap: var(--space-4);
+    margin-block: 0;
+    padding: 0;
+    border-inline-start: 0;
+    border-block-end: var(--border-thin) solid var(--rule);
+  }
+  .diagnostic-entry:not(.diagnostic-entry + .diagnostic-entry) { margin-block-start: var(--space-6); border-block-start: var(--border-thin) solid var(--rule); }
+  .diagnostic-entry > summary { display: flex; align-items: center; margin: 0; padding-block: var(--space-3); padding-inline: 0; }
+  .diagnostic-entry > summary:hover { background: var(--surface); }
+  .diagnostic-entry > summary::before { flex: none; margin-inline: 0 var(--space-2); }
+  .diagnostic-entry > summary > h2 {
+    display: grid;
+    flex: 1;
+    grid-template-columns: var(--diag-id) minmax(0, 1fr);
+    column-gap: var(--diag-gap);
+    align-items: baseline;
+    margin: 0;
+    color: var(--text);
+    font-family: var(--font-reading);
+    font-size: var(--text-base);
+    font-weight: var(--weight-regular);
+    line-height: 1.45;
+  }
+  .diagnostic-entry > summary > h2 > code {
+    padding: 0;
+    color: var(--text);
+    font-family: var(--font-technical);
+    font-size: var(--text-fine);
+    background: none;
+    border-radius: 0;
+  }
+  .diagnostic-entry[open] > summary > h2 { font-weight: var(--weight-semibold); }
+  .diagnostic-entry[open] { padding-block-end: var(--space-6); }
+  .diagnostic-entry > :not(summary) { max-inline-size: var(--measure-prose); margin-inline-start: calc(var(--diag-lead) + var(--diag-id) + var(--diag-gap)); }
+  .diagnostic-entry > h3 { margin-block-start: var(--space-5); color: var(--text); font-family: var(--font-body); font-size: var(--text-label); font-weight: var(--weight-semibold); line-height: 1.4; }
   .diagnostic-entry > * + * { margin-block-start: var(--flow-body); }
+  .diagnostic-entry > summary + * { margin-block-start: var(--space-2); }
   .diagnostic-entry > :is(h3) + * { margin-block-start: var(--flow-tight); }
+  /* A narrow column puts the ID above what you see, and the entry text under both. */
+  @container (max-width: 40rem) {
+    .diagnostic-entry > summary > h2 { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-1); }
+    .diagnostic-entry > :not(summary) { margin-inline-start: var(--diag-lead); }
+  }
 
   /* ---------- implementation reference: annotated source excerpts, the code behind a disclosure ---------- */
   .implementation-reference { max-inline-size: var(--measure-data); margin-block: var(--flow-section); scroll-margin-block-start: calc(var(--sl-nav-height) + var(--space-6)); }
@@ -1018,6 +1067,42 @@
   .l2c-site-info .acknowledgment { max-inline-size: var(--measure-prose); margin: var(--space-4) 0 0; }
   .event-acknowledgment { max-inline-size: var(--measure-prose); margin-block: var(--space-8) 0; padding-block-start: var(--space-4); border-block-start: var(--border-thin) solid var(--rule); }
 
+  /* ---------- "What varies by center": stacked rows, a table from 60rem on screen ---------- */
+  .vt { margin-block: var(--space-6); }
+  .vt table { inline-size: 100%; border-collapse: collapse; }
+  .vt thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .vt :is(tr, th, td) { display: block; text-align: start; }
+  .vt tbody tr { padding-block: var(--space-4); border-block-start: var(--border-thin) solid var(--rule); }
+  .vt tbody tr:last-child { border-block-end: var(--border-thin) solid var(--rule); }
+  .vt tbody th { padding: 0 0 var(--space-2); font-size: var(--text-label); font-weight: var(--weight-semibold); }
+  .vt td { padding: var(--space-2) 0; font-size: var(--text-label); line-height: 1.5; }
+  .vt td::before { content: attr(data-label); display: block; color: var(--muted); font-size: var(--text-fine); font-weight: var(--weight-semibold); }
+  .vt td p { margin: 0; }
+  .vt td code { overflow-wrap: break-word; }
+  .vt tbody tr[data-row] { padding-block-end: 0; }
+  .vt tbody tr.vt__why { padding-block: 0 var(--space-4); border-block-start: 0; }
+  .vt tr.vt__why td::before { content: none; }
+  .vt__why-text { max-inline-size: 72ch; }
+  .vt__find { margin-block-start: var(--space-1) !important; color: var(--muted); }
+  .vt td .vt__note:not(:first-child) { margin-block-start: var(--space-1); }
+  .vt__none { color: var(--muted); }
+  .vt__kind { display: block; color: var(--muted); font-size: var(--text-fine); font-weight: var(--weight-regular); }
+  @media screen and (min-width: 60rem) {
+    .vt thead { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; white-space: normal; }
+    .vt table { display: table; }
+    .vt thead { display: table-header-group; }
+    .vt tbody { display: table-row-group; }
+    .vt tr { display: table-row; }
+    .vt :is(th, td) { display: table-cell; padding: var(--space-2) var(--space-3); vertical-align: top; }
+    .vt thead th { padding-block: var(--space-2); color: var(--muted); font-size: var(--text-label); font-weight: var(--weight-semibold); border-block-end: var(--border-thin) solid var(--rule); }
+    .vt tbody tr { padding: 0; border-block-start: 0; border-block-end: 0; }
+    .vt tbody tr + tr > * { border-block-start: var(--border-thin) solid var(--rule); }
+    .vt tbody tr.vt__why > * { border-block-start: 0; padding-block-start: 0; padding-inline-start: 0; }
+    .vt tbody tr:last-child { border-block-end: 0; }
+    .vt tbody th { padding-inline-start: 0; }
+    .vt td::before { display: none; }
+  }
+
   /* ---------- responsive ---------- */
   @media (min-width: 40rem) {
     .evidence-row { grid-template-columns: 11rem minmax(0, 1fr); }
@@ -1037,7 +1122,7 @@
 @layer l2c-utilities {
   /* Wide figures take the main pane on content pages (container units measure the panel's content
      box, inside its padding) and centre themselves around the reading column. */
-  .sl-markdown-content :is(.timeline, .implementation-reference, .diagram, .technical-figure):not(:where(.not-content .not-content *)) {
+  .sl-markdown-content :is(.timeline, .implementation-reference, .diagram, .technical-figure, .vt):not(:where(.not-content .not-content *)) {
     --l2c-wide: min(100cqw, 72rem);
     inline-size: var(--l2c-wide);
     max-inline-size: none;

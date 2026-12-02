@@ -1,0 +1,28 @@
+---
+/* The acknowledgment each computing resource's organizations ask for, once per acknowledgment, for every
+   system a test record names. Every such system must say which one it needs (a unit test holds this), so
+   the list covers every system the records name. The fellowship acknowledgment (acknowledgment.ts, in
+   the footer) is separate and is never joined to these. */
+import { getCollection } from 'astro:content';
+import { RESOURCE_ACKNOWLEDGMENTS, type ResourceAcknowledgmentKey } from '../content/resource-acknowledgments';
+import { systemWhere } from '../content/systems';
+import ProviderAcknowledgment from './ProviderAcknowledgment.astro';
+
+/* Public text names a system as systems.ts says (a self-managed one as such), here at the start of a label. */
+const asLabel = (where: string) => where.charAt(0).toUpperCase() + where.slice(1);
+const systemsByKey = new Map<ResourceAcknowledgmentKey, Set<string>>();
+for (const { data } of await getCollection('applicability')) {
+  if (!data.resource_acknowledgment) continue;
+  const systems = systemsByKey.get(data.resource_acknowledgment) ?? new Set<string>();
+  systems.add(asLabel(systemWhere(data.environment.public_name)));
+  systemsByKey.set(data.resource_acknowledgment, systems);
+}
+const entries = [...systemsByKey]
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([key, systems]) => ({ key, label: [...systems].sort().join(', '), acknowledgment: RESOURCE_ACKNOWLEDGMENTS[key] }));
+---
+{entries.length > 0 && (
+  <ul class="resource-acknowledgments">
+    {entries.map(({ key, label, acknowledgment }) => <li><ProviderAcknowledgment id={key} acknowledgment={acknowledgment} label={label} /></li>)}
+  </ul>
+)}

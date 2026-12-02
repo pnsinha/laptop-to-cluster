@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+if [[ ${1:-} == --version ]]; then
+  printf 'pbs_version = 23.06.06-fixture\n'
+  exit 0
+fi
+exit 2

@@ -7,6 +7,8 @@
     "checksum-mismatch": "BSSW-INTEGRITY-INPUT",
     "verification-failure": "BSSW-VERIFY-RESULT",
     "cleanup-failure": "BSSW-CLEANUP-CHILD",
-    "readiness-timeout": "BSSW-READY-TIMEOUT"
+    "readiness-timeout": "BSSW-READY-TIMEOUT",
+    "missing-pbs-jobid": "BSSW-PREQ-PBS",
+    "invalid-pbs-jobid": "BSSW-PREQ-PBS"
   }
 }

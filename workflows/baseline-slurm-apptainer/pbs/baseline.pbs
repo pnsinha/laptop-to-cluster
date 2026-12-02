@@ -1,0 +1,287 @@
+#!/usr/bin/env bash
+# PBS (OpenPBS / PBS Pro) launch template for the baseline reference workflow.
+#
+# This file keeps the contract of slurm/baseline.sbatch: the same variables and bounds
+# (except that it drops BSSW_SRUN_CMD and BSSW_SLURM_VERSION_CMD and adds
+# BSSW_WORKFLOW_ROOT and BSSW_PBS_VERSION_CMD), integrity checks, job-scoped runtime
+# directory, events, diagnostics, exit codes, readiness gate, worker loop, verification
+# and bounded cleanup. Only what PBS requires is different:
+#
+# - Spooled script. PBS runs a copy of this file from its own spool directory, so the
+#   script cannot find the workflow folder from its own location. It takes the folder
+#   from BSSW_WORKFLOW_ROOT, else from PBS_O_WORKDIR (the folder you ran qsub in).
+#   The path variables (BSSW_SCRATCH_ROOT, IMAGE_PATH, INPUT_PATH, INPUT_SHA256_FILE,
+#   EXPECTED_PATH) still override; pass them with qsub -v.
+# - Job id form. PBS job ids look like 1234.server or 1234[5].server (one subjob of a
+#   job array), not a bare number. A missing or malformed PBS_JOBID stops the run with
+#   BSSW-PREQ-PBS (exit 64), where the Slurm template prints BSSW-PREQ-SLURM. The
+#   runtime folder name uses the id with unsafe characters replaced.
+# - No job steps. PBS has no srun. The coordinator and each worker start as ordinary
+#   background "apptainer exec" processes, so all of them share the CPUs of the job's
+#   one allocation. Size ncpus for the coordinator plus WORKER_COUNT workers.
+# - Scratch. Set BSSW_SCRATCH_ROOT to a private folder that outlives the job. Without
+#   it the run folder goes into the job's TMPDIR, which PBS deletes when the job ends,
+#   together with result.json.
+# - Stopping. On qdel or at the walltime limit, PBS asks every process in the job to
+#   stop (SIGTERM). This script prints BSSW-CLEANUP-SIGNAL and cleans up. Once the
+#   queue's kill_delay has passed (10 seconds by default), PBS forces anything still
+#   running to stop (SIGKILL). Keep CLEANUP_TIMEOUT at least 5 seconds below
+#   kill_delay: pass CLEANUP_TIMEOUT=5 with qsub -v unless your queue's kill_delay is
+#   longer (qstat -Qf <queue>).
+#   - "#PBS -S /bin/bash" starts the job in a bash shell, whatever your login shell is.
+#     qstat -x -f reports that shell's status, not this script's 78: usually 271 after
+#     qdel, and -29 after a walltime stop (271 on OpenPBS releases before 22.05).
+#   - The walltime stop can come a minute or two after the limit, with no warning.
+#   - qdel -W force stops the job with no cleanup, and qsig -s TERM cuts the cleanup
+#     short. A center can also replace this sequence with its own termination script.
+#   Source: OpenPBS 23.06.06, src/resmom/requests.c, linux/mom_start.c and mom_main.c.
+# - Apptainer. A module loaded before qsub does not reach the job unless you add -V.
+#   Set BSSW_APPTAINER_CMD to the absolute path of apptainer on the compute nodes, or to
+#   a small wrapper that loads the module and then runs apptainer.
+# - Account, queue and center-specific resource lines (for example a memory request or
+#   a request for the file systems the job uses) are not in this file. Pass them on the
+#   qsub command line.
+
+#PBS -N bssw-baseline
+#PBS -S /bin/bash
+#PBS -l select=1:ncpus=4
+#PBS -l walltime=00:10:00
+#PBS -j oe
+
+set -Eeuo pipefail
+umask 077
+
+WORKFLOW_ROOT=${BSSW_WORKFLOW_ROOT:-${PBS_O_WORKDIR:-}}
+APPTAINER_CMD=${BSSW_APPTAINER_CMD:-apptainer}
+PBS_VERSION_CMD=${BSSW_PBS_VERSION_CMD:-qstat}
+KILL_CMD=${BSSW_KILL_CMD:-kill}
+SHA256_CMD=${BSSW_SHA256_CMD:-sha256sum}
+APP_ROOT=${BSSW_APP_ROOT:-/opt/bssw/bin}
+WORKER_COUNT=${WORKER_COUNT:-2}
+TASK_COUNT=${TASK_COUNT:-4}
+READINESS_TIMEOUT=${READINESS_TIMEOUT:-30}
+CLEANUP_TIMEOUT=${CLEANUP_TIMEOUT:-10}
+INPUT_PATH=${INPUT_PATH:-${WORKFLOW_ROOT:+${WORKFLOW_ROOT%/}/inputs/tasks.json}}
+EXPECTED_PATH=${EXPECTED_PATH:-${WORKFLOW_ROOT:+${WORKFLOW_ROOT%/}/expected/results.json}}
+IMAGE_PATH=${IMAGE_PATH:-${WORKFLOW_ROOT:+${WORKFLOW_ROOT%/}/container/baseline.sif}}
+INPUT_SHA256_FILE=${INPUT_SHA256_FILE:-${WORKFLOW_ROOT:+${WORKFLOW_ROOT%/}/inputs/tasks.json.sha256}}
+IMAGE_SHA256_FILE=${IMAGE_SHA256_FILE:-${IMAGE_PATH:+${IMAGE_PATH}.sha256}}
+RUNTIME_DIR=""
+DIAGNOSTIC_LOG=""
+EVENT_LOG=""
+RESULT_PATH=""
+CHILDREN=()
+
+emit_event() {
+  local event=$1 code=${2:-}
+  [[ -n "$EVENT_LOG" ]] || return 0
+  if [[ -n "$code" ]]; then
+    printf '{"event":"%s","at":"%s","diagnosticId":"%s"}\n' "$event" "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$code" >> "$EVENT_LOG"
+  else
+    printf '{"event":"%s","at":"%s"}\n' "$event" "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" >> "$EVENT_LOG"
+  fi
+}
+
+emit_diagnostic() {
+  local id=$1 message=$2
+  local line
+  printf -v line '{"diagnosticId":"%s","message":"%s","status":"failure"}' "$id" "$message"
+  printf '%s\n' "$line" >&2
+  if [[ -n "$DIAGNOSTIC_LOG" ]]; then printf '%s\n' "$line" >> "$DIAGNOSTIC_LOG"; fi
+}
+
+fail() {
+  local id=$1 code=$2 message=$3
+  if [[ -n "$RESULT_PATH" ]]; then rm -f -- "$RESULT_PATH"; fi
+  emit_event "failure" "$id"
+  emit_diagnostic "$id" "$message"
+  exit "$code"
+}
+
+is_uint_range() {
+  local value=$1 minimum=$2 maximum=$3
+  [[ "$value" =~ ^[0-9]+$ ]] && (( 10#$value >= minimum && 10#$value <= maximum ))
+}
+
+digest_file() {
+  local output
+  output=$("$SHA256_CMD" "$1") || return 1
+  output=${output%%[[:space:]]*}
+  [[ "$output" =~ ^[0-9a-fA-F]{64}$ ]] || return 1
+  printf '%s\n' "$output" | tr '[:upper:]' '[:lower:]'
+}
+
+container_exec() {
+  "$APPTAINER_CMD" exec --cleanenv --bind "${RUNTIME_DIR}:/work" "$IMAGE_PATH" "$@"
+}
+
+cleanup() {
+  local rc=$? cleanup_failed=0 deadline pid alive
+  set +u
+  trap - EXIT TERM INT HUP
+  for pid in "${CHILDREN[@]}"; do
+    if "$KILL_CMD" -0 "$pid" 2>/dev/null; then
+      "$KILL_CMD" -TERM "$pid" 2>/dev/null || cleanup_failed=1
+    fi
+  done
+  deadline=$((SECONDS + CLEANUP_TIMEOUT))
+  while (( SECONDS < deadline )); do
+    alive=0
+    for pid in "${CHILDREN[@]}"; do
+      if "$KILL_CMD" -0 "$pid" 2>/dev/null; then alive=1; fi
+    done
+    (( alive == 0 )) && break
+    sleep 0.1
+  done
+  for pid in "${CHILDREN[@]}"; do
+    if "$KILL_CMD" -0 "$pid" 2>/dev/null; then
+      "$KILL_CMD" -KILL "$pid" 2>/dev/null || cleanup_failed=1
+    fi
+    wait "$pid" 2>/dev/null || true
+  done
+  if (( cleanup_failed != 0 )); then
+    [[ -n "$RESULT_PATH" ]] && rm -f -- "$RESULT_PATH"
+    emit_diagnostic "BSSW-CLEANUP-CHILD" "bounded child cleanup failed"
+    rc=79
+  elif (( rc != 0 )) && [[ -n "$RESULT_PATH" ]]; then
+    rm -f -- "$RESULT_PATH"
+  fi
+  exit "$rc"
+}
+
+on_signal() {
+  emit_diagnostic "BSSW-CLEANUP-SIGNAL" "job received a termination signal"
+  exit 78
+}
+trap cleanup EXIT
+trap on_signal TERM INT HUP
+
+[[ -n "${PBS_JOBID:-}" && "$PBS_JOBID" =~ ^[0-9]+(\[[0-9]*\])?(\.[A-Za-z0-9][A-Za-z0-9._-]*)?$ ]] || \
+  fail "BSSW-PREQ-PBS" 64 "a valid PBS job context is required"
+JOB_TAG=${PBS_JOBID//[^A-Za-z0-9._-]/_}
+[[ -n "$INPUT_PATH" && -n "$EXPECTED_PATH" && -n "$IMAGE_PATH" && -n "$INPUT_SHA256_FILE" ]] || \
+  fail "BSSW-PREQ-INPUT" 69 "the workflow folder is unknown: set BSSW_WORKFLOW_ROOT or run qsub from it"
+command -v "$APPTAINER_CMD" >/dev/null 2>&1 || \
+  fail "BSSW-PREQ-APPTAINER" 65 "Apptainer is unavailable on the compute node"
+command -v "$SHA256_CMD" >/dev/null 2>&1 || \
+  fail "BSSW-PREQ-COMMAND" 66 "the configured SHA-256 command is unavailable"
+is_uint_range "$WORKER_COUNT" 1 16 || \
+  fail "BSSW-PREQ-VALUE" 67 "WORKER_COUNT must be an integer in 1..16"
+is_uint_range "$TASK_COUNT" 1 256 || \
+  fail "BSSW-PREQ-VALUE" 67 "TASK_COUNT must be an integer in 1..256"
+is_uint_range "$READINESS_TIMEOUT" 1 300 || \
+  fail "BSSW-PREQ-VALUE" 67 "READINESS_TIMEOUT must be an integer in 1..300"
+is_uint_range "$CLEANUP_TIMEOUT" 1 60 || \
+  fail "BSSW-PREQ-VALUE" 67 "CLEANUP_TIMEOUT must be an integer in 1..60"
+[[ -f "$IMAGE_PATH" && ! -L "$IMAGE_PATH" ]] || \
+  fail "BSSW-PREQ-IMAGE" 68 "the configured immutable image is missing or unsafe"
+[[ -f "$INPUT_PATH" && ! -L "$INPUT_PATH" && -f "$EXPECTED_PATH" ]] || \
+  fail "BSSW-PREQ-INPUT" 69 "the input or expected-output document is missing or unsafe"
+[[ -f "$INPUT_SHA256_FILE" && -f "$IMAGE_SHA256_FILE" ]] || \
+  fail "BSSW-PREQ-INPUT" 69 "required checksum metadata is missing"
+read -r EXPECTED_INPUT_SHA _ < "$INPUT_SHA256_FILE" || \
+  fail "BSSW-PREQ-INPUT" 69 "input checksum metadata is unreadable"
+read -r EXPECTED_IMAGE_SHA _ < "$IMAGE_SHA256_FILE" || \
+  fail "BSSW-PREQ-IMAGE" 68 "image checksum metadata is unreadable"
+[[ "$EXPECTED_INPUT_SHA" =~ ^[0-9a-fA-F]{64}$ ]] || \
+  fail "BSSW-PREQ-INPUT" 69 "input checksum metadata is invalid"
+[[ "$EXPECTED_IMAGE_SHA" =~ ^[0-9a-fA-F]{64}$ ]] || \
+  fail "BSSW-PREQ-IMAGE" 68 "image checksum metadata is invalid"
+EXPECTED_INPUT_SHA=$(printf '%s' "$EXPECTED_INPUT_SHA" | tr '[:upper:]' '[:lower:]')
+EXPECTED_IMAGE_SHA=$(printf '%s' "$EXPECTED_IMAGE_SHA" | tr '[:upper:]' '[:lower:]')
+ACTUAL_INPUT_SHA=$(digest_file "$INPUT_PATH") || \
+  fail "BSSW-INTEGRITY-INPUT" 70 "input SHA-256 calculation failed"
+[[ "$ACTUAL_INPUT_SHA" == "$EXPECTED_INPUT_SHA" ]] || \
+  fail "BSSW-INTEGRITY-INPUT" 70 "input SHA-256 does not match the immutable record"
+ACTUAL_IMAGE_SHA=$(digest_file "$IMAGE_PATH") || \
+  fail "BSSW-INTEGRITY-IMAGE" 71 "image SHA-256 calculation failed"
+[[ "$ACTUAL_IMAGE_SHA" == "$EXPECTED_IMAGE_SHA" ]] || \
+  fail "BSSW-INTEGRITY-IMAGE" 71 "image SHA-256 does not match the immutable record"
+
+if [[ -n "${BSSW_SCRATCH_ROOT:-}" ]]; then
+  SCRATCH_ROOT=$BSSW_SCRATCH_ROOT
+else
+  SCRATCH_ROOT=${TMPDIR:-/tmp}
+fi
+[[ -d "$SCRATCH_ROOT" && -w "$SCRATCH_ROOT" && ! -L "$SCRATCH_ROOT" ]] || \
+  fail "BSSW-PREQ-STORAGE" 72 "the selected scratch root is not a safe writable directory"
+RUNTIME_DIR=${SCRATCH_ROOT%/}/bssw-${JOB_TAG}
+[[ ! -e "$RUNTIME_DIR" ]] || \
+  fail "BSSW-PREQ-STORAGE" 72 "the job-scoped runtime directory already exists"
+mkdir -m 700 -- "$RUNTIME_DIR" || \
+  fail "BSSW-PREQ-STORAGE" 72 "the job-scoped runtime directory could not be created"
+mkdir -m 700 -- "$RUNTIME_DIR/logs" || \
+  fail "BSSW-PREQ-STORAGE" 72 "the job log directory could not be created"
+DIAGNOSTIC_LOG=$RUNTIME_DIR/logs/diagnostic.log
+EVENT_LOG=$RUNTIME_DIR/events.jsonl
+RESULT_PATH=$RUNTIME_DIR/result.json
+install -m 600 -- "$INPUT_PATH" "$RUNTIME_DIR/input.json"
+install -m 600 -- "$EXPECTED_PATH" "$RUNTIME_DIR/expected.json"
+[[ "$(digest_file "$RUNTIME_DIR/input.json")" == "$ACTUAL_INPUT_SHA" ]] || \
+  fail "BSSW-INTEGRITY-INPUT" 70 "the job-scoped input copy failed integrity verification"
+{
+  printf 'job_id=%s\n' "$PBS_JOBID"
+  printf 'pbs='; "$PBS_VERSION_CMD" --version 2>&1 || printf 'unavailable\n'
+  printf 'apptainer='; "$APPTAINER_CMD" --version 2>&1
+  printf 'image_sha256=%s\ninput_sha256=%s\n' "$ACTUAL_IMAGE_SHA" "$ACTUAL_INPUT_SHA"
+} > "$RUNTIME_DIR/versions.txt"
+emit_event "job-start"
+
+container_exec python3 "$APP_ROOT/validate_input.py" \
+  --input /work/input.json --task-count "$TASK_COUNT" \
+  > "$RUNTIME_DIR/logs/input-validation.log" 2>&1 || \
+  fail "BSSW-PREQ-INPUT" 73 "the inert input document failed schema or bounds validation"
+
+"$APPTAINER_CMD" exec --cleanenv --bind "${RUNTIME_DIR}:/work" "$IMAGE_PATH" \
+  python3 "$APP_ROOT/coordinator.py" --input /work/input.json \
+  --results /work/results.json --endpoint-file /work/endpoint.json \
+  > "$RUNTIME_DIR/logs/coordinator.log" 2>&1 &
+COORDINATOR_PID=$!
+CHILDREN+=("$COORDINATOR_PID")
+emit_event "coordinator-start"
+
+ENDPOINT_DEADLINE=$((SECONDS + READINESS_TIMEOUT))
+while [[ ! -s "$RUNTIME_DIR/endpoint.json" ]]; do
+  "$KILL_CMD" -0 "$COORDINATOR_PID" 2>/dev/null || \
+    fail "BSSW-COORDINATOR-EXIT" 74 "the coordinator exited before publishing its endpoint"
+  (( SECONDS < ENDPOINT_DEADLINE )) || \
+    fail "BSSW-READY-TIMEOUT" 75 "the coordinator did not become semantically ready before the deadline"
+  sleep 0.05
+done
+ENDPOINT=$(container_exec python3 -c \
+  'import json; print(json.load(open("/work/endpoint.json", encoding="utf-8"))["endpoint"])') || \
+  fail "BSSW-COORDINATOR-EXIT" 74 "the coordinator endpoint record is invalid"
+container_exec python3 "$APP_ROOT/readiness.py" --endpoint "$ENDPOINT" \
+  --task-count "$TASK_COUNT" --timeout "$READINESS_TIMEOUT" \
+  > "$RUNTIME_DIR/logs/readiness.log" 2>&1 || \
+  fail "BSSW-READY-TIMEOUT" 75 "the coordinator did not become semantically ready before the deadline"
+"$KILL_CMD" -0 "$COORDINATOR_PID" 2>/dev/null || \
+  fail "BSSW-COORDINATOR-EXIT" 74 "the coordinator exited immediately after readiness"
+emit_event "coordinator-ready"
+
+WORKER_PIDS=()
+for ((index=1; index<=10#$WORKER_COUNT; index++)); do
+  printf -v worker_id 'worker-%02d' "$index"
+  "$APPTAINER_CMD" exec --cleanenv --bind "${RUNTIME_DIR}:/work" "$IMAGE_PATH" \
+    python3 "$APP_ROOT/worker.py" --endpoint "$ENDPOINT" --worker-id "$worker_id" \
+    --max-wait "$READINESS_TIMEOUT" > "$RUNTIME_DIR/logs/${worker_id}.log" 2>&1 &
+  worker_pid=$!
+  CHILDREN+=("$worker_pid")
+  WORKER_PIDS+=("$worker_pid")
+  emit_event "worker-start"
+done
+for worker_pid in "${WORKER_PIDS[@]}"; do
+  if ! wait "$worker_pid"; then
+    fail "BSSW-WORKER-EXIT" 76 "at least one worker failed"
+  fi
+done
+"$KILL_CMD" -0 "$COORDINATOR_PID" 2>/dev/null || \
+  fail "BSSW-COORDINATOR-EXIT" 74 "the coordinator exited before result verification"
+container_exec python3 "$APP_ROOT/verify.py" --input /work/input.json \
+  --results /work/results.json --expected /work/expected.json --output /work/result.json \
+  > "$RUNTIME_DIR/logs/verification.log" 2>&1 || \
+  fail "BSSW-VERIFY-RESULT" 77 "result schema, count, uniqueness, or expected content verification failed"
+[[ -s "$RESULT_PATH" ]] || \
+  fail "BSSW-VERIFY-RESULT" 77 "the verifier did not atomically create the success result"
+emit_event "verification-success"
+printf 'BSSW workflow completed: result is in the job-scoped runtime directory.\n'

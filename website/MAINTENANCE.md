@@ -16,6 +16,8 @@ Issues are triaged by affected artifact and severity. Pull requests receive the 
 
 A production release is a `vX.Y.Z` tag on a commit that is already on `main`. The five checks (build, workflow and evidence integrity, links and axe, the acknowledgment on every page, the boundary scan) are the whole gate; `npm run validate` in `website/` runs them.
 
+Version numbers say how big the change is. The last number changes for fixes, polish or new test records, with no new material (v0.2.0 to v0.2.1). The middle number changes when a release adds material, such as a module or a template (v0.2.1 to v0.3.0). v1.0 is the fellowship's final release, in Milestone 4.
+
 1. Merge to `main` and wait for `ci` to pass. Then tag that commit and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 2. The `release` workflow runs the gate once, then waits at the `production` environment. Approve it in the run. It deploys exactly the validated build and checks the live site.
 3. To look at a branch first, run `release` by hand (Actions, Run workflow) on that branch with "preview" ticked. It waits at the `preview` environment; approve it in the run. It then deploys to https://preview.laptop-to-cluster.pages.dev with no tag.

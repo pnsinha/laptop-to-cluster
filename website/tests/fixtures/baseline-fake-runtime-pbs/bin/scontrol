@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# PBS has no scontrol. This stub sits first on the PBS fixture's PATH, so a template that
+# calls scontrol fails here as it would on a PBS compute node.
+printf 'scontrol: command not found (PBS fixture)\n' >&2
+exit 127

@@ -1,0 +1,21 @@
+---
+/* The publications a computing resource's organizations ask users to cite, exactly as they print them
+   (resource-acknowledgments.ts), after a line naming who asks. Only the DOI inside each one becomes a
+   link; the text is unchanged. */
+import type { ResourceCitation } from '../content/resource-acknowledgments';
+
+interface Props { intro?: string; citations: readonly ResourceCitation[] }
+const { intro, citations } = Astro.props;
+if (citations.length > 0 && !intro) throw new Error('citations need an intro that names who asks for them');
+const parts = citations.map((citation) => {
+  const at = citation.text.lastIndexOf(citation.url);
+  if (at < 0) throw new Error(`citation link ${citation.url} is not in its text`);
+  return { citation, before: citation.text.slice(0, at), after: citation.text.slice(at + citation.url.length) };
+});
+---
+{parts.length > 0 && <>
+  <p class="resource-citations-intro">{intro}</p>
+  <ul class="resource-citations">
+    {parts.map(({ citation, before, after }) => <li>{before}<a href={citation.url}>{citation.url}</a>{after}</li>)}
+  </ul>
+</>}

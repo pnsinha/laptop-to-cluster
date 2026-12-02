@@ -44,17 +44,17 @@ describe('Module 2 code excerpts', () => {
 describe('troubleshooting entries', () => {
   const html = pages.find(({ path }) => path === '/diagnostics/')!.html;
   const ENTRIES = ['bssw-cleanup-child', 'bssw-preq-command', 'bssw-worker-exit', 'bssw-preq-value', 'bssw-preq-apptainer', 'bssw-ready-timeout', 'bssw-preq-storage',
-    'bssw-preq-slurm', 'bssw-preq-image', 'bssw-coordinator-exit', 'bssw-integrity-image', 'bssw-integrity-input', 'bssw-preq-input', 'bssw-cleanup-signal', 'bssw-verify-result'];
+    'bssw-preq-pbs', 'bssw-preq-slurm', 'bssw-preq-image', 'bssw-coordinator-exit', 'bssw-integrity-image', 'bssw-integrity-input', 'bssw-preq-input', 'bssw-cleanup-signal', 'bssw-verify-result'];
   const SECTIONS = ['signal', 'likely-causes', 'recovery-steps', 'verify-the-recovery', 'escalate'];
   /* Earlier names that older links and job output still use. */
   const ALIASES = { 'bssw-prereq-apptainer': 'bssw-preq-apptainer', 'bssw-readiness-timeout': 'bssw-ready-timeout', 'bssw-storage-unavailable': 'bssw-preq-storage', 'bssw-prereq-slurm': 'bssw-preq-slurm' };
   const entries = new Map([...html.matchAll(/<details class="diagnostic-entry" id="([^"]+)"[^>]*>([\s\S]*?)<\/details>/g)].map((match) => [match[1], match[0]]));
 
-  it('are closed disclosures, one per entry, each summary holding the entry heading', () => {
+  it('are closed disclosures, one per entry, each summary holding the entry heading: the ID as code, then what you see', () => {
     expect([...entries.keys()]).toEqual(ENTRIES);
     for (const [id, block] of entries) {
       expect(block, id).not.toMatch(/^<details[^>]*\sopen/);
-      expect(block, id).toMatch(new RegExp(`^<details[^>]*>\\s*<summary>\\s*<h2 id="${id}-heading">${id.toUpperCase()}: [^<]+</h2>\\s*</summary>`));
+      expect(block, id).toMatch(new RegExp(`^<details[^>]*>\\s*<summary>\\s*<h2 id="${id}-heading"><code[^>]*>${id.toUpperCase()}</code> [^<]+</h2>\\s*</summary>`));
     }
   });
 

@@ -1,0 +1,75 @@
+---
+/* "What varies by center": one row per value, read from src/content/cluster-values.yml. The Slurm and
+   PBS Pro columns are syntax references taken from the public scheduler documentation; they carry no
+   status, and a value that is not scheduler syntax shows once, across both. The test-record column is
+   read only from the record: its header names the system and links the record, with no status word
+   (badges belong only on the home page, Module 2 and the milestone pages), and each cell prints the
+   record's own sentence or "Not recorded". Nothing here says where or when anything was tested by hand.
+   Each row's "Why it varies" sentence sits on a full-width line under it, tied to the row's header, so
+   the four columns keep room for the commands. */
+import { getCollection, getEntry } from 'astro:content';
+import VariationCell from './VariationCell.astro';
+import { environmentWhere, formatMonthYear, recordItem } from '../content/evidence';
+import type { ClusterValue } from '../content/schema';
+
+interface Props { record: string; /** The page this table sits on, so a row never links to its own page. */ current: string }
+const { record: id, current } = Astro.props;
+const entry = await getEntry('applicability', id);
+if (!entry) throw new Error(`VariationTable: no test record ${id}`);
+const record = entry.data;
+const where = environmentWhere(record);
+const rows = (await getCollection('clusterValues')).map(({ data }) => data).sort((a, b) => a.order - b.order);
+const anvilText = (refs: string[]) => refs.map((ref) => {
+  const value = recordItem(record, ref);
+  if (value === undefined) throw new Error(`VariationTable: record ${id} has no ${ref}`);
+  return value;
+});
+/* Each "Why it varies" link names the section it opens. */
+const SEE: Record<ClusterValue['why']['href'], string> = {
+  '/start/#record-your-local-values': 'Record your local values',
+  '/start/#get-the-container-image': 'Get the container image',
+  '/guide/baseline-single-node-pattern/#what-varies-by-center': 'Module 2: what varies by center',
+  '/adoption/evaluate/#assumptions-about-your-center': 'Evaluate: assumptions about your center',
+};
+---
+<div class="vt not-content" data-source-id={record.id}>
+  <table role="table" aria-label="What varies by center">
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader" scope="col">Value</th>
+        <th role="columnheader" scope="col">Slurm <span class="vt__kind">Generic syntax reference</span></th>
+        <th role="columnheader" scope="col">PBS Pro <span class="vt__kind">Generic syntax reference</span></th>
+        <th role="columnheader" scope="col" class="vt__anvil">{where} <span class="vt__kind">From the <a href={`/applicability/${record.id}/`}>test record</a>, {formatMonthYear(record.validation_date)}</span></th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {rows.map((row) => {
+        const anvil = anvilText(row.anvil_from);
+        const header = `vt-${row.id}`;
+        return (
+          <>
+            <tr role="row" data-row={row.id}>
+              <th role="rowheader" scope="row" id={header}>{row.label}</th>
+              {row.both ? (
+                <td role="cell" colspan="2" data-label="Slurm and PBS Pro (syntax)" class="vt__both"><VariationCell form={row.both} /></td>
+              ) : (
+                <>
+                  <td role="cell" data-label="Slurm (syntax)"><VariationCell form={row.slurm!} /></td>
+                  <td role="cell" data-label="PBS Pro (syntax)"><VariationCell form={row.pbs!} /></td>
+                </>
+              )}
+              <td role="cell" data-label={`${where} (test record)`} class="vt__anvil">
+                {anvil.length ? anvil.map((value) => <p>{value}</p>) : <p class="vt__none">Not recorded</p>}
+              </td>
+            </tr>
+            <tr role="row" class="vt__why" data-why={row.id}>
+              <td role="cell" colspan="4" headers={header}>
+                <p class="vt__why-text"><strong>Why it varies:</strong> {row.why.text}{!row.why.href.startsWith(current) && <> See <a href={row.why.href}>{SEE[row.why.href]}</a>.</>}</p>
+              </td>
+            </tr>
+          </>
+        );
+      })}
+    </tbody>
+  </table>
+</div>
