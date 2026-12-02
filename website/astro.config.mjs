@@ -3,6 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
 import canonicalPolicy from './plugins/canonical-policy.mjs';
 import accessibleTables from './plugins/accessible-tables.mjs';
+import noTranslateCode from './plugins/no-translate-code.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { releaseRefs } from './plugins/release-refs.mjs';
 import { CURRENT_RECORD_PATH } from './src/content/current-record.ts';
@@ -107,6 +108,7 @@ export default defineConfig({
     sitemap(),
     canonicalPolicy(),
     accessibleTables(),
+    noTranslateCode(),
   ],
   markdown: {
     processor: satteri({ features: { headingAttributes: true, smartPunctuation: true }, mdastPlugins: [releaseRefs] }),

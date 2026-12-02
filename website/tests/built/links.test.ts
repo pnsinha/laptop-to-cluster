@@ -34,7 +34,7 @@ describe('Module 2 code excerpts', () => {
     const disclosed = [...section.matchAll(/<details class="source-excerpt__code">\s*<summary>([\s\S]*?)<\/summary>\s*(<pre\b[^>]*>)/g)];
     expect(pres).toHaveLength(6);
     expect(disclosed.map((match) => match[2])).toEqual(pres);
-    for (const pre of pres) expect(pre).toMatch(/^<pre tabindex="0" aria-label="[^"]+ source code">$/);
+    for (const pre of pres) expect(pre).toMatch(/^<pre translate="no" tabindex="0" aria-label="[^"]+ source code">$/);
     const summaries = disclosed.map((match) => text(match[1]));
     for (const summary of summaries) expect(summary).toMatch(/^Show the code \(\d+ lines\) ?: .+/);
     expect(new Set(summaries).size).toBe(summaries.length);
