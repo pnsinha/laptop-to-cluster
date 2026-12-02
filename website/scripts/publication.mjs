@@ -399,7 +399,7 @@ export function validateBudgets(dist, builtPages) {
 /* FRAGMENT-LINK. Fragment ids that other pages and published links rely on, keyed by route. */
 export const REQUIRED_FRAGMENTS = Object.freeze({
   '/': ['big-idea', 'doors', 'crosswalk'],
-  '/milestones/2/': ['release-v0-2-0'],
+  '/milestones/2/': ['release-v0-2-1', 'release-v0-2-0'],
   '/adoption/evaluate/': ['not-tested', 'when-not'],
   '/about/attribution/': ['licenses'],
   '/about/glossary/': ['allocation', 'job-step', 'readiness-gate', 'verification', 'job-scoped-scratch', 'loopback', 'ssh-tunnel', 'coordinator', 'worker', 'batch-scheduler'],
