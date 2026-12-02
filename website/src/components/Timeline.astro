@@ -34,6 +34,8 @@ const MARKS: Partial<Record<StepNumber, 'gate' | 'verify'>> = { 3: 'gate', 5: 'v
   </ol>
   <p class="timeline__after"><span class="c-scratch">Temporary job storage (job-scoped scratch)</span> may remain until your center clears it. Copy out what you need before the job ends.</p>
   <dl class="timeline__key">
+    <div><dt>Coordinator</dt><dd>The heavy line. It starts in step 2 and runs until cleanup stops it in step 6.</dd></div>
+    <div><dt>Workers</dt><dd>The double line. They run in step 4 only.</dd></div>
     <div><dt>Gate</dt><dd>Is the coordinator answering yet? This belongs to the pattern: keep it, and change only what “ready” means for your service.</dd></div>
     <div><dt>Verify</dt><dd>Are the results right? Only your science can say: replace this check with your own.</dd></div>
   </dl>
