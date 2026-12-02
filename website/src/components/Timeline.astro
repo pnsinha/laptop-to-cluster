@@ -32,7 +32,7 @@ const MARKS: Partial<Record<StepNumber, 'gate' | 'verify'>> = { 3: 'gate', 5: 'v
       <li class="timeline__step" data-step={n} aria-current={n === highlight ? 'step' : undefined}><span class="timeline__num">Step {n}</span> <strong>{label}</strong> <span class="timeline__caption">{caption}</span><span class="timeline__bars" aria-hidden="true">{LANE_ORDER.map((lane) => (<span class="timeline__lane" data-lane={lane} data-span={LANES[n][lane] ?? 'none'}>{lane === 'checks' && MARKS[n] === 'gate' && <span class="timeline__mark timeline__mark--gate">◆</span>}{lane === 'checks' && MARKS[n] === 'verify' && <span class="timeline__mark timeline__mark--verify"></span>}</span>))}</span></li>
     ))}
   </ol>
-  <p class="timeline__after"><span class="c-scratch">Temporary job storage (job-scoped scratch)</span> may remain until your center clears it. Copy out what you need before the job ends.</p>
+  <p class="timeline__after"><span class="c-scratch">Temporary job storage (job-scoped scratch)</span>: the example’s cleanup never deletes it, but your center may. Copy out what you need as soon as the job finishes.</p>
   <dl class="timeline__key">
     <div><dt>Coordinator</dt><dd>The heavy line. It starts in step 2 and runs until cleanup stops it in step 6.</dd></div>
     <div><dt>Workers</dt><dd>The double line. They run in step 4 only.</dd></div>

@@ -10,7 +10,7 @@ export const CONCEPTS: readonly Concept[] = [
   { key: 'gate', label: 'Readiness gate', was: 'healthcheck + depends_on', mark: '◆',
     note: 'A check that the coordinator can really serve before any worker starts (a <a href="/about/glossary/#readiness-gate">readiness gate</a>). It does not establish that results are correct.' },
   { key: 'scratch', label: 'Job-scoped scratch', was: 'a named volume', mark: '▲',
-    note: 'Temporary job storage (<a href="/about/glossary/#job-scoped-scratch">job-scoped scratch</a>). It may remain until your center clears it; copy out what you need before the job ends.' },
+    note: 'Temporary job storage (<a href="/about/glossary/#job-scoped-scratch">job-scoped scratch</a>). The example’s cleanup never deletes it, but your center may: copy out what you need as soon as the job finishes.' },
   { key: 'net', label: 'Loopback', was: 'a published ports entry', mark: '●',
     note: 'Local-only access (<a href="/about/glossary/#loopback">loopback</a>). It is not an isolation boundary; access beyond the node requires center approval.' },
 ] as const;
