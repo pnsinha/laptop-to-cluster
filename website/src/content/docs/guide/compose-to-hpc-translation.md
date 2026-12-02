@@ -1,7 +1,7 @@
 ---
 title: "Translate a Compose file"
 description: "See what each part of your Compose file becomes on a cluster, then edit the example job to run your own services."
-lastUpdated: 2026-11-29
+lastUpdated: 2026-12-02
 l2c:
   kindLine: "Module 3 · Reading · about 25 min"
   lede: "See what each part of your Compose file becomes on a cluster, then edit the example job to run your own services."
