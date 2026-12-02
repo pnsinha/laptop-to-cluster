@@ -578,6 +578,12 @@
   @media (min-width: 30rem) {
     .h-compound { white-space: nowrap; }
   }
+  /* Search results: Pagefind scales its text to 0.8, which puts excerpts at 12.8px and Clear at 11.2px,
+     under the 14px floor. Excerpts and buttons take 14px, the input and page links 16px (iOS zooms
+     into a smaller input), nested section links 15px. Pagefind's own class names: re-check after an upgrade. */
+  #starlight__search :is(.pagefind-ui__result-excerpt, .pagefind-ui__message, .pagefind-ui__button, .pagefind-ui__search-clear) { font-size: var(--text-fine); }
+  #starlight__search :is(.pagefind-ui__search-input, .pagefind-ui__result-link) { font-size: var(--text-base); }
+  #starlight__search .pagefind-ui__result-nested .pagefind-ui__result-link { font-size: var(--text-label); }
   /* Every link in the main pane carries a cue that is not colour: an underline, or the border
      of a filled button or a pager link. Starlight removes the underline from link cards, link
      buttons and the edit link; the card title and the quiet button get it back. */
@@ -1073,7 +1079,7 @@
   }
 
   /* ---------- implementation reference: annotated source excerpts, the code behind a disclosure ---------- */
-  .implementation-reference { max-inline-size: var(--measure-data); margin-block: var(--flow-section); scroll-margin-block-start: calc(var(--sl-nav-height) + var(--space-6)); }
+  .implementation-reference { max-inline-size: var(--measure-data); margin-block: var(--flow-section); }
   .implementation-reference__intro { max-inline-size: var(--measure-prose); }
   .implementation-reference__intro h2 { color: var(--primary); font-family: var(--font-display); font-size: var(--text-h2); font-weight: var(--weight-semibold); line-height: var(--leading-heading); text-wrap: balance; }
   .implementation-reference__intro > * + * { margin-block-start: var(--flow-body); }
