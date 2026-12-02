@@ -531,7 +531,7 @@
      component's own width wins. */
   @media (min-width: 72rem) {
     :root:not([data-has-hero]) { --sl-content-width: 52rem; }
-    :where(.sl-markdown-content) :where(p, ul, ol, dl, blockquote, h2, h3, h4, h5, h6, .starlight-aside, details):not(:where(.not-content, .not-content *, td *, th *, li *, figure *, .diagnostic-entry)) {
+    :where(.sl-markdown-content) :where(p, ul, ol, dl, blockquote, h2, h3, h4, h5, h6, .starlight-aside, details):not(:where(.not-content, .not-content *, td *, th *, li *, figure *, .diagnostic-entry, .diagnostic-entry *)) {
       max-inline-size: var(--measure-reading);
     }
   }
@@ -682,6 +682,10 @@
   @media (min-width: 90rem) {
     .right-sidebar-container { width: var(--sl-sidebar-width); }
     [data-has-sidebar][data-has-toc] .main-pane { --sl-content-margin-inline: auto; width: calc(100% - var(--sl-sidebar-width)); }
+    /* A page without "On this page" (Troubleshooting) keeps the same frame and search box position
+       as the rest, leaving the right column empty. The home page uses its own wider frame. */
+    :root[data-has-sidebar]:not([data-has-toc]):not([data-has-hero]) { --__toc-width: initial; }
+    :root[data-has-sidebar]:not([data-has-toc]):not([data-has-hero]) .main-pane { --sl-content-margin-inline: auto; width: calc(100% - var(--sl-sidebar-width)); }
   }
 
   /* No motion: the sidebar group caret turns without a transition */
@@ -1018,9 +1022,12 @@
      scanning. A fragment link opens its entry, and print opens all. The ledger is the page's index,
      so the page has no "On this page" column and its content may use a wider frame. */
   .diagnostic-earlier-name { color: var(--muted); font-family: var(--font-body); font-size: var(--text-label); }
+  /* An older ID's link lands on this note, so keep the entry's ID line above it in view under the header. */
+  .diagnostic-earlier-name { scroll-margin-block-start: 5rem; }
+  .diagnostic-link { color: var(--muted); font-family: var(--font-body); font-size: var(--text-fine); }
   .diagnostic-entry {
     --diag-lead: calc(1.25rem + var(--space-2)); /* the chevron and its gap */
-    --diag-id: 13rem; /* BSSW-INTEGRITY-IMAGE, the longest ID, in 14px Plex Mono, plus air */
+    --diag-id: 13rem; /* BSSW-COORDINATOR-EXIT, the longest ID, in 14px Plex Mono, plus air */
     --diag-gap: var(--space-4);
     margin-block: 0;
     padding: 0;

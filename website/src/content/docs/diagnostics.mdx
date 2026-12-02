@@ -21,7 +21,7 @@ Some problems stop the run before the script starts, so the job prints no ID:
 | The job is still waiting: `squeue -u $USER` shows it as `PD` | It is waiting for a node, which can take minutes or hours. See [Wait for the job](/start/#wait-for-the-job). Under PBS, `qstat <job id>` shows `Q` while it waits. |
 | Building the image fails with an Apptainer error | See [Get the container image](/start/#get-the-container-image). |
 
-<details class="diagnostic-entry" id="bssw-preq-slurm" aria-labelledby="bssw-preq-slurm-heading">
+<details class="diagnostic-entry" id="bssw-preq-slurm">
 <summary>
 
 ## `BSSW-PREQ-SLURM` Scheduler prerequisite is unavailable {#bssw-preq-slurm-heading}
@@ -29,6 +29,7 @@ Some problems stop the run before the script starts, so the job prints no ID:
 </summary>
 
 <p class="diagnostic-earlier-name" id="bssw-prereq-slurm">Older versions of the workflow print <code>BSSW-PREREQ-SLURM</code> instead.</p>
+<p class="diagnostic-link"><a href="#bssw-preq-slurm">Link to BSSW-PREQ-SLURM</a></p>
 
 ### Signal {#bssw-preq-slurm--signal}
 The job prints `BSSW-PREQ-SLURM` and exits with code 64: the script is not running inside a Slurm job (for example, it was started with `bash` rather than `sbatch`), or `srun` is not available inside the job.
@@ -54,13 +55,14 @@ Contact center support when authorization remains unclear.
 
 </details>
 
-<details class="diagnostic-entry" id="bssw-preq-pbs" aria-labelledby="bssw-preq-pbs-heading">
+<details class="diagnostic-entry" id="bssw-preq-pbs">
 <summary>
 
 ## `BSSW-PREQ-PBS` PBS job context is unavailable {#bssw-preq-pbs-heading}
 
 </summary>
 
+<p class="diagnostic-link"><a href="#bssw-preq-pbs">Link to BSSW-PREQ-PBS</a></p>
 ### Signal {#bssw-preq-pbs--signal}
 The job prints `BSSW-PREQ-PBS` and exits with code 64.
 
@@ -84,7 +86,7 @@ If your center's job ids have another form, report it through [support](/about/s
 
 </details>
 
-<details class="diagnostic-entry" id="bssw-preq-apptainer" aria-labelledby="bssw-preq-apptainer-heading">
+<details class="diagnostic-entry" id="bssw-preq-apptainer">
 <summary>
 
 ## `BSSW-PREQ-APPTAINER` Container runtime is unavailable {#bssw-preq-apptainer-heading}
@@ -92,6 +94,7 @@ If your center's job ids have another form, report it through [support](/about/s
 </summary>
 
 <p class="diagnostic-earlier-name" id="bssw-prereq-apptainer">Older versions of the workflow print <code>BSSW-PREREQ-APPTAINER</code> instead.</p>
+<p class="diagnostic-link"><a href="#bssw-preq-apptainer">Link to BSSW-PREQ-APPTAINER</a></p>
 
 ### Signal {#bssw-preq-apptainer--signal}
 The job prints `BSSW-PREQ-APPTAINER` and exits with code 65.
@@ -119,13 +122,14 @@ Ask center support which rootless runtime is approved. This release does not cla
 
 </details>
 
-<details class="diagnostic-entry" id="bssw-preq-command" aria-labelledby="bssw-preq-command-heading">
+<details class="diagnostic-entry" id="bssw-preq-command">
 <summary>
 
 ## `BSSW-PREQ-COMMAND` A required helper command is missing {#bssw-preq-command-heading}
 
 </summary>
 
+<p class="diagnostic-link"><a href="#bssw-preq-command">Link to BSSW-PREQ-COMMAND</a></p>
 ### Signal {#bssw-preq-command--signal}
 The job, or `container/acquire.sh`, prints `BSSW-PREQ-COMMAND` and exits with code 66. The SHA-256 command the workflow uses (`sha256sum` by default) is not available, or `python3` is missing when you run `acquire.sh`.
 
@@ -147,13 +151,14 @@ Ask center support which checksum tool is supported on compute nodes.
 
 </details>
 
-<details class="diagnostic-entry" id="bssw-preq-value" aria-labelledby="bssw-preq-value-heading">
+<details class="diagnostic-entry" id="bssw-preq-value">
 <summary>
 
 ## `BSSW-PREQ-VALUE` An adapter value is out of bounds {#bssw-preq-value-heading}
 
 </summary>
 
+<p class="diagnostic-link"><a href="#bssw-preq-value">Link to BSSW-PREQ-VALUE</a></p>
 ### Signal {#bssw-preq-value--signal}
 The job prints `BSSW-PREQ-VALUE` and exits with code 67. The message names the value: `WORKER_COUNT` must be a whole number from 1 to 16, `TASK_COUNT` from 1 to 256, `READINESS_TIMEOUT` from 1 to 300, and `CLEANUP_TIMEOUT` from 1 to 60.
 
@@ -175,13 +180,14 @@ If you need larger values, ask your center whether the node and partition allow 
 
 </details>
 
-<details class="diagnostic-entry" id="bssw-preq-image" aria-labelledby="bssw-preq-image-heading">
+<details class="diagnostic-entry" id="bssw-preq-image">
 <summary>
 
 ## `BSSW-PREQ-IMAGE` The container image is missing or unsafe {#bssw-preq-image-heading}
 
 </summary>
 
+<p class="diagnostic-link"><a href="#bssw-preq-image">Link to BSSW-PREQ-IMAGE</a></p>
 ### Signal {#bssw-preq-image--signal}
 The job prints `BSSW-PREQ-IMAGE` and exits with code 68. The image file is missing, is not a regular file, or its checksum record is missing, unreadable, or invalid. `container/acquire.sh` prints the same code when its acquisition metadata is invalid.
 
@@ -203,13 +209,14 @@ Ask center support whether image builds are allowed on login nodes or need a bui
 
 </details>
 
-<details class="diagnostic-entry" id="bssw-preq-input" aria-labelledby="bssw-preq-input-heading">
+<details class="diagnostic-entry" id="bssw-preq-input">
 <summary>
 
 ## `BSSW-PREQ-INPUT` The input or expected results are unusable {#bssw-preq-input-heading}
 
 </summary>
 
+<p class="diagnostic-link"><a href="#bssw-preq-input">Link to BSSW-PREQ-INPUT</a></p>
 ### Signal {#bssw-preq-input--signal}
 The job prints `BSSW-PREQ-INPUT` and exits with code 69 or 73. Code 69 means the input or expected-results file is missing or unsafe, or its checksum record is missing, unreadable, or invalid. Code 73 means the input was read but failed the schema or bounds check.
 
@@ -232,13 +239,14 @@ If the input is generated by another tool, report the failing sanitized `logs/in
 
 </details>
 
-<details class="diagnostic-entry" id="bssw-integrity-input" aria-labelledby="bssw-integrity-input-heading">
+<details class="diagnostic-entry" id="bssw-integrity-input">
 <summary>
 
 ## `BSSW-INTEGRITY-INPUT` The input checksum does not match {#bssw-integrity-input-heading}
 
 </summary>
 
+<p class="diagnostic-link"><a href="#bssw-integrity-input">Link to BSSW-INTEGRITY-INPUT</a></p>
 ### Signal {#bssw-integrity-input--signal}
 The job prints `BSSW-INTEGRITY-INPUT` and exits with code 70. The input's SHA-256 could not be calculated, does not match the recorded value, or the job's private copy of the input failed the same check.
 
@@ -260,13 +268,14 @@ Report the problem through [support](/about/support/) if a restored file still f
 
 </details>
 
-<details class="diagnostic-entry" id="bssw-integrity-image" aria-labelledby="bssw-integrity-image-heading">
+<details class="diagnostic-entry" id="bssw-integrity-image">
 <summary>
 
 ## `BSSW-INTEGRITY-IMAGE` The image checksum does not match {#bssw-integrity-image-heading}
 
 </summary>
 
+<p class="diagnostic-link"><a href="#bssw-integrity-image">Link to BSSW-INTEGRITY-IMAGE</a></p>
 ### Signal {#bssw-integrity-image--signal}
 The job prints `BSSW-INTEGRITY-IMAGE` and exits with code 71. The image's SHA-256 could not be calculated or does not match the recorded value. `container/acquire.sh` prints the same code if its definition and registry record are not tied to the same digest.
 
@@ -287,7 +296,7 @@ If a fresh build keeps failing, report the sanitized output through [support](/a
 
 </details>
 
-<details class="diagnostic-entry" id="bssw-preq-storage" aria-labelledby="bssw-preq-storage-heading">
+<details class="diagnostic-entry" id="bssw-preq-storage">
 <summary>
 
 ## `BSSW-PREQ-STORAGE` Job-scoped storage check failed {#bssw-preq-storage-heading}
@@ -295,6 +304,7 @@ If a fresh build keeps failing, report the sanitized output through [support](/a
 </summary>
 
 <p class="diagnostic-earlier-name" id="bssw-storage-unavailable">Older versions of the workflow print <code>BSSW-STORAGE-UNAVAILABLE</code> instead.</p>
+<p class="diagnostic-link"><a href="#bssw-preq-storage">Link to BSSW-PREQ-STORAGE</a></p>
 
 ### Signal {#bssw-preq-storage--signal}
 The job prints `BSSW-PREQ-STORAGE` and exits with code 72.
@@ -320,13 +330,14 @@ Ask center support to confirm the approved scratch and bind policy.
 
 </details>
 
-<details class="diagnostic-entry" id="bssw-coordinator-exit" aria-labelledby="bssw-coordinator-exit-heading">
+<details class="diagnostic-entry" id="bssw-coordinator-exit">
 <summary>
 
 ## `BSSW-COORDINATOR-EXIT` The coordinator stopped early {#bssw-coordinator-exit-heading}
 
 </summary>
 
+<p class="diagnostic-link"><a href="#bssw-coordinator-exit">Link to BSSW-COORDINATOR-EXIT</a></p>
 ### Signal {#bssw-coordinator-exit--signal}
 The job prints `BSSW-COORDINATOR-EXIT` and exits with code 74. The coordinator exited before it published its address, published an invalid address, exited right after becoming ready, or exited before the results were checked.
 
@@ -348,7 +359,7 @@ Report sanitized coordinator logs through [support](/about/support/).
 
 </details>
 
-<details class="diagnostic-entry" id="bssw-ready-timeout" aria-labelledby="bssw-ready-timeout-heading">
+<details class="diagnostic-entry" id="bssw-ready-timeout">
 <summary>
 
 ## `BSSW-READY-TIMEOUT` Coordinator did not become ready {#bssw-ready-timeout-heading}
@@ -356,6 +367,7 @@ Report sanitized coordinator logs through [support](/about/support/).
 </summary>
 
 <p class="diagnostic-earlier-name" id="bssw-readiness-timeout">Older versions of the workflow print <code>BSSW-READINESS-TIMEOUT</code> instead.</p>
+<p class="diagnostic-link"><a href="#bssw-ready-timeout">Link to BSSW-READY-TIMEOUT</a></p>
 
 ### Signal {#bssw-ready-timeout--signal}
 The job prints `BSSW-READY-TIMEOUT` and exits with code 75.
@@ -380,13 +392,14 @@ Report sanitized coordinator and readiness logs through [support](/about/support
 
 </details>
 
-<details class="diagnostic-entry" id="bssw-worker-exit" aria-labelledby="bssw-worker-exit-heading">
+<details class="diagnostic-entry" id="bssw-worker-exit">
 <summary>
 
 ## `BSSW-WORKER-EXIT` A worker step failed {#bssw-worker-exit-heading}
 
 </summary>
 
+<p class="diagnostic-link"><a href="#bssw-worker-exit">Link to BSSW-WORKER-EXIT</a></p>
 ### Signal {#bssw-worker-exit--signal}
 The job prints `BSSW-WORKER-EXIT` and exits with code 76. At least one worker ended with an error: a job step under Slurm, or a background process under PBS.
 
@@ -408,13 +421,14 @@ Report sanitized worker logs and your center's step policy through [support](/ab
 
 </details>
 
-<details class="diagnostic-entry" id="bssw-verify-result" aria-labelledby="bssw-verify-result-heading">
+<details class="diagnostic-entry" id="bssw-verify-result">
 <summary>
 
 ## `BSSW-VERIFY-RESULT` The results failed verification {#bssw-verify-result-heading}
 
 </summary>
 
+<p class="diagnostic-link"><a href="#bssw-verify-result">Link to BSSW-VERIFY-RESULT</a></p>
 ### Signal {#bssw-verify-result--signal}
 The job prints `BSSW-VERIFY-RESULT` and exits with code 77. The result schema, the count, the uniqueness, or the content did not pass verification, or the verifier did not create `result.json`. No success file is left behind.
 
@@ -436,13 +450,14 @@ Report the sanitized verification log through [support](/about/support/).
 
 </details>
 
-<details class="diagnostic-entry" id="bssw-cleanup-signal" aria-labelledby="bssw-cleanup-signal-heading">
+<details class="diagnostic-entry" id="bssw-cleanup-signal">
 <summary>
 
 ## `BSSW-CLEANUP-SIGNAL` The job was stopped by a signal {#bssw-cleanup-signal-heading}
 
 </summary>
 
+<p class="diagnostic-link"><a href="#bssw-cleanup-signal">Link to BSSW-CLEANUP-SIGNAL</a></p>
 ### Signal {#bssw-cleanup-signal--signal}
 The job prints `BSSW-CLEANUP-SIGNAL` and exits with code 78. The job received a termination signal (terminate, interrupt, or hang-up; a PBS job starts with hang-up ignored, so under PBS only terminate and interrupt apply) before it finished. No success file is left behind. If the stop came during the input check, the readiness probe or verification, the ID is written to that step’s log in the run folder’s `logs/` folder, not to the job output; `logs/diagnostic.log` records it in every case once the run folder exists.
 
@@ -467,13 +482,14 @@ If the scheduler ended the job without a request from you, ask center support fo
 
 </details>
 
-<details class="diagnostic-entry" id="bssw-cleanup-child" aria-labelledby="bssw-cleanup-child-heading">
+<details class="diagnostic-entry" id="bssw-cleanup-child">
 <summary>
 
 ## `BSSW-CLEANUP-CHILD` A job step did not stop during cleanup {#bssw-cleanup-child-heading}
 
 </summary>
 
+<p class="diagnostic-link"><a href="#bssw-cleanup-child">Link to BSSW-CLEANUP-CHILD</a></p>
 ### Signal {#bssw-cleanup-child--signal}
 The job prints `BSSW-CLEANUP-CHILD` and exits with code 79. When the job ended, at least one job step did not stop within the cleanup time limit. The script removes any success file.
 
@@ -495,4 +511,6 @@ Report the sanitized logs through [support](/about/support/).
 
 </details>
 
-If execution is blocked, you can still use the conceptual modules and local adaptation guidance. If no symptom matches, [report a missing diagnostic](/about/support/) with sanitized reproduction details.
+## Not listed here? {#not-listed}
+
+If your ID or symptom is not on this page, [report a missing diagnostic](/about/support/). Include the job's output, with account names, private host names and private paths replaced by placeholders such as `<account>`.

@@ -60,6 +60,14 @@ describe('troubleshooting entries', () => {
     }
   });
 
+  it('give each entry a visible link to itself, named by its ID, outside the summary', () => {
+    for (const [id, block] of entries) {
+      const link = `<a href="#${id}">Link to ${id.toUpperCase()}</a>`;
+      expect(block, id).toContain(link);
+      expect(block.indexOf(link), id).toBeGreaterThan(block.indexOf('</summary>'));
+    }
+  });
+
   it('keep every id an older link may target, inside the right entry', () => {
     for (const id of ENTRIES) {
       for (const target of [`${id}-heading`, ...SECTIONS.map((section) => `${id}--${section}`)]) expect(entries.get(id), target).toContain(`id="${target}"`);
