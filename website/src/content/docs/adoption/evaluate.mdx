@@ -1,7 +1,7 @@
 ---
 title: "Evaluate and adopt"
 description: "What the pattern assumes, where it was tested, and when a service your center already runs is the better choice."
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 next: false
 l2c:
   kindLine: "Adoption guide"
@@ -34,7 +34,11 @@ The values you set differ from center to center. The [What varies by center tabl
 
 ## What was tested where {#not-tested}
 
-Three labels describe every claim on this site. Tested means it ran on a named cluster. Shim-tested means it ran off-cluster, against test fixtures or local Docker, and never on a cluster. Designed, not run means it follows the same pattern, but nobody has run it.
+Three labels describe every claim on this site.
+
+- **Tested**: it ran on a named cluster. The test record says which cluster and when.
+- **Shim-tested**: it ran off-cluster, against test fixtures or local Docker, never on a cluster.
+- **Designed, not run**: it follows the same pattern, but nobody has run it yet.
 
 **Tested.** The summary below is generated from the test record, so it always names the cluster, versions and date of the current record.
 

@@ -1,7 +1,7 @@
 ---
 title: "Glossary"
 description: "Definitions for the HPC and container terms used across the Laptop-to-Cluster guide."
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 l2c:
   lede: "Definitions for the HPC and container terms used across the Laptop-to-Cluster guide."
 ---
@@ -48,9 +48,9 @@ Each entry starts in plain language. The "Compose" notes show what the idea repl
 <dt id="evidence-vocabulary"><strong>Tested, Shim-tested, Designed, not run</strong></dt>
 <dd>Pages on this site use three words for how much proof stands behind a claim.
 <ul>
-<li><strong>Tested:</strong> it ran on a named cluster. The badge or the test record says which cluster and when.</li>
-<li><strong>Shim-tested:</strong> it ran only off-cluster, against test fixtures or local Docker, and never on a cluster.</li>
-<li><strong>Designed, not run:</strong> it is a design that has not been run. Pages label it exactly that.</li>
+<li><strong>Tested</strong>: it ran on a named cluster. The test record says which cluster and when.</li>
+<li><strong>Shim-tested</strong>: it ran off-cluster, against test fixtures or local Docker, never on a cluster.</li>
+<li><strong>Designed, not run</strong>: it follows the same pattern, but nobody has run it yet.</li>
 </ul></dd>
 </dl>
 
