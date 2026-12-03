@@ -8,7 +8,6 @@ l2c:
   kindLine: "Troubleshooting"
   lede: "When a run fails, the job’s output names an ID that starts with BSSW-. Find that ID or the job’s exit status below, or start from the symptom you see."
 ---
-import { CURRENT_RECORD_PATH } from '../current-record';
 
 Select an ID to see what it means, what usually causes it and how to fix it. Each entry also shows the exit status the script ends with: `sacct` shows exit 75 as `ExitCode 75:0`, and PBS reports it as `Exit_status = 75`. The entries are in the order the job makes its checks, from the scheduler check to cleanup. Printing the page opens every entry.
 
@@ -37,26 +36,23 @@ Some problems stop the run before the script can print an ID. Start from what yo
 <p class="diagnostic-link"><a href="#bssw-preq-slurm">Link to BSSW-PREQ-SLURM</a></p>
 
 ### Signal {#bssw-preq-slurm--signal}
-The job prints `BSSW-PREQ-SLURM` and exits with code 64: the script is not running inside a Slurm job (for example, it was started with `bash` rather than `sbatch`), or `srun` is not available inside the job.
-
-If `sbatch` refuses the job, no job starts and no BSSW ID is printed. `sbatch` prints its own error instead, such as `sbatch: error: Batch job submission failed: Invalid account or account/partition combination specified`. This entry covers that case too.
+The script prints `BSSW-PREQ-SLURM` and exits with code 64. It checks that it runs inside a Slurm job, and that it can find `srun`, the command that starts each service as a job step. One of the two checks failed; the message says which.
 
 ### Likely causes {#bssw-preq-slurm--likely-causes}
-The scheduler client is not loaded, the account or partition is unauthorized, the center requires a site-specific submission option, or the script was run outside `sbatch`.
+The script was run with `bash` instead of being submitted with `sbatch`, so it has no Slurm job id. Or, inside the job, `srun` is not on the `PATH`, or `BSSW_SRUN_CMD` names a command that is not there.
 
 ### Recovery steps {#bssw-preq-slurm--recovery-steps}
-1. Read the center user guide.
-2. Load only the documented scheduler client environment.
-3. Select an authorized account and partition.
-4. Rerun `command -v sbatch` and the center's non-submitting account check.
+1. Submit the script with `sbatch`, as in [Submit the job](/start/#submit-the-job).
+2. If a submitted job prints this ID, start an interactive job as in [Check the prerequisites](/start/#check-the-prerequisites) and run `command -v srun` in it. If it prints a path, pass that path as `BSSW_SRUN_CMD` in your `--export` list. If it prints nothing, ask your center how jobs find the Slurm commands.
+3. Checking before you submit? If `command -v sbatch` prints nothing on a login node, or you cannot find your account and partition, ask your center's support. Do not guess an account name.
 
-**Warning:** Do not guess account names.
+**Warning:** Do not set `SLURM_JOB_ID` by hand to get past this check.
 
 ### Verify the recovery {#bssw-preq-slurm--verify-the-recovery}
-The scheduler command is available and the center confirms an authorized submission target.
+`sbatch` prints `Submitted batch job <job id>`, and the job's output no longer shows `BSSW-PREQ-SLURM`.
 
 ### Escalate {#bssw-preq-slurm--escalate}
-Contact center support when authorization remains unclear.
+If `srun` works in an interactive job but not in a batch job, ask your center's support why the two differ.
 
 </details>
 
@@ -102,28 +98,23 @@ If your center's job ids have another form, report it through [support](/about/s
 <p class="diagnostic-link"><a href="#bssw-preq-apptainer">Link to BSSW-PREQ-APPTAINER</a></p>
 
 ### Signal {#bssw-preq-apptainer--signal}
-The job prints `BSSW-PREQ-APPTAINER` and exits with code 65.
-
-`command -v apptainer` fails, `apptainer --version` fails, or the runtime is absent on compute nodes.
+The job, or `container/acquire.sh`, prints `BSSW-PREQ-APPTAINER` and exits with code 65. It could not find `apptainer`, or the command you set in `BSSW_APPTAINER_CMD`, on the node where it ran.
 
 ### Likely causes {#bssw-preq-apptainer--likely-causes}
-The runtime module is not loaded, login and compute environments differ, or the center supports another rootless runtime.
+Apptainer comes from a module that was not loaded where the script ran, or the compute nodes provide different software from the login node. Under PBS, a module you load before `qsub` does not reach the job unless you add `-V`. Or your center provides another container runtime.
 
 ### Recovery steps {#bssw-preq-apptainer--recovery-steps}
-1. Find the center-documented runtime module or path.
-2. Verify it inside a compute allocation.
-3. Under PBS, a module you load before `qsub` does not reach the job unless you add `-V`. Set `BSSW_APPTAINER_CMD` to the absolute path of `apptainer` on the compute nodes, or to a small wrapper that loads the module and then runs `apptainer`.
-4. Record the runtime version and rerun the prerequisite check.
+1. Start an interactive job as in [Check the prerequisites](/start/#check-the-prerequisites) (under PBS, `qsub -I` with your account and queue). Load your center's Apptainer module if it has one, then run `command -v apptainer`. It prints the full path of `apptainer` on the compute node.
+2. Pass that path as `BSSW_APPTAINER_CMD` in your `--export` list, or your `qsub -v` list. If `apptainer` works only after the module is loaded, set `BSSW_APPTAINER_CMD` to a small wrapper script that loads the module and then runs `apptainer`.
+3. For `acquire.sh`, load the module in the shell where you run it.
 
-**Warning:** Do not install a privileged daemon or bypass center policy.
+**Warning:** Use the Apptainer your center provides. Do not install a container runtime that needs root access or a background service.
 
 ### Verify the recovery {#bssw-preq-apptainer--verify-the-recovery}
-Both `command -v apptainer` and `apptainer --version` succeed in the job environment.
+Inside a job, `command -v apptainer` and `apptainer --version` both work, and the next job no longer prints `BSSW-PREQ-APPTAINER`.
 
 ### Escalate {#bssw-preq-apptainer--escalate}
-Ask center support which rootless runtime is approved. This release does not claim another runtime is validated.
-
-<aside class="diagnostic-applicability" aria-label="Relevant tested context"><p><strong>Relevant discriminator:</strong> runtime: Apptainer. <a href={CURRENT_RECORD_PATH}>Review the complete applicability record</a>.</p></aside>
+Ask your center's support how batch jobs should get Apptainer. If your center offers Charliecloud instead, [Module 5](/guide/apptainer-and-charliecloud/) shows the launch line; running this example with Charliecloud is Designed, not run.
 
 </details>
 
@@ -312,26 +303,24 @@ If a fresh build keeps failing, report the sanitized output through [support](/a
 <p class="diagnostic-link"><a href="#bssw-preq-storage">Link to BSSW-PREQ-STORAGE</a></p>
 
 ### Signal {#bssw-preq-storage--signal}
-The job prints `BSSW-PREQ-STORAGE` and exits with code 72.
-
-The selected scratch root is missing or unwritable, quota is insufficient, or the container bind is denied.
+The job prints `BSSW-PREQ-STORAGE` and exits with code 72. It could not make its private run folder, `bssw-<job id>`, under the scratch root: `BSSW_SCRATCH_ROOT`, or a temporary folder such as `TMPDIR` if you did not set it. The message says which check failed: the scratch root is not a writable folder or is a symbolic link, the run folder already exists, or a folder could not be created.
 
 ### Likely causes {#bssw-preq-storage--likely-causes}
-The path is not allocated to the job, quota is exhausted, permissions are wrong, or runtime bind policy rejects it.
+`BSSW_SCRATCH_ROOT` names a folder that does not exist on the compute node, is a symbolic link, or is not writable by you. Or the file system is full, or you are over your quota. If the run folder already exists, an earlier run with the same job id left it, for example when the scheduler restarted the job.
 
 ### Recovery steps {#bssw-preq-storage--recovery-steps}
-1. Select the center-approved job-scoped path.
-2. Verify ownership and free quota.
-3. Create a private directory for the submitted job.
-4. Test the bind with a non-sensitive file.
+1. Read the message to see which check failed.
+2. Run the write test from [Check the prerequisites](/start/#check-the-prerequisites) on your scratch root, in an interactive job (under PBS, `qsub -I`) so that it runs on a compute node. Use the folder's real path, not a symbolic link: `readlink -f <path>` prints it.
+3. If a folder could not be created, check free space with `df -h <path>`, and your quota with your center's quota command.
+4. If the run folder already exists, copy out anything you need from it, then remove it or choose another scratch root.
 
-**Warning:** Never fall back silently to shared persistent storage or a world-writable path.
+**Warning:** Do not use a folder that other users can write to as the scratch root.
 
 ### Verify the recovery {#bssw-preq-storage--verify-the-recovery}
-The job can create, read, and remove a private test file through the same container bind.
+The next job creates its run folder, `<scratch root>/bssw-<job id>/`, with a `logs/` folder inside.
 
 ### Escalate {#bssw-preq-storage--escalate}
-Ask center support to confirm the approved scratch and bind policy.
+Ask your center's support which folder jobs should use for scratch.
 
 </details>
 
@@ -375,25 +364,25 @@ Report sanitized coordinator logs through [support](/about/support/).
 <p class="diagnostic-link"><a href="#bssw-ready-timeout">Link to BSSW-READY-TIMEOUT</a></p>
 
 ### Signal {#bssw-ready-timeout--signal}
-The job prints `BSSW-READY-TIMEOUT` and exits with code 75.
+The job prints `BSSW-READY-TIMEOUT` and exits with code 75. The coordinator did not show that it was ready in time, so the job stopped it before any worker started.
 
-The semantic health check expires. The launcher exits nonzero and no worker-start event occurs.
+The job waits up to `READINESS_TIMEOUT` seconds (30 by default) for the coordinator to write its address. Then it waits up to the same time again for the coordinator to answer a health check over [loopback](/about/glossary/#loopback): the answer must say `ready` and give the job's task count. If either wait runs out, the run stops here. This failure path is Tested on [Purdue Anvil](/applicability/m2-baseline-anvil-2026-10/) and [ALCF Polaris](/applicability/m2-baseline-polaris-2026-12/).
 
 ### Likely causes {#bssw-ready-timeout--likely-causes}
-The coordinator failed, the image is wrong, loopback communication is blocked, job-scoped storage is unwritable, or requested resources are insufficient.
+`READINESS_TIMEOUT` is shorter than the time the coordinator needs to start on your node. Or the health check cannot reach the coordinator, because your center does not allow loopback connections on compute nodes. Or the coordinator started but is stuck and does not answer.
 
 ### Recovery steps {#bssw-ready-timeout--recovery-steps}
-1. Inspect the coordinator log and image digest.
-2. Check loopback communication and job-scoped write permissions.
-3. Correct one cause, remove invalid success artifacts, and resubmit within the documented timeout bounds.
+1. Open the run folder's logs, in `<scratch root>/bssw-<job id>/logs/`.
+2. If there is no `readiness.log`, the coordinator did not write its address in time. Read `coordinator.log` and fix any error it shows. If it is empty, the coordinator had not finished starting: raise `READINESS_TIMEOUT` (1 to 300 seconds) in your `--export` list, or your `qsub -v` list, and submit again.
+3. If `readiness.log` says `coordinator semantic readiness timed out`, the coordinator wrote its address but did not answer the health check in time. Ask your center whether compute nodes allow loopback connections.
 
-**Warning:** Do not replace semantic health with a fixed sleep or an unbounded loop.
+**Warning:** Do not replace the health check with a fixed wait, and do not remove its time limit.
 
 ### Verify the recovery {#bssw-ready-timeout--verify-the-recovery}
-Confirm the failed run has this diagnostic code, a nonzero result, cleanup evidence, and no worker-start event. A repaired run must pass readiness before workers.
+In the next run's `events.jsonl`, `coordinator-ready` comes before every `worker-start`.
 
 ### Escalate {#bssw-ready-timeout--escalate}
-Report sanitized coordinator and readiness logs through [support](/about/support/).
+If your center allows loopback and the coordinator still never answers, report the sanitized `coordinator.log` and `readiness.log` through [support](/about/support/).
 
 </details>
 
@@ -518,4 +507,4 @@ Report the sanitized logs through [support](/about/support/).
 
 ## Not listed here? {#not-listed}
 
-If your ID or symptom is not on this page, [report a missing diagnostic](/about/support/). Include the job's output, with account names, private host names and private paths replaced by placeholders such as `<account>`.
+If your ID or symptom is not on this page, [report a missing diagnostic](/about/support/). Include the job's output, sanitized: replace user names, project or allocation names, host and node names, and private paths with placeholders such as `<account>`.

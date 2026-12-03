@@ -963,8 +963,6 @@
 
   /* ---------- notices: warnings are a double ink rule plus the word, never colour alone ---------- */
   .notice { max-inline-size: var(--measure-prose); margin-block: var(--space-6); padding: var(--space-4) var(--space-5); color: var(--text); background: var(--warning-surface); border-inline-start: 0.375rem double var(--text); border-radius: 0 var(--radius-small) var(--radius-small) 0; }
-  .diagnostic-applicability { max-inline-size: var(--measure-prose); margin-block: var(--space-6); padding-inline-start: var(--space-3); border-inline-start: var(--border-strong) solid var(--muted); }
-  .diagnostic-applicability p + p { margin-block-start: var(--flow-tight); }
   .sources-scope { max-inline-size: var(--measure-prose); margin-block-start: var(--flow-section); padding-block-start: var(--space-6); border-block-start: var(--border-thin) solid var(--rule); }
   .sources-scope summary { cursor: pointer; font-size: var(--text-label); font-weight: var(--weight-semibold); }
   .external-label { color: var(--muted); font-size: var(--text-fine); }
