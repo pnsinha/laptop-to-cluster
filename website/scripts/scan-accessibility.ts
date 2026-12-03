@@ -1,8 +1,9 @@
 /* Check 3, accessibility: axe (WCAG 2.2 AA rules) on every built page, in the light and the dark theme,
    at a desktop width and a phone width. In the light desktop pass it also checks that each page's
-   critical text (tests/accessibility/browser-fixtures.ts) is not hidden in a closed disclosure, and
-   that the cheat sheet prints on one page, Letter and A4. Usage: tsx scripts/scan-accessibility.ts
-   [website-root]; build first. */
+   critical text (tests/accessibility/browser-fixtures.ts) is not hidden in a closed disclosure, that
+   a page with headings shows its On this page list, that each home-page door is a link wherever it
+   is clicked, and that the cheat sheet prints on one page, Letter and A4. Usage:
+   tsx scripts/scan-accessibility.ts [website-root]; build first. */
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, readdirSync, statSync } from 'node:fs';
 import { extname, join, normalize, relative, resolve } from 'node:path';
@@ -78,6 +79,27 @@ try {
           }, [...wanted]);
           for (const value of hidden) failures.push(`${path}: "${value}" is missing or only inside a closed disclosure`);
         }
+        /* 1280px is inside the 72-90rem band, where Starlight's right-hand column is hidden: the
+           On this page list must still be reachable, as the dropdown above the page. */
+        const tocShown = await page.evaluate(() => {
+          if (!document.documentElement.hasAttribute('data-has-toc')) return true;
+          return [...document.querySelectorAll('starlight-toc nav, mobile-starlight-toc summary')].some((toc) => {
+            const box = toc.getBoundingClientRect();
+            return box.width > 0 && box.height > 0 && getComputedStyle(toc).visibility !== 'hidden';
+          });
+        });
+        if (!tocShown) failures.push(`${path}: the page has headings but its On this page list is not shown at ${viewport.width}px`);
+        if (path === '/') {
+          /* A door is one link stretched over its card: its corners and centre must all reach it. */
+          const deadDoors = await page.evaluate(() => [...document.querySelectorAll('.doors .card')].flatMap((card, index) => {
+            card.scrollIntoView({ block: 'center' });
+            const box = card.getBoundingClientRect();
+            const points = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]];
+            const dead = points.filter(([x, y]) => !document.elementFromPoint(box.left + box.width * x, box.top + box.height * y)?.closest('a'));
+            return dead.length ? [`door ${index + 1}`] : [];
+          }));
+          for (const door of deadDoors) failures.push(`${path}: ${door} has places a click does not reach its link`);
+        }
         if (path === '/about/cheat-sheet/') {
           await page.emulateMedia({ media: 'print' });
           for (const format of ['Letter', 'A4'] as const) {
@@ -99,4 +121,4 @@ if (failures.length) {
   console.error(failures.map((failure) => `ERROR: ${failure}`).join('\n'));
   process.exit(1);
 }
-console.log(`axe found no violations on ${paths.length} built pages, in the light and the dark theme, at desktop and phone widths; critical text is outside closed disclosures, and the cheat sheet prints on one page.`);
+console.log(`axe found no violations on ${paths.length} built pages, in the light and the dark theme, at desktop and phone widths; critical text is outside closed disclosures, On this page lists are shown, the home-page doors are whole-card links, and the cheat sheet prints on one page.`);
