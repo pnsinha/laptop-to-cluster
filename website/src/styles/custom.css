@@ -1041,8 +1041,10 @@
   .diagram-svg .no { fill: var(--danger); font-family: var(--font-body); font-size: 14px; font-weight: 700; }
 
   /* ---------- troubleshooting: the ID ledger ---------- */
-  /* Each entry is a <details> whose summary holds its h2: the ID exactly as the job prints it, then
-     what you see. Closed, the entries read as one list, an ID column beside a symptom column. Open,
+  /* Each entry is a <details> whose summary holds its h2: the ID exactly as the job prints it, the
+     exit status the script ends with, then what you see. Closed, the entries read as one list: an ID
+     column, a symptom column and, at the end of the row, an exit-status column. The status follows
+     the ID in the heading, so it is read with the ID; a narrow column puts the two on one line. Open,
      an entry's text sits under the symptom at the reading measure, so the ID column stays clear for
      scanning. A fragment link opens its entry, and print opens all. The ledger is the page's index,
      so the page has no "On this page" column and its content may use a wider frame. */
@@ -1066,7 +1068,7 @@
   .diagnostic-entry > summary > h2 {
     display: grid;
     flex: 1;
-    grid-template-columns: var(--diag-id) minmax(0, 1fr);
+    grid-template-columns: var(--diag-id) minmax(0, 1fr) auto;
     column-gap: var(--diag-gap);
     align-items: baseline;
     margin: 0;
@@ -1084,6 +1086,7 @@
     background: none;
     border-radius: 0;
   }
+  .diagnostic-exit { grid-area: 1 / 3; justify-self: end; color: var(--muted); font-family: var(--font-technical); font-size: var(--text-fine); }
   .diagnostic-entry[open] > summary > h2 { font-weight: var(--weight-semibold); }
   .diagnostic-entry[open] { padding-block-end: var(--space-6); }
   .diagnostic-entry > :not(summary) { max-inline-size: var(--measure-prose); margin-inline-start: calc(var(--diag-lead) + var(--diag-id) + var(--diag-gap)); }
@@ -1091,9 +1094,12 @@
   .diagnostic-entry > * + * { margin-block-start: var(--flow-body); }
   .diagnostic-entry > summary + * { margin-block-start: var(--space-2); }
   .diagnostic-entry > :is(h3) + * { margin-block-start: var(--flow-tight); }
-  /* A narrow column puts the ID above what you see, and the entry text under both. */
+  /* A narrow column puts the ID and its exit status on one line, what you see under them, and the
+     entry text under both. The empty block after the status ends that first line. */
   @container (max-width: 40rem) {
-    .diagnostic-entry > summary > h2 { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-1); }
+    .diagnostic-entry > summary > h2 { display: block; }
+    .diagnostic-exit { margin-inline-start: var(--space-3); }
+    .diagnostic-exit::after { content: ""; display: block; }
     .diagnostic-entry > :not(summary) { margin-inline-start: var(--diag-lead); }
   }
 

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { pages, text } from './dist';
 
@@ -52,12 +53,25 @@ describe('troubleshooting entries', () => {
   const ALIASES = { 'bssw-prereq-apptainer': 'bssw-preq-apptainer', 'bssw-readiness-timeout': 'bssw-ready-timeout', 'bssw-storage-unavailable': 'bssw-preq-storage', 'bssw-prereq-slurm': 'bssw-preq-slurm' };
   const entries = new Map([...html.matchAll(/<details class="diagnostic-entry" id="([^"]+)"[^>]*>([\s\S]*?)<\/details>/g)].map((match) => [match[1], match[0]]));
 
-  it('are closed disclosures, one per entry, each summary holding the entry heading: the ID as code, then what you see', () => {
+  it('are closed disclosures, one per entry, each summary holding the entry heading: the ID as code, its exit status, then what you see', () => {
     expect([...entries.keys()]).toEqual(ENTRIES);
     for (const [id, block] of entries) {
       expect(block, id).not.toMatch(/^<details[^>]*\sopen/);
-      expect(block, id).toMatch(new RegExp(`^<details[^>]*>\\s*<summary>\\s*<h2 id="${id}-heading"><code[^>]*>${id.toUpperCase()}</code> [^<]+</h2>\\s*</summary>`));
+      expect(block, id).toMatch(new RegExp(`^<details[^>]*>\\s*<summary>\\s*<h2 id="${id}-heading"><code[^>]*>${id.toUpperCase()}</code> <span class="diagnostic-exit">exit \\d+(?: or \\d+)?</span> [^<]+</h2>\\s*</summary>`));
     }
+  });
+
+  it('give each ID the exit status the Slurm and PBS scripts end with for it', () => {
+    /* fail "<ID>" <status> in either script, plus the two cleanup IDs, which print and then exit 78 or set rc=79. */
+    const scripts = ['slurm/baseline.sbatch', 'pbs/baseline.pbs'].map((name) => readFileSync(new URL(`../../../workflows/baseline-slurm-apptainer/${name}`, import.meta.url), 'utf8')).join('\n');
+    const statuses = new Map<string, Set<number>>();
+    const add = (diagnostic: string, status: string) => statuses.set(diagnostic, (statuses.get(diagnostic) ?? new Set()).add(Number(status)));
+    for (const [, diagnostic, status] of scripts.matchAll(/\bfail "(BSSW-[A-Z-]+)" (\d+)/g)) add(diagnostic, status);
+    for (const [, diagnostic, status] of scripts.matchAll(/emit_diagnostic "(BSSW-CLEANUP-[A-Z]+)" [^\n]*\n\s*(?:exit |rc=)(\d+)/g)) add(diagnostic, status);
+    const shown = Object.fromEntries([...entries].map(([id, block]) => [id.toUpperCase(), /<span class="diagnostic-exit">exit ([^<]+)<\/span>/.exec(block)![1]]));
+    const expected = Object.fromEntries([...statuses].map(([diagnostic, codes]) => [diagnostic, [...codes].sort((a, b) => a - b).join(' or ')]));
+    expect(Object.keys(expected).sort()).toEqual(ENTRIES.map((id) => id.toUpperCase()).sort());
+    expect(shown).toEqual(expected);
   });
 
   it('give each entry a visible link to itself, named by its ID, outside the summary', () => {
