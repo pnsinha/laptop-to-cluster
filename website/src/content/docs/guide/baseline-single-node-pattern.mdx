@@ -1,7 +1,7 @@
 ---
 title: "Baseline pattern: single-node service + workers"
 description: "How the smallest service-and-workers pattern runs inside one allocation, with readiness before workers and verification before success, and what you change to run your own service."
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 l2c:
   kindLine: "Module 2 · Reading · about 15 min"
   lede: "How the smallest service-and-workers pattern runs inside one allocation, with readiness before workers and verification before success, and what you change to run your own service."
@@ -24,7 +24,7 @@ import { CURRENT_RECORD_ID } from '../../current-record';
 
 <h3>Prerequisites</h3>
 
-- Run `command -v sbatch` and confirm an allocation or account is available. If it fails, see [BSSW-PREQ-SLURM](/diagnostics/#bssw-preq-slurm).
+- Run `command -v sbatch` and confirm you have an [account](/about/glossary/#account) to charge jobs to. If it fails, see [BSSW-PREQ-SLURM](/diagnostics/#bssw-preq-slurm).
 - Run `command -v apptainer` on a compute node and record `apptainer --version`. If it fails, see [BSSW-PREQ-APPTAINER](/diagnostics/#bssw-preq-apptainer).
 
 <h3>Required resources</h3>

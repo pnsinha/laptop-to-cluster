@@ -1,7 +1,7 @@
 ---
 title: "Run the example"
 description: "Get the code and the image, record your local values, submit the example job, check that it worked, and copy your results out."
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 l2c:
   kindLine: "Hands-on · about 45 min, plus any wait for a node"
   lede: "Get the code and the image, record your local values, submit the example job, check that it worked, and copy your results out."
@@ -67,7 +67,7 @@ Write these down before you submit. The right-hand column says how to find each 
 
 | Value | What it is | How to find it |
 |---|---|---|
-| Account or project | The allocation your jobs are charged to | `sacctmgr show associations user=$USER format=Account,Partition`, or your center's account page. On PBS, your center's documentation says which account to use; you pass it with `qsub -A` |
+| Account or project | The [account](/about/glossary/#account) your jobs are charged to | `sacctmgr show associations user=$USER format=Account,Partition`, or your center's account page. On PBS, your center's documentation says which account to use; you pass it with `qsub -A` |
 | Partition or queue | The group of nodes your job runs on | `sinfo -s` lists them; your center's guide says which ones you may use. On PBS, `qstat -Q` lists queues and `pbsnodes -a` lists nodes |
 | Wall time | The longest the job may run | The script asks for 10 minutes (`#SBATCH --time=00:10:00`). `scontrol show partition <name>` shows the partition's limit. On PBS, `qstat -Qf <queue>` shows the queue's limits |
 | CPUs and memory | What the job asks for on its one node | The script asks for 4 CPUs (`--cpus-per-task=4`) and sets no memory, so your partition's default applies. Add `#SBATCH --mem=` if your center requires it |
