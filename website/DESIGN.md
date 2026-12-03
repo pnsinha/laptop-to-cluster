@@ -12,6 +12,7 @@ The site is a plain [Starlight](https://starlight.astro.build) site. Starlight o
 | Feed, URL manifest | `src/pages/feed.xml.ts` (items in `src/content/feed.yml`), `src/pages/url-manifest.json.ts` |
 | The current test record (id and page path), read by the Tested badges, the "Test record" links and the sidebar; pages citing a specific record keep its id | `src/content/current-record.ts` |
 | Sidebar, head entries, overrides, Markdown options | `astro.config.mjs` |
+| Share card: `public/social-card.png`, 1200x630, text only (site title, home title, description, address) in the site's own fonts and light palette; no logos, no badges, no claims. `og:image` and `twitter:image` point at it. When the site title, home title or description changes, render the image again and update its alt text in `astro.config.mjs` to the new card text | `astro.config.mjs` head entries; `tests/built/metadata.test.ts` |
 | Home keeps its sidebar under the splash template | `src/route-middleware.ts` |
 | `@release` in content becomes the release being built | `plugins/release-refs.mjs` |
 | Every style | `src/styles/custom.css` |
@@ -24,7 +25,7 @@ A heading keeps an anchor that predates its text with `## Text {#anchor}`. Use t
 
 ## Overrides
 
-- `PageTitle`: kind line, the h1 (`id="_top"`, the skip-link target; hyphenated words kept on one line), lede (`text-wrap: balance`).
+- `PageTitle`: kind line, the h1 (`id="_top"`, the skip-link target; hyphenated words kept on one line), lede (body size, 16px; `text-wrap: balance`).
 - `Hero`: the title, tagline and actions before the figure, so reading order and the phone layout agree.
 - `ThemeSelect`: one button, named "Dark theme", with a sun or moon icon and `aria-pressed`. Before any choice the page follows the operating system and nothing is stored; a press stores `light` or `dark` under Starlight's key `starlight-theme` (cleared when the choice matches the system), so Starlight's head script applies it before paint. Hidden without JavaScript.
 - `Footer`: edit link, last updated, pager, site links, and the acknowledgment from `src/content/acknowledgment.ts`, verbatim, on every page.
@@ -34,11 +35,12 @@ A heading keeps an anchor that predates its text with `## Text {#anchor}`. Use t
 | Component | Takes | Notes |
 | --- | --- | --- |
 | `TestedBadge` | `record` id, `variant` (`badge` or `summary`) | The only source of tested claims: "Tested" plus "Purdue Anvil · Oct 2026 · Test record" and the rows Tested, You need, Depends on your center, all read from the record (`src/content/evidence.ts`). The badge stays outside every disclosure. |
+| `StatusLabelKey` | none | Under the home page's badge: the three status labels, each with its definition, from `src/content/status-labels.ts` ("Tested: it ran on a named cluster. …"). Vocabulary only, no system or date, outside every disclosure. Pages that define the labels use the same words (`tests/built/status-labels.test.ts`). |
 | `ImplementationReference` | heading and intro as children | The six excerpts from `src/content/implementation.ts`. Title (h3), source link and annotation stay visible; the code sits in a closed `<details>`, "Show the code (N lines)" plus a visually hidden ": title". The build fails if a `baseline.sbatch` excerpt is not the script's own lines. Ordinary Markdown code blocks stay visible. |
 | `Timeline` | `highlight` (step 1 to 6) | The six steps of one allocation, from `src/content/timeline.ts`. |
 | `Diagrams` | `name` | Inline SVG, text 14px in a 720-unit viewBox. |
 | `ConceptMap`, `Crosswalk` | title and intro; optional `record` slot | The four concepts from `src/content/concepts.ts`; the crosswalk rows from `src/content/crosswalk.ts`, with an optional click-to-highlight script. |
-| `Doors` | `doors` | Three Starlight cards on the home page. |
+| `Doors` | `doors` | Three Starlight cards on the home page. Each shows the time of the page it opens ("About 25 min"), read at build time from that page's kind line; the build fails if the page is missing, has no kind line, or its kind line has no time. |
 | `TalksList` | none | Talks and posters from `src/content/talks.yml`, newest first, on the talks page. |
 | `Acknowledgment` | none | The acknowledgment as a page section, beside a hosted download. |
 
@@ -48,13 +50,14 @@ Starlight's own components are used as they are: `Aside`, `LinkButton`, `Card`, 
 
 `custom.css` declares the cascade layers first: `l2c-base, starlight, l2c-theme, l2c-components, l2c-utilities`. Starlight's rules sit in `starlight`, so a site rule in a later layer wins without specificity games. Then, in order: tokens (both themes, print, forced colours), the self-hosted `@font-face` rules (two of them preloaded in `astro.config.mjs`), the mapping onto Starlight's `--sl-*` properties, one block per component, utilities, and the crosswalk and cheat-sheet enhancements.
 
-- Type scale: body 16px, labels 15px, supporting text 14px, h1 32px at desktop (28px narrow), h2 24px, h3 20px. Prose measure 40rem inside a 42rem column, centred; the home page column is 72rem.
+- Fonts: the self-hosted Source Serif 4 and IBM Plex files; the one exception is `L2C Marks`, a four-glyph subset of Noto Sans Symbols 2 for the concept marks (■ ▲ ◆ ●).
+- Type scale: body 16px (ledes and the home tagline use the body size), labels 15px, supporting text 14px, h1 32px at desktop (28px narrow), h2 24px, h3 20px, pager link titles 18px. Prose measure 40rem inside a 42rem column, centred; the home page column is 72rem.
 - Both themes follow the operating system unless the reader presses the theme toggle. Code colours that fall under 4.5:1 are swapped in `astro.config.mjs` (`CODE_CONTRAST`).
 - No motion, no inline styles, no one-off classes. Links in the main pane carry a cue that is not colour. Focus ring: 2px solid, offset 2px.
 
 ## Disclosure
 
-A `<details>` with a named `<summary>` may hide detail. It never hides a warning, a prerequisite, the Tested badge, or a reporting or recovery link, with one exception: each entry on `/diagnostics/` is a closed `<details class="diagnostic-entry">` whose `<summary>` holds the entry's h2, because a reader arrives there by ID. The entry keeps its id `bssw-<x>`, the heading `bssw-<x>-heading`, the sections `bssw-<x>--signal` and the rest, and the four earlier-name aliases; a line above the index says the entries expand, and the page's closing support link stays outside them. Print opens every disclosure, and a link to any id inside one opens it, on load and on `hashchange` (head scripts in `astro.config.mjs`).
+A `<details>` with a named `<summary>` may hide detail. It never hides a warning, a prerequisite, the Tested badge, or a reporting or recovery link, with one exception: each entry on `/diagnostics/` is a closed `<details class="diagnostic-entry">` whose `<summary>` holds the entry's h2 (the ID, the exit status the scripts end with, what you see), because a reader arrives there by ID. The entry keeps its id `bssw-<x>`, the heading `bssw-<x>-heading`, the sections `bssw-<x>--signal` and the rest, and the four earlier-name aliases; a line above the index says the entries expand, and the page's closing support link stays outside them. That line carries `id="id-list"`, the target of the introduction's "Go to the list of IDs" link; both stay outside the entries. Print opens every disclosure, and a link to any id inside one opens it, on load and on `hashchange` (head scripts in `astro.config.mjs`).
 
 ## Checks
 

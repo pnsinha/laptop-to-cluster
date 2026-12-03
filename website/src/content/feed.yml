@@ -1,5 +1,6 @@
 # The update feed (/feed.xml), newest first. An entry without a title takes the title of the page it links to;
 # an entry for a section of a page (a diagnostic, a release's notes) names its own.
+- { link: "/milestones/2/#release-v0-3-1", date: "2026-12-03", title: "Release v0.3.1: included changes" }
 - { link: "/applicability/m2-baseline-polaris-2026-12/", date: "2026-12-03", title: "Test record: ALCF Polaris, Dec 2026" }
 - { link: "/milestones/2/#release-v0-3-0", date: "2026-12-02", title: "Release v0.3.0: included changes" }
 - { link: "/about/attribution/#computing-resources", date: "2026-12-02", title: "Computing resources" }
@@ -9,7 +10,7 @@
 - { link: "/diagnostics/#bssw-preq-pbs", date: "2026-12-02", title: "PBS job context is unavailable" }
 - { link: "/milestones/2/#release-v0-2-1", date: "2026-12-01", title: "Release v0.2.1: included changes" }
 - { link: "/adoption/evaluate/", date: "2026-10-20" }
-- { link: "/diagnostics/#bssw-cleanup-child", date: "2026-10-20", title: "A job step did not stop during cleanup" }
+- { link: "/diagnostics/#bssw-cleanup-child", date: "2026-10-20", title: "Cleanup could not send a stop signal" }
 - { link: "/diagnostics/#bssw-cleanup-signal", date: "2026-10-20", title: "The job was stopped by a signal" }
 - { link: "/diagnostics/#bssw-coordinator-exit", date: "2026-10-20", title: "The coordinator stopped early" }
 - { link: "/diagnostics/#bssw-integrity-image", date: "2026-10-20", title: "The image checksum does not match" }

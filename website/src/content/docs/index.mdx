@@ -1,6 +1,7 @@
 ---
 title: Bridging the Laptop-to-Cluster Gap
-description: Translate a multi-service Docker Compose stack to a scheduler-managed HPC allocation with Slurm and Apptainer.
+description: Translate a multi-service Docker Compose stack to a scheduler-managed HPC allocation with Slurm or PBS and Apptainer.
+lastUpdated: 2026-12-03
 template: splash
 editUrl: false
 tableOfContents: false
@@ -29,12 +30,15 @@ import { LinkButton } from '@astrojs/starlight/components';
 import ConceptMap from '../../components/ConceptMap.astro';
 import Crosswalk from '../../components/Crosswalk.astro';
 import Doors from '../../components/Doors.astro';
+import StatusLabelKey from '../../components/StatusLabelKey.astro';
 import TestedBadge from '../../components/TestedBadge.astro';
 import { CURRENT_RECORD_ID, CURRENT_RECORD_PATH } from '../current-record';
 
 <p class="site-facts">A 2026 BSSw Fellowship project by Parmanand Sinha · Release @release · Free to read, open source</p>
 
 <TestedBadge record={CURRENT_RECORD_ID} />
+
+<StatusLabelKey />
 
 <p class="site-facts">Here from the SC26 poster or a talk? <a href="/about/talks-and-papers/">Talk and poster links</a></p>
 

@@ -1,10 +1,10 @@
 ---
 title: "Evaluate and adopt"
 description: "What the pattern assumes, where it was tested, and when a service your center already runs is the better choice."
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 next: false
 l2c:
-  kindLine: "Adoption guide"
+  kindLine: "Adoption guide · about 5 min"
   lede: "What the pattern assumes, where it was tested, and when a service your center already runs is the better choice."
 ---
 import TestedBadge from '../../../components/TestedBadge.astro';
@@ -17,6 +17,27 @@ This page is for research software engineers and center staff who want to know w
 ## What it is
 
 A single-node, single-allocation pattern. One coordinator and one to sixteen worker steps run under Slurm with a rootless container runtime, behind a readiness gate that checks for an exact answer, followed by a result check that belongs to the application. When the allocation ends, everything stops. A PBS version of the job starts the services as background processes instead ([Module 4](/guide/slurm-and-pbs-templates/)); it is Tested on ALCF Polaris. It is a learning guide with a reference workflow, not a platform or a service.
+
+## When not to use this pattern {#when-not}
+
+Choose something else when any of this is true.
+
+- **You need a stable public endpoint**, or a service that must stay up longer than a wall-time limit.
+- **You are running a multi-tenant service**, with a shared entry point and per-tenant routing.
+- **Live data must persist beyond the allocation.** Job-scoped scratch is unsuitable for durable results.
+- **You need operations**: monitoring, backups, high availability or rolling upgrades.
+- **Single components must recover on their own**, as in multi-day pipelines. A tool built for recovering components, such as a workflow engine, Ray on Slurm or SkyPilot, is a better fit.
+- **Your stack needs multi-node coupling.** The pattern covers one node.
+- **Your center already offers a platform for this**, such as a managed service, Kubernetes or an Open OnDemand app. Use it.
+
+## Decision grid: results or uptime
+
+A guide, not a rule. Find the row that matches what your stack is for, and the column that matches how you would handle a failure.
+
+| What your stack is for | A whole-stack restart is acceptable | A whole-stack restart is not acceptable |
+|---|---|---|
+| **Results are the product** | This pattern fits. Start with [Translate a Compose file](/guide/compose-to-hpc-translation/). | Use a tool that recovers individual components rather than restarting everything. |
+| **Staying up is the product** | Use a service your center already runs, or a VM. | Use a platform built for services, such as Kubernetes or a managed service. |
 
 ## Assumptions about your center
 
@@ -34,7 +55,11 @@ The values you set differ from center to center. The [What varies by center tabl
 
 ## What was tested where {#not-tested}
 
-Three labels describe every claim on this site. Tested means it ran on a named cluster. Shim-tested means it ran off-cluster, against test fixtures or local Docker, and never on a cluster. Designed, not run means it follows the same pattern, but nobody has run it.
+Three labels describe every claim on this site.
+
+- **Tested**: it ran on a named cluster. The test record says which cluster and when.
+- **Shim-tested**: it ran off-cluster, against test fixtures or local Docker, never on a cluster.
+- **Designed, not run**: it follows the same pattern, but nobody has run it yet.
 
 **Tested.** The summary below is generated from the test record, so it always names the cluster, versions and date of the current record.
 
@@ -42,7 +67,7 @@ Three labels describe every claim on this site. Tested means it ran on a named c
 
 The PBS template is Tested too: it ran on ALCF Polaris in December 2026, with the image tested on Purdue Anvil. Its <a href={CURRENT_PBS_RECORD_PATH}>test record</a> says what ran and what it checked.
 
-**Shim-tested (off-cluster only).** The workflow's logic runs against fake scheduler, runtime, clock and file-system boundaries, in eight scenarios: success, invalid input, early coordinator exit, worker failure, checksum mismatch, verification failure, cleanup failure (the polite stop fails, and the forced stop ends the step) and readiness timeout. The PBS template runs the same eight scenarios against a fake PBS job environment, plus a missing and a malformed `PBS_JOBID` and an unknown workflow folder ([Module 4](/guide/slurm-and-pbs-templates/#what-was-tested)). These runs never start a container, so they are not cluster evidence.
+**Shim-tested (off-cluster only).** The workflow's logic runs against fake scheduler, runtime, clock and file-system boundaries, in eight scenarios: success, invalid input, early coordinator exit, worker failure, checksum mismatch, verification failure, cleanup failure (the command for the polite stop fails, and the forced stop ends the step) and readiness timeout. The PBS template runs the same eight scenarios against a fake PBS job environment, plus a missing and a malformed `PBS_JOBID` and an unknown workflow folder ([Module 4](/guide/slurm-and-pbs-templates/#what-was-tested)). These runs never start a container, so they are not cluster evidence.
 
 **Designed, not run.** None of the following has been run:
 
@@ -63,27 +88,6 @@ The PBS template is Tested too: it ran on ALCF Polaris in December 2026, with th
 - The coordinator has no authentication. On a node shared with other jobs, loopback is not private: request whole nodes, or add authentication, for anything sensitive.
 - Never put credentials in the inputs.
 
-## When not to use this pattern {#when-not}
-
-Choose something else when any of this is true.
-
-- **You need a stable public endpoint**, or a service that must stay up longer than a wall-time limit.
-- **You are running a multi-tenant service**, with a shared entry point and per-tenant routing.
-- **Live data must persist beyond the allocation.** Job-scoped scratch is unsuitable for durable results.
-- **You need operations**: monitoring, backups, high availability or rolling upgrades.
-- **Single components must recover on their own**, as in multi-day pipelines. A tool built for recovering components, such as a workflow engine, Ray on Slurm or SkyPilot, is a better fit.
-- **Your stack needs multi-node coupling.** The pattern covers one node.
-- **Your center already offers a platform for this**, such as a managed service, Kubernetes or an Open OnDemand app. Use it.
-
-## Decision grid: results or uptime
-
-A guide, not a rule. Find the row that matches what your stack is for, and the column that matches how you would handle a failure.
-
-| | A whole-stack restart is acceptable | A whole-stack restart is not acceptable |
-|---|---|---|
-| **Results are the product** | This pattern fits. Start with [Translate a Compose file](/guide/compose-to-hpc-translation/). | Use a tool that recovers individual components rather than restarting everything. |
-| **Staying up is the product** | Use a service your center already runs, or a VM. | Use a platform built for services, such as Kubernetes or a managed service. |
-
 ## Draft adoption checklist
 
 This is a draft: v1.0 arrives with the final release, and the full checklist with it. Until then, confirm each of these before you commit time.
@@ -100,7 +104,7 @@ This is a draft: v1.0 arrives with the final release, and the full checklist wit
 ## Key points
 
 - The pattern assumes Slurm or PBS, exclusive single-task job steps under Slurm, Apptainer, compute-node loopback and private scratch. Each assumption has a way to check it.
-- The test record states what was run, where and when. Everything else is Shim-tested or Designed, not run.
+- The test records state what was run, where and when. Everything else is Shim-tested or Designed, not run.
 - It is the wrong tool for public endpoints, multi-tenant services, durable data, operations needs, self-recovering components and multi-node coupling.
 - If your center already offers a platform for your case, use it.
 
@@ -111,7 +115,10 @@ This is a draft: v1.0 arrives with the final release, and the full checklist wit
 
 <details>
 <summary>Review source roles and citations</summary>
-<ul><li data-authority="project-decision"><strong>Project decision:</strong> A draft adoption guide for research software engineers and center staff; the v1.0 checklist arrives with the final release. <cite>Milestone 2 scope</cite></li></ul>
+<ul>
+<li data-authority="project-decision"><strong>Project decision:</strong> A draft adoption guide for research software engineers and center staff; the v1.0 checklist arrives with the final release. <cite>Milestone 2 scope</cite></li>
+<li data-authority="project-decision"><strong>Off-cluster test fixtures:</strong> the fake scheduler, runtime, clock and file-system boundaries that the Shim-tested scenarios run against, and the script that runs each scenario. <cite>[Slurm job fixtures](https://github.com/hpc-native/laptop-to-cluster/tree/@release/website/tests/fixtures/baseline-fake-runtime) and [PBS template fixtures](https://github.com/hpc-native/laptop-to-cluster/tree/@release/website/tests/fixtures/baseline-fake-runtime-pbs) in this release</cite></li>
+</ul>
 <p>Project-adopted practices and project decisions are not BSSw Fellowship Program requirements.</p>
 </details>
 </section>

@@ -17,7 +17,7 @@
     form: "qsub -A <account>"
     flag: "-A"
   script: { kind: submit-time, flag: "--account", pbs: "-A" }
-  why: { text: "Each center names its allocations differently, and neither script sets one.", href: "/start/#record-your-local-values" }
+  why: { text: "Each center names its accounts differently, and neither script sets one.", href: "/start/#record-your-local-values" }
   anvil_from: ["portability_boundaries.0"]
   pbs_from: ["portability_boundaries.0"]
 - id: partition

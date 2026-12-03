@@ -1,7 +1,7 @@
 ---
 title: "Glossary"
 description: "Definitions for the HPC and container terms used across the Laptop-to-Cluster guide."
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 l2c:
   lede: "Definitions for the HPC and container terms used across the Laptop-to-Cluster guide."
 ---
@@ -48,9 +48,9 @@ Each entry starts in plain language. The "Compose" notes show what the idea repl
 <dt id="evidence-vocabulary"><strong>Tested, Shim-tested, Designed, not run</strong></dt>
 <dd>Pages on this site use three words for how much proof stands behind a claim.
 <ul>
-<li><strong>Tested:</strong> it ran on a named cluster. The badge or the test record says which cluster and when.</li>
-<li><strong>Shim-tested:</strong> it ran only off-cluster, against test fixtures or local Docker, and never on a cluster.</li>
-<li><strong>Designed, not run:</strong> it is a design that has not been run. Pages label it exactly that.</li>
+<li><strong>Tested</strong>: it ran on a named cluster. The test record says which cluster and when.</li>
+<li><strong>Shim-tested</strong>: it ran off-cluster, against test fixtures or local Docker, never on a cluster.</li>
+<li><strong>Designed, not run</strong>: it follows the same pattern, but nobody has run it yet.</li>
 </ul></dd>
 </dl>
 
@@ -59,10 +59,14 @@ Each entry starts in plain language. The "Compose" notes show what the idea repl
 ### Scheduler and allocation
 
 <dl>
+<dt id="account"><strong>account</strong></dt>
+<dd>The name your center charges your jobs to; some centers call it a project. You pass it when you submit: <code>--account</code> in Slurm, <code>-A</code> in PBS.</dd>
 <dt id="job"><strong>job</strong></dt>
 <dd>Submitted work that requests resources and runs inside an allocation until completion, cancellation, failure, or timeout.</dd>
 <dt id="orchestration-boundary"><strong>orchestration boundary</strong></dt>
 <dd>The system responsible for starting and connecting processes. Compose fills this role on a laptop; on HPC, the scheduler allocation and launch script fill it together.</dd>
+<dt id="partition"><strong>partition (Slurm) or <span id="queue">queue</span> (PBS)</strong></dt>
+<dd>The named group of nodes a job asks for. You pass it when you submit: <code>-p</code> or <code>--partition</code> in Slurm, <code>-q</code> in PBS.</dd>
 <dt id="reclamation"><strong>reclamation</strong></dt>
 <dd>The scheduler returning allocated resources to the cluster when a job ends or reaches its wall-time limit.</dd>
 <dt id="terminal-state"><strong>terminal state</strong></dt>

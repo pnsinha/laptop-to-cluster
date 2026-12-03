@@ -1,30 +1,38 @@
 ---
 title: "Find a failure by the ID it prints"
-description: "Short reader codes, stable workflow identifiers, and recovery guidance for every documented baseline failure mode."
+description: "Find a failed run by the BSSW- ID it prints, its exit status or what you see, and how to fix it."
 editUrl: false
 tableOfContents: false
+prev: { link: '/adoption/evaluate/', label: 'Evaluate and adopt' }
+lastUpdated: 2026-12-03
 l2c:
   kindLine: "Troubleshooting"
-  lede: "When a run fails, the job output names an ID that starts with BSSW-. Find that ID below, or choose the symptom you see."
+  lede: "When a run fails, the job’s output names an ID that starts with BSSW-. Find that ID or the job’s exit status below, or start from the symptom you see."
 ---
-import { CURRENT_RECORD_PATH } from '../current-record';
 
-Select an ID to see what it means, what usually causes it and how to fix it. The entries are in the order the job makes its checks, from the scheduler check to cleanup. Printing the page opens every entry.
+Have an ID? [Go to the list of IDs](#id-list). Each entry also shows the exit status the script ends with, and the entries are in the order the job makes its checks, from the scheduler check to cleanup. Printing the page opens every entry.
 
 ## No BSSW ID? {#no-bssw-id}
 
-Some problems stop the run before the script starts, so the job prints no ID:
+Some problems leave no ID, or you may not have found it yet. Start from what you see:
 
 | What you see | What to do |
 |---|---|
-| `sbatch` prints an error and no job starts, for example about the account or partition | See [`BSSW-PREQ-SLURM`](#bssw-preq-slurm). |
-| The job is still waiting: `squeue -u $USER` shows it as `PD` | It is waiting for a node, which can take minutes or hours. See [Wait for the job](/start/#wait-for-the-job). Under PBS, `qstat <job id>` shows `Q` while it waits. |
-| Building the image fails with an Apptainer error | See [Get the container image](/start/#get-the-container-image). |
+| You have only an exit status: `ExitCode 75:0` from `sacct`, or `Exit_status = 75` from `qstat -x -f` if your center keeps job history | Find that number in the headings of [the list of IDs](#id-list). |
+| Building or pulling the image fails with an Apptainer error | See [Get the container image](/start/#get-the-container-image). |
+| `sbatch` or `qsub` prints an error and no job id | The scheduler refused the job. Its message says why, for example a wrong account, partition or queue. Check them in [Record your local values](/start/#record-your-local-values). |
+| The job waits: `squeue -u $USER` shows `PD`, or `qstat <job id>` shows `Q` | It is waiting for a node, which can take minutes or hours. See [Wait for the job](/start/#wait-for-the-job). |
+| The job ended and you cannot find an ID | Search the job’s output file for `BSSW-`: `slurm-<job id>.out`, or `bssw-baseline.o<number>` under PBS, in the folder you submitted from. If it is not there, look in `<scratch root>/bssw-<job id>/logs/diagnostic.log`. |
+| `sacct` shows `TIMEOUT` or `CANCELLED` | See [`BSSW-CLEANUP-SIGNAL`](#bssw-cleanup-signal). |
+| PBS reports an `Exit_status` of 256 or more, or `-29` | See [`BSSW-CLEANUP-SIGNAL`](#bssw-cleanup-signal). |
+| After the job ends, the run folder has `results.json` but no `result.json` | The run failed: `result.json` is its only success marker. The ID in the job’s output says why, for example [`BSSW-VERIFY-RESULT`](#bssw-verify-result) or [`BSSW-CLEANUP-CHILD`](#bssw-cleanup-child). |
+
+<p id="id-list">Select an ID to see what it means, what usually causes it and how to fix it.</p>
 
 <details class="diagnostic-entry" id="bssw-preq-slurm">
 <summary>
 
-## `BSSW-PREQ-SLURM` Scheduler prerequisite is unavailable {#bssw-preq-slurm-heading}
+## `BSSW-PREQ-SLURM` <span class="diagnostic-exit">exit 64</span> Scheduler prerequisite is unavailable {#bssw-preq-slurm-heading}
 
 </summary>
 
@@ -32,33 +40,30 @@ Some problems stop the run before the script starts, so the job prints no ID:
 <p class="diagnostic-link"><a href="#bssw-preq-slurm">Link to BSSW-PREQ-SLURM</a></p>
 
 ### Signal {#bssw-preq-slurm--signal}
-The job prints `BSSW-PREQ-SLURM` and exits with code 64: the script is not running inside a Slurm job (for example, it was started with `bash` rather than `sbatch`), or `srun` is not available inside the job.
-
-If `sbatch` refuses the job, no job starts and no BSSW ID is printed. `sbatch` prints its own error instead, such as `sbatch: error: Batch job submission failed: Invalid account or account/partition combination specified`. This entry covers that case too.
+The script prints `BSSW-PREQ-SLURM` and exits with code 64. It checks that it runs inside a Slurm job, and that it can find `srun`, the command that starts each service as a job step. One of the two checks failed; the message says which.
 
 ### Likely causes {#bssw-preq-slurm--likely-causes}
-The scheduler client is not loaded, the account or partition is unauthorized, the center requires a site-specific submission option, or the script was run outside `sbatch`.
+The script was run with `bash` instead of being submitted with `sbatch`, so it has no Slurm job id. Or, inside the job, `srun` is not on the `PATH`, or `BSSW_SRUN_CMD` names a command that is not there.
 
 ### Recovery steps {#bssw-preq-slurm--recovery-steps}
-1. Read the center user guide.
-2. Load only the documented scheduler client environment.
-3. Select an authorized account and partition.
-4. Rerun `command -v sbatch` and the center's non-submitting account check.
+1. Submit the script with `sbatch`, as in [Submit the job](/start/#submit-the-job).
+2. If a submitted job prints this ID, start an interactive job as in [Check the prerequisites](/start/#check-the-prerequisites) and run `command -v srun` in it. If it prints a path, pass that path as `BSSW_SRUN_CMD` in your `--export` list. If it prints nothing, ask your center how jobs find the Slurm commands.
+3. Checking before you submit? If `command -v sbatch` prints nothing on a login node, or you cannot find your account and partition, ask your center's support. Do not guess an account name.
 
-**Warning:** Do not guess account names.
+**Warning:** Do not set `SLURM_JOB_ID` by hand to get past this check.
 
 ### Verify the recovery {#bssw-preq-slurm--verify-the-recovery}
-The scheduler command is available and the center confirms an authorized submission target.
+`sbatch` prints `Submitted batch job <job id>`, and the job's output no longer shows `BSSW-PREQ-SLURM`.
 
 ### Escalate {#bssw-preq-slurm--escalate}
-Contact center support when authorization remains unclear.
+If `srun` works in an interactive job but not in a batch job, ask your center's support why the two differ.
 
 </details>
 
 <details class="diagnostic-entry" id="bssw-preq-pbs">
 <summary>
 
-## `BSSW-PREQ-PBS` PBS job context is unavailable {#bssw-preq-pbs-heading}
+## `BSSW-PREQ-PBS` <span class="diagnostic-exit">exit 64</span> PBS job context is unavailable {#bssw-preq-pbs-heading}
 
 </summary>
 
@@ -89,7 +94,7 @@ If your center's job ids have another form, report it through [support](/about/s
 <details class="diagnostic-entry" id="bssw-preq-apptainer">
 <summary>
 
-## `BSSW-PREQ-APPTAINER` Container runtime is unavailable {#bssw-preq-apptainer-heading}
+## `BSSW-PREQ-APPTAINER` <span class="diagnostic-exit">exit 65</span> Container runtime is unavailable {#bssw-preq-apptainer-heading}
 
 </summary>
 
@@ -97,35 +102,30 @@ If your center's job ids have another form, report it through [support](/about/s
 <p class="diagnostic-link"><a href="#bssw-preq-apptainer">Link to BSSW-PREQ-APPTAINER</a></p>
 
 ### Signal {#bssw-preq-apptainer--signal}
-The job prints `BSSW-PREQ-APPTAINER` and exits with code 65.
-
-`command -v apptainer` fails, `apptainer --version` fails, or the runtime is absent on compute nodes.
+The job, or `container/acquire.sh`, prints `BSSW-PREQ-APPTAINER` and exits with code 65. It could not find `apptainer`, or the command you set in `BSSW_APPTAINER_CMD`, on the node where it ran.
 
 ### Likely causes {#bssw-preq-apptainer--likely-causes}
-The runtime module is not loaded, login and compute environments differ, or the center supports another rootless runtime.
+Apptainer comes from a module that was not loaded where the script ran, or the compute nodes provide different software from the login node. Under PBS, a module you load before `qsub` does not reach the job unless you add `-V`. Or your center provides another container runtime.
 
 ### Recovery steps {#bssw-preq-apptainer--recovery-steps}
-1. Find the center-documented runtime module or path.
-2. Verify it inside a compute allocation.
-3. Under PBS, a module you load before `qsub` does not reach the job unless you add `-V`. Set `BSSW_APPTAINER_CMD` to the absolute path of `apptainer` on the compute nodes, or to a small wrapper that loads the module and then runs `apptainer`.
-4. Record the runtime version and rerun the prerequisite check.
+1. Start an interactive job as in [Check the prerequisites](/start/#check-the-prerequisites) (under PBS, `qsub -I` with your account and queue). Load your center's Apptainer module if it has one, then run `command -v apptainer`. It prints the full path of `apptainer` on the compute node.
+2. In a new interactive job, without loading the module, run `<that path> --version`. If it works, pass the path as `BSSW_APPTAINER_CMD` in your `--export` list, or your `qsub -v` list. If it fails, set `BSSW_APPTAINER_CMD` to a small wrapper script that loads the module and then runs `apptainer`.
+3. For `acquire.sh`, load the module in the shell where you run it.
 
-**Warning:** Do not install a privileged daemon or bypass center policy.
+**Warning:** Use the Apptainer your center provides. Do not install a container runtime that needs root access or a background service.
 
 ### Verify the recovery {#bssw-preq-apptainer--verify-the-recovery}
-Both `command -v apptainer` and `apptainer --version` succeed in the job environment.
+Inside a job, `command -v apptainer` and `apptainer --version` both work, and the next job no longer prints `BSSW-PREQ-APPTAINER`.
 
 ### Escalate {#bssw-preq-apptainer--escalate}
-Ask center support which rootless runtime is approved. This release does not claim another runtime is validated.
-
-<aside class="diagnostic-applicability" aria-label="Relevant tested context"><p><strong>Relevant discriminator:</strong> runtime: Apptainer. <a href={CURRENT_RECORD_PATH}>Review the complete applicability record</a>.</p></aside>
+Ask your center's support how batch jobs should get Apptainer. If your center offers Charliecloud instead, [Module 5](/guide/apptainer-and-charliecloud/) shows the launch line; running this example with Charliecloud is Designed, not run.
 
 </details>
 
 <details class="diagnostic-entry" id="bssw-preq-command">
 <summary>
 
-## `BSSW-PREQ-COMMAND` A required helper command is missing {#bssw-preq-command-heading}
+## `BSSW-PREQ-COMMAND` <span class="diagnostic-exit">exit 66</span> A required helper command is missing {#bssw-preq-command-heading}
 
 </summary>
 
@@ -154,7 +154,7 @@ Ask center support which checksum tool is supported on compute nodes.
 <details class="diagnostic-entry" id="bssw-preq-value">
 <summary>
 
-## `BSSW-PREQ-VALUE` An adapter value is out of bounds {#bssw-preq-value-heading}
+## `BSSW-PREQ-VALUE` <span class="diagnostic-exit">exit 67</span> An adapter value is out of bounds {#bssw-preq-value-heading}
 
 </summary>
 
@@ -183,13 +183,13 @@ If you need larger values, ask your center whether the node and partition allow 
 <details class="diagnostic-entry" id="bssw-preq-image">
 <summary>
 
-## `BSSW-PREQ-IMAGE` The container image is missing or unsafe {#bssw-preq-image-heading}
+## `BSSW-PREQ-IMAGE` <span class="diagnostic-exit">exit 68</span> The container image is missing or unsafe {#bssw-preq-image-heading}
 
 </summary>
 
 <p class="diagnostic-link"><a href="#bssw-preq-image">Link to BSSW-PREQ-IMAGE</a></p>
 ### Signal {#bssw-preq-image--signal}
-The job prints `BSSW-PREQ-IMAGE` and exits with code 68. The image file is missing, is not a regular file, or its checksum record is missing, unreadable, or invalid. `container/acquire.sh` prints the same code when its acquisition metadata is invalid.
+The job prints `BSSW-PREQ-IMAGE` and exits with code 68. The image file is missing, is not a regular file, or its checksum record is missing, unreadable, or invalid. `container/acquire.sh` prints the same ID when its acquisition metadata is invalid.
 
 ### Likely causes {#bssw-preq-image--likely-causes}
 The image has not been built yet, `IMAGE_PATH` is a relative path that Slurm's copy of the script cannot resolve, the path is a symbolic link, or the `.sha256` file next to the image is absent. Under PBS, `qsub` ran outside the workflow folder, so the default image path points into the folder you submitted from, or a relative path was resolved from your home folder.
@@ -212,20 +212,20 @@ Ask center support whether image builds are allowed on login nodes or need a bui
 <details class="diagnostic-entry" id="bssw-preq-input">
 <summary>
 
-## `BSSW-PREQ-INPUT` The input or expected results are unusable {#bssw-preq-input-heading}
+## `BSSW-PREQ-INPUT` <span class="diagnostic-exit">exit 69 or 73</span> The input or expected results are unusable {#bssw-preq-input-heading}
 
 </summary>
 
 <p class="diagnostic-link"><a href="#bssw-preq-input">Link to BSSW-PREQ-INPUT</a></p>
 ### Signal {#bssw-preq-input--signal}
-The job prints `BSSW-PREQ-INPUT` and exits with code 69 or 73. Code 69 means the input or expected-results file is missing or unsafe, or its checksum record is missing, unreadable, or invalid. Code 73 means the input was read but failed the schema or bounds check.
+The job prints `BSSW-PREQ-INPUT` and exits with code 69 or 73. Code 69 means the input or expected-results file is missing or unsafe, or its checksum record is missing, unreadable, or invalid. Code 73 means the input check failed: the input did not pass the schema or bounds check, or the container that runs the check did not start.
 
 ### Likely causes {#bssw-preq-input--likely-causes}
-`INPUT_PATH`, `EXPECTED_PATH`, or `INPUT_SHA256_FILE` is a relative path that Slurm's copy of the script cannot resolve. Under PBS, `qsub` ran outside the workflow folder, so the default paths point into the folder you submitted from, or a relative path was resolved from your home folder. If the message says the workflow folder is unknown, the job had neither `PBS_O_WORKDIR` nor `BSSW_WORKFLOW_ROOT`; set `BSSW_WORKFLOW_ROOT` to the workflow folder. For code 73, `inputs/tasks.json` does not follow the task format, repeats a task id, or holds a different number of tasks than `TASK_COUNT`.
+`INPUT_PATH`, `EXPECTED_PATH`, or `INPUT_SHA256_FILE` is a relative path that Slurm's copy of the script cannot resolve. Under PBS, `qsub` ran outside the workflow folder, so the default paths point into the folder you submitted from, or a relative path was resolved from your home folder. If the message says the workflow folder is unknown, the job had neither `PBS_O_WORKDIR` nor `BSSW_WORKFLOW_ROOT`; set `BSSW_WORKFLOW_ROOT` to the workflow folder. For code 73, `inputs/tasks.json` does not follow the task format, repeats a task id, or holds a different number of tasks than `TASK_COUNT`. The input check is also the job’s first container start, so code 73 can mean that Apptainer could not start the image or bind the run folder.
 
 ### Recovery steps {#bssw-preq-input--recovery-steps}
 1. Pass all three paths as absolute paths in `--export`, as shown in [Run the example](/start/#submit-the-job). Under PBS, run `qsub` from `workflows/baseline-slurm-apptainer`, or pass the paths with `qsub -v` as in [Submit under PBS](/guide/slurm-and-pbs-templates/#submit-under-pbs).
-2. For code 73, read `logs/input-validation.log` in the run folder.
+2. For code 73, read `logs/input-validation.log` in the run folder. An Apptainer error there, rather than a message about the input, means the container did not start: check that `IMAGE_PATH` names the image you built in [Get the container image](/start/#get-the-container-image). Then, in an interactive job on a compute node, start the image the way the job does: `apptainer exec --cleanenv --bind <scratch root>:/work <image path> python3 -c 'print(1)'`. It prints `1` when the image starts and the bind works; otherwise its message names the problem.
 3. Make sure the file has `schemaVersion` 1, a `tasks` list, and for each task an `id` and a `payload` holding only `message` and `repeat`, with unique ids.
 4. Set `TASK_COUNT` to the number of tasks in the file.
 
@@ -242,7 +242,7 @@ If the input is generated by another tool, report the failing sanitized `logs/in
 <details class="diagnostic-entry" id="bssw-integrity-input">
 <summary>
 
-## `BSSW-INTEGRITY-INPUT` The input checksum does not match {#bssw-integrity-input-heading}
+## `BSSW-INTEGRITY-INPUT` <span class="diagnostic-exit">exit 70</span> The input checksum does not match {#bssw-integrity-input-heading}
 
 </summary>
 
@@ -271,20 +271,20 @@ Report the problem through [support](/about/support/) if a restored file still f
 <details class="diagnostic-entry" id="bssw-integrity-image">
 <summary>
 
-## `BSSW-INTEGRITY-IMAGE` The image checksum does not match {#bssw-integrity-image-heading}
+## `BSSW-INTEGRITY-IMAGE` <span class="diagnostic-exit">exit 71</span> The image checksum does not match {#bssw-integrity-image-heading}
 
 </summary>
 
 <p class="diagnostic-link"><a href="#bssw-integrity-image">Link to BSSW-INTEGRITY-IMAGE</a></p>
 ### Signal {#bssw-integrity-image--signal}
-The job prints `BSSW-INTEGRITY-IMAGE` and exits with code 71. The image's SHA-256 could not be calculated or does not match the recorded value. `container/acquire.sh` prints the same code if its definition and registry record are not tied to the same digest.
+The job prints `BSSW-INTEGRITY-IMAGE` and exits with code 71. The image's SHA-256 could not be calculated or does not match the recorded value. `container/acquire.sh` prints the same ID if its definition and registry record are not tied to the same digest.
 
 ### Likely causes {#bssw-integrity-image--likely-causes}
 The image was rebuilt or replaced after its checksum was recorded, or the file was damaged.
 
 ### Recovery steps {#bssw-integrity-image--recovery-steps}
 1. Run `container/acquire.sh` again to build a fresh image and a fresh checksum record.
-2. If `acquire.sh` itself prints this code, restore `container/Apptainer.def` and `container/image-lock.json` from the release.
+2. If `acquire.sh` itself prints this ID, restore `container/Apptainer.def` and `container/image-lock.json` from the release.
 
 **Warning:** Do not edit the checksum record to match a different image.
 
@@ -299,7 +299,7 @@ If a fresh build keeps failing, report the sanitized output through [support](/a
 <details class="diagnostic-entry" id="bssw-preq-storage">
 <summary>
 
-## `BSSW-PREQ-STORAGE` Job-scoped storage check failed {#bssw-preq-storage-heading}
+## `BSSW-PREQ-STORAGE` <span class="diagnostic-exit">exit 72</span> Job-scoped storage check failed {#bssw-preq-storage-heading}
 
 </summary>
 
@@ -307,33 +307,31 @@ If a fresh build keeps failing, report the sanitized output through [support](/a
 <p class="diagnostic-link"><a href="#bssw-preq-storage">Link to BSSW-PREQ-STORAGE</a></p>
 
 ### Signal {#bssw-preq-storage--signal}
-The job prints `BSSW-PREQ-STORAGE` and exits with code 72.
-
-The selected scratch root is missing or unwritable, quota is insufficient, or the container bind is denied.
+The job prints `BSSW-PREQ-STORAGE` and exits with code 72. It could not make its private run folder, `bssw-<job id>`, under the scratch root: `BSSW_SCRATCH_ROOT`, or a temporary folder such as `TMPDIR` if you did not set it. The message says which check failed: the scratch root is not a writable folder or is a symbolic link, the run folder already exists, or a folder could not be created.
 
 ### Likely causes {#bssw-preq-storage--likely-causes}
-The path is not allocated to the job, quota is exhausted, permissions are wrong, or runtime bind policy rejects it.
+`BSSW_SCRATCH_ROOT` names a folder that does not exist on the compute node, is a symbolic link, or is not writable by you. Or the file system is full, or you are over your quota. If the run folder already exists, an earlier run with the same job id left it, for example when the scheduler restarted the job.
 
 ### Recovery steps {#bssw-preq-storage--recovery-steps}
-1. Select the center-approved job-scoped path.
-2. Verify ownership and free quota.
-3. Create a private directory for the submitted job.
-4. Test the bind with a non-sensitive file.
+1. Read the message to see which check failed.
+2. Run the write test from [Check the prerequisites](/start/#check-the-prerequisites) on your scratch root, in an interactive job (under PBS, `qsub -I`) so that it runs on a compute node. Use the folder's real path, not a symbolic link: `readlink -f <path>` prints it.
+3. If a folder could not be created, check free space with `df -h <path>`, and your quota with your center's quota command.
+4. If the run folder already exists, copy out anything you need from it, then remove it or choose another scratch root.
 
-**Warning:** Never fall back silently to shared persistent storage or a world-writable path.
+**Warning:** Do not use a folder that other users can write to as the scratch root.
 
 ### Verify the recovery {#bssw-preq-storage--verify-the-recovery}
-The job can create, read, and remove a private test file through the same container bind.
+The next job creates its run folder, `<scratch root>/bssw-<job id>/`, with a `logs/` folder inside.
 
 ### Escalate {#bssw-preq-storage--escalate}
-Ask center support to confirm the approved scratch and bind policy.
+Ask your center's support which folder jobs should use for scratch.
 
 </details>
 
 <details class="diagnostic-entry" id="bssw-coordinator-exit">
 <summary>
 
-## `BSSW-COORDINATOR-EXIT` The coordinator stopped early {#bssw-coordinator-exit-heading}
+## `BSSW-COORDINATOR-EXIT` <span class="diagnostic-exit">exit 74</span> The coordinator stopped early {#bssw-coordinator-exit-heading}
 
 </summary>
 
@@ -362,7 +360,7 @@ Report sanitized coordinator logs through [support](/about/support/).
 <details class="diagnostic-entry" id="bssw-ready-timeout">
 <summary>
 
-## `BSSW-READY-TIMEOUT` Coordinator did not become ready {#bssw-ready-timeout-heading}
+## `BSSW-READY-TIMEOUT` <span class="diagnostic-exit">exit 75</span> Coordinator did not become ready {#bssw-ready-timeout-heading}
 
 </summary>
 
@@ -370,32 +368,32 @@ Report sanitized coordinator logs through [support](/about/support/).
 <p class="diagnostic-link"><a href="#bssw-ready-timeout">Link to BSSW-READY-TIMEOUT</a></p>
 
 ### Signal {#bssw-ready-timeout--signal}
-The job prints `BSSW-READY-TIMEOUT` and exits with code 75.
+The job prints `BSSW-READY-TIMEOUT` and exits with code 75. The coordinator did not show that it was ready in time, so the job stopped it before any worker started.
 
-The semantic health check expires. The launcher exits nonzero and no worker-start event occurs.
+The job waits up to `READINESS_TIMEOUT` seconds (30 by default) for the coordinator to write its address. Then it waits up to the same time again for the coordinator to answer a health check over [loopback](/about/glossary/#loopback): the answer must say `ready` and give the job's task count. If either wait runs out, the run stops here. Running out of the first wait is Tested on [Purdue Anvil](/applicability/m2-baseline-anvil-2026-10/) and [ALCF Polaris](/applicability/m2-baseline-polaris-2026-12/). Running out of the second wait is Shim-tested: it has not happened on a cluster.
 
 ### Likely causes {#bssw-ready-timeout--likely-causes}
-The coordinator failed, the image is wrong, loopback communication is blocked, job-scoped storage is unwritable, or requested resources are insufficient.
+`READINESS_TIMEOUT` is shorter than the time the coordinator needs to start on your node. Or the health check cannot reach the coordinator, because your center does not allow loopback connections on compute nodes. Or the coordinator started but is stuck and does not answer.
 
 ### Recovery steps {#bssw-ready-timeout--recovery-steps}
-1. Inspect the coordinator log and image digest.
-2. Check loopback communication and job-scoped write permissions.
-3. Correct one cause, remove invalid success artifacts, and resubmit within the documented timeout bounds.
+1. Open the run folder's logs, in `<scratch root>/bssw-<job id>/logs/`.
+2. If there is no `readiness.log`, the coordinator did not write its address in time. Read `coordinator.log` and fix any error it shows. If it is empty, the coordinator had not finished starting: raise `READINESS_TIMEOUT` (1 to 300 seconds) in your `--export` list, or your `qsub -v` list, and submit again.
+3. If `readiness.log` says `coordinator semantic readiness timed out`, the coordinator wrote its address but did not answer the health check in time. Ask your center whether compute nodes allow loopback connections.
 
-**Warning:** Do not replace semantic health with a fixed sleep or an unbounded loop.
+**Warning:** Do not replace the health check with a fixed wait, and do not remove its time limit.
 
 ### Verify the recovery {#bssw-ready-timeout--verify-the-recovery}
-Confirm the failed run has this diagnostic code, a nonzero result, cleanup evidence, and no worker-start event. A repaired run must pass readiness before workers.
+In the next run's `events.jsonl`, `coordinator-ready` comes before every `worker-start`.
 
 ### Escalate {#bssw-ready-timeout--escalate}
-Report sanitized coordinator and readiness logs through [support](/about/support/).
+If your center allows loopback and the coordinator still never answers, report the sanitized `coordinator.log` and `readiness.log` through [support](/about/support/).
 
 </details>
 
 <details class="diagnostic-entry" id="bssw-worker-exit">
 <summary>
 
-## `BSSW-WORKER-EXIT` A worker step failed {#bssw-worker-exit-heading}
+## `BSSW-WORKER-EXIT` <span class="diagnostic-exit">exit 76</span> A worker step failed {#bssw-worker-exit-heading}
 
 </summary>
 
@@ -424,7 +422,7 @@ Report sanitized worker logs and your center's step policy through [support](/ab
 <details class="diagnostic-entry" id="bssw-verify-result">
 <summary>
 
-## `BSSW-VERIFY-RESULT` The results failed verification {#bssw-verify-result-heading}
+## `BSSW-VERIFY-RESULT` <span class="diagnostic-exit">exit 77</span> The results failed verification {#bssw-verify-result-heading}
 
 </summary>
 
@@ -453,7 +451,7 @@ Report the sanitized verification log through [support](/about/support/).
 <details class="diagnostic-entry" id="bssw-cleanup-signal">
 <summary>
 
-## `BSSW-CLEANUP-SIGNAL` The job was stopped by a signal {#bssw-cleanup-signal-heading}
+## `BSSW-CLEANUP-SIGNAL` <span class="diagnostic-exit">exit 78</span> The job was stopped by a signal {#bssw-cleanup-signal-heading}
 
 </summary>
 
@@ -464,7 +462,7 @@ The job prints `BSSW-CLEANUP-SIGNAL` and exits with code 78. The job received a 
 Under PBS, the scheduler does not report 78. PBS starts the job in a bash shell (the template sets `-S /bin/bash`), and that shell runs the script. On `qdel` or at the wall-time limit the shell stops at once, while the script prints this ID and cleans up. Once the queue’s `kill_delay` has passed (10 seconds by default), PBS forces anything still running to stop (SIGKILL, which cannot be caught), so a slower cleanup is cut short; that is why the PBS submit line passes `CLEANUP_TIMEOUT=5`. `qdel -W force` stops the job at once, with no cleanup at all. `qstat -x -f` then shows the shell’s status: usually `Exit_status = 271` after `qdel` (256 plus 15, the number of SIGTERM), and after a wall-time stop `-29` on OpenPBS 22.05 and later, or 271 on older releases. Treat any PBS run whose `Exit_status` is not 0 as failed, whether or not this ID appears: 256 or more means a signal ended that shell, and a negative value means PBS itself ended the job or could not start it.
 
 ### Likely causes {#bssw-cleanup-signal--likely-causes}
-Someone ran `scancel` (under PBS, `qdel`), or the job reached its wall-time limit. The wall-time signal path is **Designed, not run**: it has not been exercised on a cluster.
+Someone ran `scancel` (under PBS, `qdel`), or the job reached its wall-time limit. The wall-time signal path is **Designed, not run**.
 
 ### Recovery steps {#bssw-cleanup-signal--recovery-steps}
 1. Run `sacct -j <job id> --format=JobID,State,Elapsed,Timelimit`.
@@ -485,21 +483,21 @@ If the scheduler ended the job without a request from you, ask center support fo
 <details class="diagnostic-entry" id="bssw-cleanup-child">
 <summary>
 
-## `BSSW-CLEANUP-CHILD` A job step did not stop during cleanup {#bssw-cleanup-child-heading}
+## `BSSW-CLEANUP-CHILD` <span class="diagnostic-exit">exit 79</span> Cleanup could not send a stop signal {#bssw-cleanup-child-heading}
 
 </summary>
 
 <p class="diagnostic-link"><a href="#bssw-cleanup-child">Link to BSSW-CLEANUP-CHILD</a></p>
 ### Signal {#bssw-cleanup-child--signal}
-The job prints `BSSW-CLEANUP-CHILD` and exits with code 79. When the job ended, at least one job step did not stop within the cleanup time limit. The script removes any success file.
+The job prints `BSSW-CLEANUP-CHILD` and exits with code 79. During cleanup, the command that stops a service failed for at least one service that was still running (a job step under Slurm, a background process under PBS), so the script cannot be sure every service stopped. It removes any success file. Exit 79 replaces the exit status the job would otherwise have ended with.
 
 ### Likely causes {#bssw-cleanup-child--likely-causes}
-A step ignored the polite stop and the forced stop, or the cleanup time limit is shorter than the step needs. The forced-stop path is **Shim-tested**: it has not been exercised on a cluster.
+The `kill` command the script uses could not signal one of the services. If you set `BSSW_KILL_CMD`, the command it names failed. A service that only needs longer to stop does not cause this: the script forces it to stop after `CLEANUP_TIMEOUT` seconds and prints no ID for that. This ID’s own path, where the command for the polite stop fails and the forced stop then ends the step, is **Shim-tested**: it ran off-cluster, against test fixtures, never on a cluster.
 
 ### Recovery steps {#bssw-cleanup-child--recovery-steps}
-1. Check for leftover steps with `squeue -u $USER` and `sacct -j <job id>`. Under PBS, `qstat -u $USER` shows whether the job is still listed.
-2. If steps need longer to stop, raise `CLEANUP_TIMEOUT` (1 to 60 seconds). Under PBS, keep it at least 5 seconds below the queue’s `kill_delay` (10 seconds by default), or the cleanup can be cut short.
-3. Read the coordinator and worker logs in the run folder for a step that hangs on exit.
+1. Check for leftover steps with `squeue -u $USER` and `sacct -j <job id>`, and cancel any that remain with `scancel <job id>`. Under PBS, `qstat -u $USER` shows whether the job is still listed, and `qdel <job id>` removes it.
+2. Look earlier in the job’s output for another `BSSW-` ID. If there is one, the run had already failed before cleanup: fix that first, using its entry.
+3. If you set `BSSW_KILL_CMD`, remove it so the script uses the system’s `kill`, and run the job again.
 
 **Warning:** Do not treat a run that ended with this code as a success, even if `results.json` exists.
 
@@ -513,4 +511,4 @@ Report the sanitized logs through [support](/about/support/).
 
 ## Not listed here? {#not-listed}
 
-If your ID or symptom is not on this page, [report a missing diagnostic](/about/support/). Include the job's output, with account names, private host names and private paths replaced by placeholders such as `<account>`.
+If your ID or symptom is not on this page, [report a missing diagnostic](/about/support/). Include the job's output, sanitized: replace user names, account or project names, host and node names, and private paths with placeholders such as `<account>`.

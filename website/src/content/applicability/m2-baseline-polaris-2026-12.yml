@@ -61,7 +61,7 @@ review_after: "2027-04-02"
 resource_acknowledgment: alcf
 plain_language:
   tested:
-    text: "The example workflow ran start to finish under PBS on one Polaris node, and every result was correct. A second run was made to fail on purpose; it stopped at the check that the coordinator can serve (the readiness gate), before any worker started."
+    text: "The example workflow ran start to finish under PBS on one Polaris node, and every result was correct. A second run was made to fail on purpose. It stopped at the check that the coordinator can serve (the readiness gate), before any worker started."
     from: [result.checks, related_evidence.0]
   you_need:
     - { text: "Access to one compute node through PBS. The test used one node in the debug queue.", from: [assumptions.0] }

@@ -1,13 +1,15 @@
 ---
 title: "Support, issue reporting, and recovery"
 description: "Public defect channels, reproducibility fields, channel fallback, and unavailable-artifact recovery scope."
-lastUpdated: 2026-07-31
+lastUpdated: 2026-12-03
 l2c:
   lede: "Public defect channels, reproducibility fields, channel fallback, and unavailable-artifact recovery scope."
 ---
 <article>
 
 ## Report a problem
+Sanitize every log before you post it publicly: remove user names, account or project names, host and node names, and private paths, or replace them with placeholders such as `<account>`.
+
 - [Content or workflow defect](https://github.com/hpc-native/laptop-to-cluster/issues/new?template=defect.yml)
 - [Accessibility barrier](https://github.com/hpc-native/laptop-to-cluster/issues/new?template=accessibility.yml)
 - [Portability observation](https://github.com/hpc-native/laptop-to-cluster/issues/new?template=portability.yml)

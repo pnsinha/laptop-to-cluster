@@ -38,12 +38,12 @@
   --font-marks: "L2C Marks", "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", sans-serif; /* four glyphs only (U+25A0 U+25B2 U+25C6 U+25CF), one face so they match in size */
   /* Type sizes: one even ramp, 16 / 18 / 20 / 24 / 32 px at desktop (cqi falls back to the viewport when no container is set) */
   --text-fine: 0.875rem; /* 14px: captions, eyebrows, footer; the floor for essential text */
-  --text-label: 0.9375rem; /* 15px: interface labels, one step below the 16px body: nav, buttons, controls, breadcrumbs, table headers, pager, skip link */
+  --text-label: 0.9375rem; /* 15px: interface labels, one step below the 16px body: nav, buttons, controls, breadcrumbs, table headers, pager labels, skip link */
   --text-ui: var(--text-label); /* UI sans chrome resolves to the label size (15px); running sans text uses --text-base (16px) */
   --text-code: 0.9375rem; /* 15px: code blocks */
   --text-code-inline: max(0.875em, 0.875rem); /* inline code: 0.875em, never below 14px */
   --text-reading: 1rem; /* 16px reading serif: body text is never above 16px, at any width */
-  --text-lede: 1.125rem; /* 18px */
+  --text-lede: 1.125rem; /* 18px: sizes only the pager link titles; ledes and the home tagline use --text-reading */
   --text-h3: 1.25rem; /* 20px */
   --text-h2: 1.5rem; /* 24px */
   --text-display: clamp(1.75rem, 1.5rem + 1cqi, 2rem); /* page h1: 28px narrow, 32px at desktop, never above 40px */
@@ -553,7 +553,7 @@
   .content-header .lede,
   .hero .tagline {
     font-family: var(--font-reading);
-    font-size: var(--text-lede);
+    font-size: var(--text-reading);
     line-height: var(--leading-lede);
   }
   /* The lede under each h1 is balanced, so a short one never leaves a lone word on its second line. The home tagline is not. */
@@ -699,8 +699,9 @@
     :root[data-has-sidebar]:not([data-has-toc]):not([data-has-hero]) .main-pane { --sl-content-margin-inline: auto; width: calc(100% - var(--sl-sidebar-width)); }
   }
 
-  /* No motion: the sidebar group caret turns without a transition */
+  /* No motion: the sidebar group caret and the disclosure markers in page text turn without a transition */
   .sidebar .caret { transition: none; }
+  .sl-markdown-content summary::before { transition: none; }
 
   /* Site title and sidebar labels in the display serif */
   .site-title { font-size: 1.125rem; }
@@ -719,7 +720,7 @@
   .layout-prose { max-inline-size: var(--measure-prose); }
   .related-evidence { padding-inline-start: 1.125rem; }
   :where([data-has-hero]) .sl-markdown-content {
-    --l-lede: 1.125rem;
+    --l-lede: var(--text-reading);
     --l-h2: 1.5rem;
     --l-term: 1.25rem;
     --l-body: 1rem;
@@ -735,7 +736,7 @@
   .reading-section > * + *, .module-overview > * + * { margin-block-start: var(--flow-body); }
   :where(.reading-section, .module-overview) > :is(h2, h3) + :is(p, ul, ol) { margin-block-start: var(--flow-tight); }
   .layout-data { max-inline-size: 100%; }
-  .doors { margin-block-start: var(--space-4); }
+  .doors { margin-block-start: var(--space-4); container-type: inline-size; }
   /* Starlight colours each card's border and icon tile in turn; the doors stay neutral, so no door borrows a concept colour. */
   .doors .card { --sl-card-border: var(--border); --sl-card-bg: var(--surface); position: relative; }
   /* The whole door is its link, as the Guide page's cards are: the link's box stretches over the card. */
@@ -864,11 +865,24 @@
   @media (min-width: 64rem) {
     .doors .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
+  /* The doors' own width decides, so the sidebar counts: three cards need about 54rem, or each line is a few words. */
+  @container (max-width: 53.99rem) {
+    .doors .card-grid { grid-template-columns: minmax(0, 1fr); }
+  }
   .door > * + * { margin-block-start: var(--space-2); }
   .door__title { margin: 0; font-family: var(--font-display); font-size: var(--l-term, 1.25rem); font-weight: var(--weight-semibold); line-height: 1.25; }
   .door__summary { margin: 0; font-family: var(--font-reading); font-size: var(--l-body, 1rem); line-height: 1.5; }
   .door__go { margin: var(--space-3) 0 0; font-size: var(--text-label); }
   .door__link { font-weight: var(--weight-semibold); }
+
+  /* ---------- status-label key (home, under the Tested badge) and each door's time ---------- */
+  /* Neutral, like the badge: each label in the label style, then its definition in body text, one
+     line per label at desktop. Below it, the same space as below the badge. */
+  .status-key { max-inline-size: var(--measure-reading); margin: 0 0 var(--space-6); padding: 0; list-style: none; color: var(--text); font-family: var(--font-body); font-size: var(--text-base); line-height: var(--leading-reading); }
+  .status-key li + li { margin-block-start: var(--space-2); }
+  .status-key strong { font-size: var(--text-label); font-weight: var(--weight-semibold); }
+  /* The door's time, from its page's kind line, set like that kind line. */
+  .door__time { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--text-fine); line-height: var(--leading-fine); }
 
   /* ---------- crosswalk: rule + shape by default ---------- */
   .crosswalk { container-type: inline-size; }
@@ -954,8 +968,6 @@
 
   /* ---------- notices: warnings are a double ink rule plus the word, never colour alone ---------- */
   .notice { max-inline-size: var(--measure-prose); margin-block: var(--space-6); padding: var(--space-4) var(--space-5); color: var(--text); background: var(--warning-surface); border-inline-start: 0.375rem double var(--text); border-radius: 0 var(--radius-small) var(--radius-small) 0; }
-  .diagnostic-applicability { max-inline-size: var(--measure-prose); margin-block: var(--space-6); padding-inline-start: var(--space-3); border-inline-start: var(--border-strong) solid var(--muted); }
-  .diagnostic-applicability p + p { margin-block-start: var(--flow-tight); }
   .sources-scope { max-inline-size: var(--measure-prose); margin-block-start: var(--flow-section); padding-block-start: var(--space-6); border-block-start: var(--border-thin) solid var(--rule); }
   .sources-scope summary { cursor: pointer; font-size: var(--text-label); font-weight: var(--weight-semibold); }
   .external-label { color: var(--muted); font-size: var(--text-fine); }
@@ -1032,8 +1044,10 @@
   .diagram-svg .no { fill: var(--danger); font-family: var(--font-body); font-size: 14px; font-weight: 700; }
 
   /* ---------- troubleshooting: the ID ledger ---------- */
-  /* Each entry is a <details> whose summary holds its h2: the ID exactly as the job prints it, then
-     what you see. Closed, the entries read as one list, an ID column beside a symptom column. Open,
+  /* Each entry is a <details> whose summary holds its h2: the ID exactly as the job prints it, the
+     exit status the script ends with, then what you see. Closed, the entries read as one list: an ID
+     column, a symptom column and, at the end of the row, an exit-status column. The status follows
+     the ID in the heading, so it is read with the ID; a narrow column puts the two on one line. Open,
      an entry's text sits under the symptom at the reading measure, so the ID column stays clear for
      scanning. A fragment link opens its entry, and print opens all. The ledger is the page's index,
      so the page has no "On this page" column and its content may use a wider frame. */
@@ -1053,11 +1067,11 @@
   .diagnostic-entry:not(.diagnostic-entry + .diagnostic-entry) { margin-block-start: var(--space-6); border-block-start: var(--border-thin) solid var(--rule); }
   .diagnostic-entry > summary { display: flex; align-items: center; margin: 0; padding-block: var(--space-3); padding-inline: 0; }
   .diagnostic-entry > summary:hover { background: var(--surface); }
-  .diagnostic-entry > summary::before { flex: none; margin-inline: 0 var(--space-2); }
+  .diagnostic-entry > summary::before { flex: none; align-self: flex-start; margin-block-start: 0.1rem; margin-inline: 0 var(--space-2); }
   .diagnostic-entry > summary > h2 {
     display: grid;
     flex: 1;
-    grid-template-columns: var(--diag-id) minmax(0, 1fr);
+    grid-template-columns: var(--diag-id) minmax(0, 1fr) auto;
     column-gap: var(--diag-gap);
     align-items: baseline;
     margin: 0;
@@ -1075,6 +1089,7 @@
     background: none;
     border-radius: 0;
   }
+  .diagnostic-exit { grid-area: 1 / 3; justify-self: end; color: var(--muted); font-family: var(--font-technical); font-size: var(--text-fine); }
   .diagnostic-entry[open] > summary > h2 { font-weight: var(--weight-semibold); }
   .diagnostic-entry[open] { padding-block-end: var(--space-6); }
   .diagnostic-entry > :not(summary) { max-inline-size: var(--measure-prose); margin-inline-start: calc(var(--diag-lead) + var(--diag-id) + var(--diag-gap)); }
@@ -1082,9 +1097,12 @@
   .diagnostic-entry > * + * { margin-block-start: var(--flow-body); }
   .diagnostic-entry > summary + * { margin-block-start: var(--space-2); }
   .diagnostic-entry > :is(h3) + * { margin-block-start: var(--flow-tight); }
-  /* A narrow column puts the ID above what you see, and the entry text under both. */
+  /* A narrow column puts the ID and its exit status on one line, what you see under them, and the
+     entry text under both. The empty block after the status ends that first line. */
   @container (max-width: 40rem) {
-    .diagnostic-entry > summary > h2 { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-1); }
+    .diagnostic-entry > summary > h2 { display: block; }
+    .diagnostic-exit { margin-inline-start: var(--space-3); }
+    .diagnostic-exit::after { content: ""; display: block; }
     .diagnostic-entry > :not(summary) { margin-inline-start: var(--diag-lead); }
   }
 
@@ -1111,6 +1129,13 @@
   .resource-section { margin-block-start: var(--space-10); }
   .resource-section__header { max-inline-size: var(--measure-prose); margin-block-end: var(--space-4); }
   .resource-section__question { max-inline-size: var(--measure-prose); margin-block-start: var(--space-1); color: var(--muted); font-size: var(--text-base); }
+
+  /* ---------- glossary terms: one weight, the headings' own ---------- */
+  /* A glossary term is a dt with an id (no other dt in page content has one) and a strong inside.
+     Starlight sets a dt at 700 and the strong computes to 900 (bolder), heavier than any heading;
+     the whole term takes the headings' 600 instead. */
+  .sl-markdown-content dt[id]:not(:where(.not-content *)),
+  .sl-markdown-content dt[id]:not(:where(.not-content *)) strong { font-weight: var(--weight-semibold); }
 
   /* ---------- footer: Starlight's meta line and pager, then the site information block ---------- */
   .l2c-footer { display: flex; flex-direction: column; gap: var(--space-6); }
@@ -1168,14 +1193,20 @@
   @media (min-width: 64rem) {
     .table-overflow__instruction { display: none; }
   }
+  /* Where scroll-state queries work, the instruction shows only on a table that really scrolls, at any width. */
+  @supports (container-type: scroll-state) {
+    .table-overflow__instruction { display: none; }
+  }
   /* Without a frame, a region that really scrolls must say so. From 64rem the instruction is hidden for tables that fit; this shows it again for one that can scroll sideways. */
   @container scroll-state(scrollable: inline) {
     .table-overflow__instruction { display: block; }
     .diagram__hint { display: block; }
   }
   /* Browsers without scroll-state queries: a phone always scrolls a diagram, so say so there. */
-  @media (max-width: 49.99rem) {
-    .diagram__hint { display: block; }
+  @supports not (container-type: scroll-state) {
+    @media (max-width: 49.99rem) {
+      .diagram__hint { display: block; }
+    }
   }
   @media (max-width: 48rem) {
     .source-excerpt__meta { overflow-wrap: anywhere; }

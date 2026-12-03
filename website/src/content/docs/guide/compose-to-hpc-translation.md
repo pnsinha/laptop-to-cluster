@@ -1,7 +1,7 @@
 ---
 title: "Translate a Compose file"
 description: "See what each part of your Compose file becomes on a cluster, then edit the example job to run your own services."
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 l2c:
   kindLine: "Module 3 · Reading · about 25 min"
   lede: "See what each part of your Compose file becomes on a cluster, then edit the example job to run your own services."
@@ -17,6 +17,7 @@ l2c:
 <h3>Prerequisites</h3>
 
 - Read [Module 1: Scheduler as orchestrator](/guide/scheduler-as-orchestrator/), or take the [five-minute tour](/guide/tour/)
+- Have your `compose.yaml` at hand. Docker's [Compose file reference](https://docs.docker.com/reference/compose-file/) defines every key it can hold.
 
 </section>
 
@@ -74,7 +75,13 @@ For each construct in your Compose file, find its cluster form. The terms [job s
 | the same pattern on a PBS-family scheduler | `pbs/baseline.pbs`: each service is an ordinary background process inside the allocation, not a job step ([Module 4](/guide/slurm-and-pbs-templates/)) | Tested on ALCF Polaris |
 | the same pattern with Charliecloud instead of Apptainer | A `ch-run` launch line ([Module 5](/guide/apptainer-and-charliecloud/)) | Designed, not run |
 
-**Tested** rows ran in the example job on a cluster. [What was tested where](/adoption/evaluate/#not-tested) names the cluster and links the full test record. The Shim-tested row ran only off-cluster, against a fake scheduler and a fake container runtime. Rows marked Designed, not run follow the same pattern, but nobody has run them yet.
+The status column uses the site's three labels:
+
+- **Tested**: it ran on a named cluster. The test record says which cluster and when.
+- **Shim-tested**: it ran off-cluster, against test fixtures or local Docker, never on a cluster.
+- **Designed, not run**: it follows the same pattern, but nobody has run it yet.
+
+[What was tested where](/adoption/evaluate/#not-tested) names the clusters and links the full test records.
 
 ## Step 3: Fill in the template
 
@@ -202,7 +209,7 @@ Pick one Compose stack you use. Fill in the Step 1 worksheet, write the cluster 
 
 <details>
 <summary>Review source roles and citations</summary>
-<ul><li data-authority="sow"><strong>SOW commitment:</strong> Expand portability patterns across schedulers, runtimes, and workflow shapes. <cite>Fellowship SOW, Milestone 2</cite></li><li data-authority="project-decision"><strong>Project decision:</strong> Publish a cross-cutting translation guide before releasing scheduler-specific templates. <cite>Milestone 2 scope</cite></li></ul>
+<ul><li data-authority="sow"><strong>SOW commitment:</strong> Expand portability patterns across schedulers, runtimes, and workflow shapes. <cite>Fellowship SOW, Milestone 2</cite></li><li data-authority="project-decision"><strong>Project decision:</strong> Publish a cross-cutting translation guide before releasing scheduler-specific templates. <cite>Milestone 2 scope</cite></li><li data-authority="official-docs"><strong>Docker documentation:</strong> what each Compose key means, including <code>depends_on</code>, <code>healthcheck</code>, <code>volumes</code>, <code>ports</code> and <code>restart</code>. <cite><a href="https://docs.docker.com/reference/compose-file/">Compose file reference</a></cite></li></ul>
 <p>Project-adopted practices and project decisions are not BSSw Fellowship Program requirements.</p>
 </details>
 </section>
