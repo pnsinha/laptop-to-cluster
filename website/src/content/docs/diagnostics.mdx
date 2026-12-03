@@ -6,7 +6,7 @@ tableOfContents: false
 lastUpdated: 2026-12-03
 l2c:
   kindLine: "Troubleshooting"
-  lede: "When a run fails, the job output names an ID that starts with BSSW-. Find that ID below, or choose the symptom you see."
+  lede: "When a run fails, the job’s output names an ID that starts with BSSW-. Find that ID or the job’s exit status below, or start from the symptom you see."
 ---
 import { CURRENT_RECORD_PATH } from '../current-record';
 
@@ -14,13 +14,17 @@ Select an ID to see what it means, what usually causes it and how to fix it. Eac
 
 ## No BSSW ID? {#no-bssw-id}
 
-Some problems stop the run before the script starts, so the job prints no ID:
+Some problems stop the run before the script can print an ID. Start from what you see:
 
 | What you see | What to do |
 |---|---|
-| `sbatch` prints an error and no job starts, for example about the account or partition | See [`BSSW-PREQ-SLURM`](#bssw-preq-slurm). |
-| The job is still waiting: `squeue -u $USER` shows it as `PD` | It is waiting for a node, which can take minutes or hours. See [Wait for the job](/start/#wait-for-the-job). Under PBS, `qstat <job id>` shows `Q` while it waits. |
-| Building the image fails with an Apptainer error | See [Get the container image](/start/#get-the-container-image). |
+| Building or pulling the image fails with an Apptainer error | See [Get the container image](/start/#get-the-container-image). |
+| `sbatch` or `qsub` prints an error and no job id | The scheduler refused the job, so the script never ran. Its message names the problem, for example an account, partition or queue it does not accept. Check your values in [Record your local values](/start/#record-your-local-values). |
+| The job waits: `squeue -u $USER` shows `PD`, or `qstat <job id>` shows `Q` | It is waiting for a node, which can take minutes or hours. See [Wait for the job](/start/#wait-for-the-job). |
+| The job ended and you cannot find an ID | Search the job’s output file for `BSSW-`: `slurm-<job id>.out`, or `bssw-baseline.o<number>` under PBS, in the folder you submitted from. If it is not there, look in `<scratch root>/bssw-<job id>/logs/diagnostic.log`. |
+| `sacct` shows `TIMEOUT` or `CANCELLED` | See [`BSSW-CLEANUP-SIGNAL`](#bssw-cleanup-signal). |
+| PBS reports an `Exit_status` of 256 or more, or `-29` | See [`BSSW-CLEANUP-SIGNAL`](#bssw-cleanup-signal). |
+| `results.json` is in the run folder, but `result.json` is not | The run did not succeed: `result.json` is its only success marker. The ID in the job’s output says why, for example [`BSSW-VERIFY-RESULT`](#bssw-verify-result) when the results failed verification, or [`BSSW-CLEANUP-CHILD`](#bssw-cleanup-child) when cleanup removed the marker. |
 
 <details class="diagnostic-entry" id="bssw-preq-slurm">
 <summary>
