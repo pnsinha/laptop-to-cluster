@@ -1,7 +1,7 @@
 ---
 title: "The five-minute tour"
 description: "Why docker compose up stops working on a shared cluster, what you do instead in six steps, and whether this guide is for you."
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 prev: false
 l2c:
   kindLine: "Module 0 · Reading · about 5 min"
@@ -36,11 +36,15 @@ On your laptop, `docker compose up` starts every service of your project. A shar
 
 ### What you need {#what-you-need}
 
-- Docker Compose basics: what a service, an image and a volume are.
-- A Unix shell: moving around, editing a file and running a command.
+- Docker Compose basics: what a service, an image and a volume are. Docker's [Compose overview](https://docs.docker.com/compose/) explains them.
+- A Unix shell: moving around, editing a file and running a command. Software Carpentry's [Unix shell lesson](https://swcarpentry.github.io/shell-novice/) teaches these.
 - To read this guide: nothing else.
-- To run the example: a way to sign in to a cluster that uses Slurm, an account there that lets you request one node, Apptainer on its compute nodes, and a private folder you can write to for job scratch. You do not need to have run a batch job before: [Run the example](/start/) walks you through your first one and shows how to check each item.
+- To run the example: a way to sign in to a cluster that uses Slurm, an account there that lets you request one node, Apptainer on its compute nodes, and a private folder you can write to for job scratch. You do not need to have run a batch job before: [Run the example](/start/) walks you through your first one and shows how to check each item. For the wider picture, read Slurm's [Quick Start User Guide](https://slurm.schedmd.com/quickstart.html).
 - If your cluster uses PBS, [Module 4](/guide/slurm-and-pbs-templates/#submit-under-pbs) has a PBS version of the job, Tested on ALCF Polaris.
+
+### What this guide does not cover
+
+It teaches only as much Slurm, PBS and Apptainer as the example needs. It does not cover jobs that span several nodes, services that must stay up past a time limit, performance tuning or your center's own onboarding. For those, use the [Apptainer documentation](https://apptainer.org/docs/), the [Software Carpentry lessons](https://software-carpentry.org/lessons/) and your center's user guide. The evaluation guide also lists [when not to use this pattern](/adoption/evaluate/#when-not).
 
 ## The big idea
 
