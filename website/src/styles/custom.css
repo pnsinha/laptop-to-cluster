@@ -1370,7 +1370,7 @@
 @page cheat { margin: 0.35in; }
 @media print {
   html:has(.cheat-sheet) { page: cheat; }
-  body:has(.cheat-sheet) :is(.sl-skip-link, .header, .sidebar, .right-sidebar, .sources-scope, .table-overflow__instruction, .pagination-links, .l2c-footer__meta, .l2c-site-info nav, .content-header .lede) { display: none; }
+  body:has(.cheat-sheet) :is(.sl-skip-link, .header, .sidebar, .right-sidebar, .sources-scope, .related-pages, .table-overflow__instruction, .pagination-links, .l2c-footer__meta, .l2c-site-info nav, .content-header .lede) { display: none; }
   body:has(.cheat-sheet) { font-size: 8.5pt; line-height: 1.15; }
   body:has(.cheat-sheet) main { inline-size: auto; max-inline-size: none; margin: 0; padding: 0; }
   body:has(.cheat-sheet) :is(.content-panel, .sl-container, .sl-markdown-content) { margin: 0; padding: 0; border: 0; }
@@ -1398,7 +1398,7 @@
   .cheat-sheet .submit-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; grid-auto-flow: column; column-gap: 0.2in; align-items: start; }
   .cheat-sheet .submit-pair > * { margin: 0 0 2pt; }
   body:has(.cheat-sheet) .l2c-site-info { margin: 4pt 0 0; padding: 3pt 0 0; border-block-start: 0.5pt solid #000; }
-  body:has(.cheat-sheet) .l2c-site-info .acknowledgment { margin: 0; font-size: 7pt; line-height: 1.2; }
+  body:has(.cheat-sheet) .l2c-site-info .acknowledgment { margin: 0; font-size: 8pt; line-height: 1.2; }
 }
 
 

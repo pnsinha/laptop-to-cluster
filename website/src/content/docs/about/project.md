@@ -31,3 +31,13 @@ Each milestone says what has actually been run and labels the rest. Milestone 2â
 The fellowship Statement of Work controls deliverables and dates. Official BSSw program material provides program context. Prior-fellow examples inform project-adopted practices but do not create program obligations.
 
 </article>
+
+<section class="reading-section related-pages" aria-labelledby="related">
+
+## Related pages {#related}
+
+- [Milestone 1](/milestones/1/)
+- [Milestone 2](/milestones/2/)
+- [Talks and papers](/about/talks-and-papers/)
+
+</section>

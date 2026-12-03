@@ -46,6 +46,8 @@ A heading keeps an anchor that predates its text with `## Text {#anchor}`. Use t
 
 Starlight's own components are used as they are: `Aside`, `LinkButton`, `Card`, `CardGrid`, `LinkCard`.
 
+Page endings: each module (the tour and Modules 1 to 5) ends with Key points, then `Check your work` (`#completion`), `Continue learning` (`#related`) and `Sources and scope`; the workflow package links and a module's next step sit inside Continue learning. Run the example, whose check is one of its steps, ends with Continue learning and Sources and scope. Each reference page (Troubleshooting, the cheat sheet, the glossary, and the About, Accessibility, Attribution and Support pages) ends with `Related pages` (`#related`), which the cheat sheet hides in print. `tests/built/page-endings.test.ts` holds this.
+
 ## Styles
 
 `custom.css` declares the cascade layers first: `l2c-base, starlight, l2c-theme, l2c-components, l2c-utilities`. Starlight's rules sit in `starlight`, so a site rule in a later layer wins without specificity games. Then, in order: tokens (both themes, print, forced colours), the self-hosted `@font-face` rules (two of them preloaded in `astro.config.mjs`), the mapping onto Starlight's `--sl-*` properties, one block per component, utilities, and the crosswalk and cheat-sheet enhancements.

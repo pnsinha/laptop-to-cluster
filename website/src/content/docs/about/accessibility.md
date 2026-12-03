@@ -1,7 +1,7 @@
 ---
 title: "Accessibility"
 description: "Accessibility approach, known status, and a public barrier-reporting path."
-lastUpdated: 2026-07-31
+lastUpdated: 2026-12-03
 l2c:
   lede: "Accessibility approach, known status, and a public barrier-reporting path."
 ---
@@ -17,3 +17,12 @@ The site provides semantic landmarks, a skip link, visible keyboard focus, descr
 The release review records automated accessibility checks and manual keyboard-navigation and content-structure checks for representative page types. These checks do not guarantee that every visitor will encounter no barrier; please report any problem.
 
 </article>
+
+<section class="reading-section related-pages" aria-labelledby="related">
+
+## Related pages {#related}
+
+- [Support](/about/support/)
+- [Attribution and licenses](/about/attribution/)
+
+</section>

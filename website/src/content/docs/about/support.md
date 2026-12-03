@@ -24,3 +24,12 @@ Sanitize every log before you post it publicly: remove user names, account or pr
 Email the [project maintainer](mailto:parmanandsinha@gmail.com?subject=BSSw%20resource%20report) with the same sanitized information and identify the failed channel. If email is also unavailable, use the [BSSw contact page](https://bssw.io/contact) to request a project-maintainer handoff without including security details.
 
 </article>
+
+<section class="reading-section related-pages" aria-labelledby="related">
+
+## Related pages {#related}
+
+- [Troubleshooting](/diagnostics/)
+- [Accessibility](/about/accessibility/)
+
+</section>
