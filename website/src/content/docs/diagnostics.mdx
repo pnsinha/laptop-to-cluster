@@ -13,17 +13,17 @@ Select an ID to see what it means, what usually causes it and how to fix it. Eac
 
 ## No BSSW ID? {#no-bssw-id}
 
-Some problems stop the run before the script can print an ID. Start from what you see:
+Some problems leave no ID, or you may not have found it yet. Start from what you see:
 
 | What you see | What to do |
 |---|---|
 | Building or pulling the image fails with an Apptainer error | See [Get the container image](/start/#get-the-container-image). |
-| `sbatch` or `qsub` prints an error and no job id | The scheduler refused the job, so the script never ran. Its message names the problem, for example an account, partition or queue it does not accept. Check your values in [Record your local values](/start/#record-your-local-values). |
+| `sbatch` or `qsub` prints an error and no job id | The scheduler refused the job. Its message says why, for example a wrong account, partition or queue. Check them in [Record your local values](/start/#record-your-local-values). |
 | The job waits: `squeue -u $USER` shows `PD`, or `qstat <job id>` shows `Q` | It is waiting for a node, which can take minutes or hours. See [Wait for the job](/start/#wait-for-the-job). |
 | The job ended and you cannot find an ID | Search the job’s output file for `BSSW-`: `slurm-<job id>.out`, or `bssw-baseline.o<number>` under PBS, in the folder you submitted from. If it is not there, look in `<scratch root>/bssw-<job id>/logs/diagnostic.log`. |
 | `sacct` shows `TIMEOUT` or `CANCELLED` | See [`BSSW-CLEANUP-SIGNAL`](#bssw-cleanup-signal). |
 | PBS reports an `Exit_status` of 256 or more, or `-29` | See [`BSSW-CLEANUP-SIGNAL`](#bssw-cleanup-signal). |
-| `results.json` is in the run folder, but `result.json` is not | The run did not succeed: `result.json` is its only success marker. The ID in the job’s output says why, for example [`BSSW-VERIFY-RESULT`](#bssw-verify-result) when the results failed verification, or [`BSSW-CLEANUP-CHILD`](#bssw-cleanup-child) when cleanup removed the marker. |
+| After the job ends, the run folder has `results.json` but no `result.json` | The run failed: `result.json` is its only success marker. The ID in the job’s output says why, for example [`BSSW-VERIFY-RESULT`](#bssw-verify-result) or [`BSSW-CLEANUP-CHILD`](#bssw-cleanup-child). |
 
 <details class="diagnostic-entry" id="bssw-preq-slurm">
 <summary>
@@ -280,7 +280,7 @@ The image was rebuilt or replaced after its checksum was recorded, or the file w
 
 ### Recovery steps {#bssw-integrity-image--recovery-steps}
 1. Run `container/acquire.sh` again to build a fresh image and a fresh checksum record.
-2. If `acquire.sh` itself prints this code, restore `container/Apptainer.def` and `container/image-lock.json` from the release.
+2. If `acquire.sh` itself prints this ID, restore `container/Apptainer.def` and `container/image-lock.json` from the release.
 
 **Warning:** Do not edit the checksum record to match a different image.
 
@@ -366,7 +366,7 @@ Report sanitized coordinator logs through [support](/about/support/).
 ### Signal {#bssw-ready-timeout--signal}
 The job prints `BSSW-READY-TIMEOUT` and exits with code 75. The coordinator did not show that it was ready in time, so the job stopped it before any worker started.
 
-The job waits up to `READINESS_TIMEOUT` seconds (30 by default) for the coordinator to write its address. Then it waits up to the same time again for the coordinator to answer a health check over [loopback](/about/glossary/#loopback): the answer must say `ready` and give the job's task count. If either wait runs out, the run stops here. This failure path is Tested on [Purdue Anvil](/applicability/m2-baseline-anvil-2026-10/) and [ALCF Polaris](/applicability/m2-baseline-polaris-2026-12/).
+The job waits up to `READINESS_TIMEOUT` seconds (30 by default) for the coordinator to write its address. Then it waits up to the same time again for the coordinator to answer a health check over [loopback](/about/glossary/#loopback): the answer must say `ready` and give the job's task count. If either wait runs out, the run stops here. Running out of the first wait is Tested on [Purdue Anvil](/applicability/m2-baseline-anvil-2026-10/) and [ALCF Polaris](/applicability/m2-baseline-polaris-2026-12/). Running out of the second wait is Shim-tested: it has not happened on a cluster.
 
 ### Likely causes {#bssw-ready-timeout--likely-causes}
 `READINESS_TIMEOUT` is shorter than the time the coordinator needs to start on your node. Or the health check cannot reach the coordinator, because your center does not allow loopback connections on compute nodes. Or the coordinator started but is stuck and does not answer.
