@@ -60,15 +60,16 @@ fallback is not private.
 
 ## Run under PBS
 
-Status: **Shim-tested; Designed, not run on a PBS cluster.** `pbs/baseline.pbs` keeps
+Status: **Tested on ALCF Polaris** (December 2026). `pbs/baseline.pbs` keeps
 the Slurm script's contract: the same variables and bounds, except that it drops
 `BSSW_SRUN_CMD` and `BSSW_SLURM_VERSION_CMD` and adds `BSSW_WORKFLOW_ROOT` and
 `BSSW_PBS_VERSION_CMD`; the same integrity checks, runtime layout, events, readiness
 gate and cleanup; and the same diagnostics and exit codes, except that a missing or
 malformed job id prints `BSSW-PREQ-PBS` where the Slurm script prints
-`BSSW-PREQ-SLURM`. It has only been exercised with the fake-runtime fixture described
-below. The Slurm template was tested on Purdue Anvil; the PBS template has no test
-record.
+`BSSW-PREQ-SLURM`. It ran on one ALCF Polaris node in December 2026, with the image
+tested on Purdue Anvil (Polaris compute nodes refused `--fakeroot` image builds); its
+other failure paths have been exercised only with the fake-runtime fixture described
+below. The test records are on the project site.
 
 ```sh
 cd workflows/baseline-slurm-apptainer

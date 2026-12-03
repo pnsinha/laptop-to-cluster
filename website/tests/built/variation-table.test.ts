@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+import { CURRENT_PBS_RECORD_ID } from '../../src/content/current-record';
 import { SYSTEMS, type SystemName } from '../../src/content/systems';
 import { pages, text } from './dist';
 
@@ -10,10 +11,13 @@ import { pages, text } from './dist';
    the published anchors its rows point at still exist; each row's "Why it varies" sentence is on its own
    full-width line under the row, tied to the row's header. */
 type Form = { form?: string; note?: string };
-const rows = parse(readFileSync(new URL('../../src/content/cluster-values.yml', import.meta.url), 'utf8')) as { id: string; label: string; slurm?: Form; pbs?: Form; both?: Form; anvil_from?: string[]; why: { text: string } }[];
+const rows = parse(readFileSync(new URL('../../src/content/cluster-values.yml', import.meta.url), 'utf8')) as { id: string; label: string; slurm?: Form; pbs?: Form; both?: Form; anvil_from?: string[]; pbs_from?: string[]; why: { text: string } }[];
 const anchors = JSON.parse(readFileSync(new URL('./anchors.json', import.meta.url), 'utf8')) as Record<string, string[]>;
 const where = ['/guide/slurm-and-pbs-templates/'];
-const tables = pages.flatMap(({ path, html }) => [...html.matchAll(/<div class="vt not-content" data-source-id="([^"]+)">([\s\S]*?)<\/table><\/div>/g)].map((match) => ({ path, id: match[1], block: match[2] })));
+const tables = pages.flatMap(({ path, html }) => [...html.matchAll(/<div class="vt not-content" data-source-id="([^"]+)"(?: data-pbs-source-id="([^"]+)")?>([\s\S]*?)<\/table><\/div>/g)].map((match) => ({ path, id: match[1], pbsId: match[2], block: match[3] })));
+const readRecord = (recordId: string) => parse(readFileSync(new URL(`../../src/content/applicability/${recordId}.yml`, import.meta.url), 'utf8'));
+/* The record's own sentence for a pointer such as assumptions.1 or result.checks.0. */
+const item = (record: Record<string, any>, ref: string) => (ref.startsWith('result.checks') ? record.result.checks : record[ref.split('.')[0]])[Number(ref.split('.')[1 + (ref.startsWith('result') ? 1 : 0)])];
 const month = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 /* Text without spaces or backticks, so a note's `commands` compare with their <code> rendering. */
 const squash = (value: string) => value.replace(/[\s`]/g, '');
@@ -23,8 +27,12 @@ describe('What varies by center table', () => {
   it('appears on Module 4, and nowhere else', () => {
     expect(tables.map(({ path }) => path).sort()).toEqual([...where].sort());
   });
-  for (const { path, id, block } of tables) {
-    const record = parse(readFileSync(new URL(`../../src/content/applicability/${id}.yml`, import.meta.url), 'utf8'));
+  it('shows the PBS test record on Module 4', () => {
+    expect(tables.find(({ path }) => path === '/guide/slurm-and-pbs-templates/')?.pbsId).toBe(CURRENT_PBS_RECORD_ID);
+  });
+  for (const { path, id, pbsId, block } of tables) {
+    const record = readRecord(id);
+    const pbsRecord = pbsId ? readRecord(pbsId) : undefined;
     describe(path, () => {
       it('has one row per cluster-values row, with both scheduler forms or the one form they share, and its why line', () => {
         for (const row of rows) {
@@ -32,12 +40,12 @@ describe('What varies by center table', () => {
           expect(text(tr), row.id).toContain(row.label);
           const forms = row.both ? [row.both] : [row.slurm!, row.pbs!];
           for (const value of forms.flatMap(shown)) expect(squash(text(tr)), row.id).toContain(squash(value));
-          expect([...tr.matchAll(/<td\b/g)], row.id).toHaveLength(row.both ? 2 : 3);
+          expect([...tr.matchAll(/<td\b/g)], row.id).toHaveLength((row.both ? 2 : 3) + (pbsRecord ? 1 : 0));
           if (row.both) expect(tr, row.id).toContain('colspan="2"');
           expect(tr, row.id).toContain(`id="vt-${row.id}"`);
           const why = new RegExp(`<tr[^>]*data-why="${row.id}"[\\s\\S]*?</tr>`).exec(block)?.[0] ?? '';
           expect(why, row.id).toContain(`headers="vt-${row.id}"`);
-          expect(why, row.id).toContain('colspan="4"');
+          expect(why, row.id).toContain(`colspan="${pbsRecord ? 5 : 4}"`);
           expect(text(why), row.id).toContain(text(`Why it varies: ${row.why.text}`));
         }
       });
@@ -54,8 +62,16 @@ describe('What varies by center table', () => {
         const thead = /<thead[\s\S]*?<\/thead>/.exec(block)![0];
         expect(thead).not.toMatch(/<a\b|tabindex/);
         const source = /<p class="vt__source">([\s\S]*?)<\/p>/.exec(block)![1];
-        expect(text(source).replace(/ ,/g, ',').replace(/ \./g, '.')).toBe(`${system} column: from the test record, ${month(record.validation_date)}.`);
+        const pbsSystem = pbsRecord ? SYSTEMS[pbsRecord.environment.public_name as SystemName].where : '';
+        const pbsLine = pbsRecord ? ` ${pbsSystem} column: from the PBS test record, ${month(pbsRecord.validation_date)}.` : '';
+        expect(text(source).replace(/ ,/g, ',').replace(/ \./g, '.')).toBe(`${system} column: from the test record, ${month(record.validation_date)}.${pbsLine}`);
         expect(source).toContain(`href="/applicability/${id}/"`);
+        if (pbsRecord) {
+          expect(source).toContain(`href="/applicability/${pbsId}/"`);
+          const pbsHeader = /<th[^>]*class="vt__pbs"[^>]*>([\s\S]*?)<\/th>/.exec(block)![1];
+          expect(text(pbsHeader)).toBe(`${pbsSystem} From the PBS test record`);
+          expect(block).toContain(`data-label="${pbsSystem} (PBS test record)"`);
+        }
         expect(block.indexOf('vt__source')).toBeLessThan(block.indexOf('<table'));
         expect(block).toContain(`data-label="${system} (test record)"`);
       });
@@ -66,8 +82,13 @@ describe('What varies by center table', () => {
         for (const row of rows) {
           const cell = new RegExp(`data-row="${row.id}"[\\s\\S]*?<td[^>]*class="vt__anvil"[^>]*>([\\s\\S]*?)</td>`).exec(block)![1];
           if (!row.anvil_from?.length) { expect(text(cell), row.id).toBe('Not recorded'); continue; }
-          const expected = row.anvil_from.map((ref) => (ref.startsWith('result.checks') ? record.result.checks : record[ref.split('.')[0]])[Number(ref.split('.')[1 + (ref.startsWith('result') ? 1 : 0)])]);
-          expect(text(cell), row.id).toBe(text(expected.join(' ')));
+          expect(text(cell), row.id).toBe(text(row.anvil_from.map((ref) => item(record, ref)).join(' ')));
+        }
+        if (!pbsRecord) return;
+        for (const row of rows) {
+          const cell = new RegExp(`data-row="${row.id}"[\\s\\S]*?<td[^>]*class="vt__pbs"[^>]*>([\\s\\S]*?)</td>`).exec(block)![1];
+          if (!row.pbs_from?.length) { expect(text(cell), row.id).toBe('Not recorded'); continue; }
+          expect(text(cell), row.id).toBe(text(row.pbs_from.map((ref) => item(pbsRecord, ref)).join(' ')));
         }
       });
     });

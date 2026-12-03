@@ -207,6 +207,8 @@ export const clusterValueSchema = z.object({
   ]),
   why: z.object({ text: nonEmpty, href: whyHref }).strict(),
   anvil_from: z.array(z.string().regex(/^(?:assumptions|portability_boundaries|limitations|result\.checks)\.\d+$/, 'must point at one item of a record list, such as assumptions.1')).default([]),
+  /** The same, for the PBS record (CURRENT_PBS_RECORD_ID). */
+  pbs_from: z.array(z.string().regex(/^(?:assumptions|portability_boundaries|limitations|result\.checks)\.\d+$/, 'must point at one item of a record list, such as assumptions.1')).default([]),
 }).strict().superRefine((row, context) => {
   const separate = row.slurm !== undefined && row.pbs !== undefined;
   if (row.both ? row.slurm !== undefined || row.pbs !== undefined : !separate) {

@@ -65,7 +65,7 @@ EXPECTED_PATH=$WF/expected/results.json \
   slurm/baseline.sbatch
 ```
 
-On PBS (Shim-tested; Designed, not run on a PBS cluster), run the first three lines, then `qsub`. PBS deletes its own `TMPDIR` when the job ends, so point `BSSW_SCRATCH_ROOT` at storage that outlives the job.
+On PBS (Tested on ALCF Polaris), run the first three lines, then `qsub`. PBS deletes its own `TMPDIR` when the job ends, so point `BSSW_SCRATCH_ROOT` at storage that outlives the job.
 
 ```bash
 qsub -A <account> -q <queue> \

@@ -8,22 +8,34 @@
    that row is hidden below 60rem, where a link inside it would take keyboard focus out of sight.
    Nothing here says where or when anything was tested by hand.
    Each row's "Why it varies" sentence sits on a full-width line under it, tied to the row's header, so
-   the four columns keep room for the commands. */
+   the columns keep room for the commands. With `pbsRecord`, a second record column shows the PBS
+   template's test record the same way, from each row's pbs_from. */
 import { getCollection, getEntry } from 'astro:content';
 import VariationCell from './VariationCell.astro';
 import { environmentWhere, formatMonthYear, recordItem } from '../content/evidence';
 import type { ClusterValue } from '../content/schema';
 
-interface Props { record: string; /** The page this table sits on, so a row never links to its own page. */ current: string }
-const { record: id, current } = Astro.props;
-const entry = await getEntry('applicability', id);
-if (!entry) throw new Error(`VariationTable: no test record ${id}`);
-const record = entry.data;
+interface Props {
+  record: string;
+  /** The PBS template's test record, shown as a second record column. */
+  pbsRecord?: string;
+  /** The page this table sits on, so a row never links to its own page. */
+  current: string;
+}
+const { record: id, pbsRecord: pbsId, current } = Astro.props;
+const load = async (recordId: string) => {
+  const entry = await getEntry('applicability', recordId);
+  if (!entry) throw new Error(`VariationTable: no test record ${recordId}`);
+  return entry.data;
+};
+const record = await load(id);
+const pbs = pbsId ? await load(pbsId) : undefined;
 const where = environmentWhere(record);
+const pbsWhere = pbs ? environmentWhere(pbs) : '';
 const rows = (await getCollection('clusterValues')).map(({ data }) => data).sort((a, b) => a.order - b.order);
-const anvilText = (refs: string[]) => refs.map((ref) => {
-  const value = recordItem(record, ref);
-  if (value === undefined) throw new Error(`VariationTable: record ${id} has no ${ref}`);
+const itemsFrom = (source: typeof record, refs: string[]) => refs.map((ref) => {
+  const value = recordItem(source, ref);
+  if (value === undefined) throw new Error(`VariationTable: record ${source.id} has no ${ref}`);
   return value;
 });
 /* Each "Why it varies" link names the section it opens. */
@@ -34,8 +46,8 @@ const SEE: Record<ClusterValue['why']['href'], string> = {
   '/adoption/evaluate/#assumptions-about-your-center': 'Evaluate: assumptions about your center',
 };
 ---
-<div class="vt not-content" data-source-id={record.id}>
-  <p class="vt__source">{where} column: from the <a href={`/applicability/${record.id}/`}>test record</a>, {formatMonthYear(record.validation_date)}.</p>
+<div class="vt not-content" data-source-id={record.id} data-pbs-source-id={pbs?.id}>
+  <p class="vt__source">{where} column: from the <a href={`/applicability/${record.id}/`}>test record</a>, {formatMonthYear(record.validation_date)}.{pbs && <> {pbsWhere} column: from the <a href={`/applicability/${pbs.id}/`}>PBS test record</a>, {formatMonthYear(pbs.validation_date)}.</>}</p>
   <table role="table" aria-label="What varies by center">
     <thead role="rowgroup">
       <tr role="row">
@@ -43,11 +55,13 @@ const SEE: Record<ClusterValue['why']['href'], string> = {
         <th role="columnheader" scope="col">Slurm <span class="vt__kind">Generic syntax reference</span></th>
         <th role="columnheader" scope="col">PBS Pro <span class="vt__kind">Generic syntax reference</span></th>
         <th role="columnheader" scope="col" class="vt__anvil">{where} <span class="vt__kind">From the test record</span></th>
+        {pbs && <th role="columnheader" scope="col" class="vt__pbs">{pbsWhere} <span class="vt__kind">From the PBS test record</span></th>}
       </tr>
     </thead>
     <tbody role="rowgroup">
       {rows.map((row) => {
-        const anvil = anvilText(row.anvil_from);
+        const anvil = itemsFrom(record, row.anvil_from);
+        const pbsItems = pbs ? itemsFrom(pbs, row.pbs_from) : [];
         const header = `vt-${row.id}`;
         return (
           <>
@@ -64,9 +78,14 @@ const SEE: Record<ClusterValue['why']['href'], string> = {
               <td role="cell" data-label={`${where} (test record)`} class="vt__anvil">
                 {anvil.length ? anvil.map((value) => <p>{value}</p>) : <p class="vt__none">Not recorded</p>}
               </td>
+              {pbs && (
+                <td role="cell" data-label={`${pbsWhere} (PBS test record)`} class="vt__pbs">
+                  {pbsItems.length ? pbsItems.map((value) => <p>{value}</p>) : <p class="vt__none">Not recorded</p>}
+                </td>
+              )}
             </tr>
             <tr role="row" class="vt__why" data-why={row.id}>
-              <td role="cell" colspan="4" headers={header}>
+              <td role="cell" colspan={pbs ? 5 : 4} headers={header}>
                 <p class="vt__why-text"><strong>Why it varies:</strong> {row.why.text}{!row.why.href.startsWith(current) && <> See <a href={row.why.href}>{SEE[row.why.href]}</a>.</>}</p>
               </td>
             </tr>
