@@ -870,12 +870,14 @@
   .door__go { margin: var(--space-3) 0 0; font-size: var(--text-label); }
   .door__link { font-weight: var(--weight-semibold); }
 
-  /* ---------- status-label key (home, under the Tested badge) ---------- */
+  /* ---------- status-label key (home, under the Tested badge) and each door's time ---------- */
   /* Neutral, like the badge: each label in the label style, then its definition in body text, one
      line per label at desktop. Below it, the same space as below the badge. */
   .status-key { max-inline-size: var(--measure-reading); margin: 0 0 var(--space-6); padding: 0; list-style: none; color: var(--text); font-family: var(--font-body); font-size: var(--text-base); line-height: var(--leading-reading); }
   .status-key li + li { margin-block-start: var(--space-2); }
   .status-key strong { font-size: var(--text-label); font-weight: var(--weight-semibold); }
+  /* The door's time, from its page's kind line, set like that kind line. */
+  .door__time { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--text-fine); line-height: var(--leading-fine); }
 
   /* ---------- crosswalk: rule + shape by default ---------- */
   .crosswalk { container-type: inline-size; }

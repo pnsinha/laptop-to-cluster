@@ -1,7 +1,12 @@
 ---
 /* The three doors on the home page, as Starlight cards. The card title is the audience line, so a
-   reader self-selects first; the door's name is a heading inside the card, then the summary and the
-   one link, whose box the stylesheet stretches over the whole card. The page passes the doors in. */
+   reader self-selects first; the door's name is a heading inside the card, then the time its page
+   takes, the summary and the one link, whose box the stylesheet stretches over the whole card. The
+   page passes the doors in. The time is read at build time from the kind line of the page the door
+   links to ("Module 3 · Reading · about 25 min" shows "About 25 min"), so the home page cannot drift
+   from the pages. The build fails if that page does not exist or has no kind line; a kind line with
+   no "about N min" gives the door no time, and the build says so. */
+import { getCollection } from 'astro:content';
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
 type DoorId = 'understand' | 'translate' | 'evaluate';
@@ -12,6 +17,20 @@ const { doors } = Astro.props;
 const ICONS: Record<DoorId, 'open-book' | 'random' | 'setting'> = { understand: 'open-book', translate: 'random', evaluate: 'setting' };
 /* Starlight renders a card title as HTML. */
 const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+
+/* Every page's kind line, by the page's address (/guide/tour/). */
+const kindLines = new Map((await getCollection('docs')).map(({ id, data }) => [`/${id}/`, data.l2c?.kindLine]));
+/* The time part of a kind line, with any tail it has: "about 25 min", "about 45 min, plus any wait for a node". */
+const timeIn = (kindLine: string) => kindLine.split(' · ').find((part) => /^about \d+ min\b/.test(part));
+const times = new Map(doors.map(({ id, href }) => {
+  const page = href.split('#')[0];
+  if (!kindLines.has(page)) throw new Error(`Doors: the ${id} door links to ${href}, which is not a page of this site.`);
+  const kindLine = kindLines.get(page);
+  if (!kindLine) throw new Error(`Doors: ${href} has no l2c.kindLine, so the ${id} door has no time to show. Give that page a kind line, such as "Module 3 · Reading · about 25 min".`);
+  const time = timeIn(kindLine);
+  if (!time) console.warn(`\nDoors: the kind line of ${href} ("${kindLine}") has no "about N min", so the ${id} door shows no time.`);
+  return [id, time && `${time[0].toUpperCase()}${time.slice(1)}`];
+}));
 ---
 <div class="doors not-content" id="doors">
   <CardGrid>
@@ -19,6 +38,7 @@ const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<',
       <Card title={escape(eyebrow)} icon={ICONS[id]}>
         <div class="door" id={`door-${id}`}>
           <h3 class="door__title">{title}</h3>
+          {times.get(id) && <p class="door__time">{times.get(id)}</p>}
           <p class="door__summary">{summary}</p>
           <p class="door__go"><a class="door__link" href={href}>{linkText}</a></p>
         </div>

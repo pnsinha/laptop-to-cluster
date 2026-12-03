@@ -40,7 +40,7 @@ A heading keeps an anchor that predates its text with `## Text {#anchor}`. Use t
 | `Timeline` | `highlight` (step 1 to 6) | The six steps of one allocation, from `src/content/timeline.ts`. |
 | `Diagrams` | `name` | Inline SVG, text 14px in a 720-unit viewBox. |
 | `ConceptMap`, `Crosswalk` | title and intro; optional `record` slot | The four concepts from `src/content/concepts.ts`; the crosswalk rows from `src/content/crosswalk.ts`, with an optional click-to-highlight script. |
-| `Doors` | `doors` | Three Starlight cards on the home page. |
+| `Doors` | `doors` | Three Starlight cards on the home page. Each shows the time of the page it opens ("About 25 min"), read at build time from that page's kind line; the build fails if the page is missing or has no kind line, and warns if the kind line has no time. |
 | `TalksList` | none | Talks and posters from `src/content/talks.yml`, newest first, on the talks page. |
 | `Acknowledgment` | none | The acknowledgment as a page section, beside a hosted download. |
 
