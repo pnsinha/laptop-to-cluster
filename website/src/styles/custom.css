@@ -677,13 +677,18 @@
   }
 
   /* The "On this page" column needs room beside the reading column and the wide figures, so it
-     waits for 90rem; until then the dropdown under the header serves, as it does on a phone. With
-     the column shown, the main pane keeps everything the sidebar and the column leave, and the
+     waits for 90rem; until then the dropdown under the header serves, as it does on a phone. The
+     dropdown lives in the same aside as the column, so the aside stays (taking no room in the row)
+     and only the column's panel is hidden; the page leaves room under the header for the dropdown.
+     With the column shown, the main pane keeps everything the sidebar and the column leave, and the
      reading column sits in its middle. */
   @media (min-width: 72rem) and (max-width: 89.99rem) {
-    .right-sidebar-container { display: none; }
-    [data-has-sidebar][data-has-toc] .main-pane { --sl-content-margin-inline: auto; width: 100%; }
+    .right-sidebar-container { position: static; inline-size: 0; margin: 0; }
+    .right-sidebar { position: static; inline-size: auto; block-size: auto; padding: 0; border: 0; overflow: visible; }
+    .right-sidebar-panel { display: none; }
     .lg\:sl-hidden { display: block; }
+    :root[data-has-toc] { --sl-mobile-toc-height: 3rem; }
+    [data-has-sidebar][data-has-toc] .main-pane { --sl-content-margin-inline: auto; width: 100%; }
   }
   @media (min-width: 90rem) {
     .right-sidebar-container { width: var(--sl-sidebar-width); }
@@ -732,7 +737,10 @@
   .layout-data { max-inline-size: 100%; }
   .doors { margin-block-start: var(--space-4); }
   /* Starlight colours each card's border and icon tile in turn; the doors stay neutral, so no door borrows a concept colour. */
-  .doors .card { --sl-card-border: var(--border); --sl-card-bg: var(--surface); }
+  .doors .card { --sl-card-border: var(--border); --sl-card-bg: var(--surface); position: relative; }
+  /* The whole door is its link, as the Guide page's cards are: the link's box stretches over the card. */
+  .door__link::after { content: ""; position: absolute; inset: 0; }
+  .doors .card:has(.door__link:hover) { border-color: var(--border); }
   .concept__to { min-inline-size: 0; }
 
   /* ---------- concept utilities (colour + shape + word; the four shapes come from one marks face) ---------- */
@@ -996,6 +1004,8 @@
      14px at every width; a narrower screen scrolls the figure sideways, as it does a table ---------- */
   .diagram { max-inline-size: 100%; margin-block: var(--space-6); padding: var(--space-4); overflow-x: auto; overscroll-behavior-inline: contain; background: var(--canvas); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); }
   .diagram:focus-visible { outline-offset: var(--space-1); }
+  .diagram { container-type: scroll-state; }
+  .diagram__hint { display: none; position: sticky; inset-inline-start: 0; inline-size: fit-content; margin: 0 0 var(--space-2); color: var(--muted); font-size: var(--text-fine); }
   .diagram-svg { display: block; inline-size: 45rem; max-inline-size: none; block-size: auto; margin-inline: auto; color: var(--primary); }
   .diagram-svg .lbl, .diagram-svg .step { font-family: var(--font-technical); font-size: 14px; }
   .diagram-svg .mark { fill: var(--text); font-family: var(--font-marks); font-size: 14px; }
@@ -1106,6 +1116,8 @@
   .l2c-footer { display: flex; flex-direction: column; gap: var(--space-6); }
   .l2c-footer__meta { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-12); justify-content: space-between; margin-block-start: var(--space-12); color: var(--muted); font-size: var(--text-label); }
   .l2c-footer__meta > :only-child { margin-inline-start: auto; }
+  /* A page with no edit link, no date and no pager (the home page) shows no empty rows above the site links. */
+  .l2c-footer__meta:not(:has(*)), .l2c-footer .pagination-links:not(:has(a)) { display: none; }
   .l2c-site-info { margin-block-start: var(--space-4); padding-block-start: var(--space-4); border-block-start: var(--border-thin) solid var(--rule); color: var(--muted); font-family: var(--font-body); font-size: var(--text-fine); line-height: 1.5; }
   .l2c-site-info__links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; padding: 0; list-style: none; }
   .l2c-site-info__links a { display: inline-block; padding-block: 0.25rem; color: var(--primary); font-size: var(--text-label); text-decoration: underline; text-underline-offset: 0.2em; }
@@ -1159,6 +1171,11 @@
   /* Without a frame, a region that really scrolls must say so. From 64rem the instruction is hidden for tables that fit; this shows it again for one that can scroll sideways. */
   @container scroll-state(scrollable: inline) {
     .table-overflow__instruction { display: block; }
+    .diagram__hint { display: block; }
+  }
+  /* Browsers without scroll-state queries: a phone always scrolls a diagram, so say so there. */
+  @media (max-width: 49.99rem) {
+    .diagram__hint { display: block; }
   }
   @media (max-width: 48rem) {
     .source-excerpt__meta { overflow-wrap: anywhere; }
@@ -1353,3 +1370,10 @@
   body:has(.cheat-sheet) .l2c-site-info .acknowledgment { margin: 0; font-size: 7pt; line-height: 1.2; }
 }
 
+
+/* Starlight leaves the dropdown's height out of the scroll padding from 72em, in an unlayered rule.
+   From 72rem to 90rem this site keeps the dropdown under the header, so a link to a heading must
+   clear it too. Unlayered, and more specific, so it wins. */
+@media (min-width: 72rem) and (max-width: 89.99rem) {
+  html:root[data-has-toc] { scroll-padding-top: calc(1.5rem + var(--sl-nav-height) + var(--sl-mobile-toc-height)); }
+}
