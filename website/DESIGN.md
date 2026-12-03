@@ -35,6 +35,7 @@ A heading keeps an anchor that predates its text with `## Text {#anchor}`. Use t
 | Component | Takes | Notes |
 | --- | --- | --- |
 | `TestedBadge` | `record` id, `variant` (`badge` or `summary`) | The only source of tested claims: "Tested" plus "Purdue Anvil · Oct 2026 · Test record" and the rows Tested, You need, Depends on your center, all read from the record (`src/content/evidence.ts`). The badge stays outside every disclosure. |
+| `StatusLabelKey` | none | Under the home page's badge: the three status labels, each with its definition, from `src/content/status-labels.ts` ("Tested: it ran on a named cluster. …"). Vocabulary only, no system or date, outside every disclosure. Pages that define the labels use the same words (`tests/built/status-labels.test.ts`). |
 | `ImplementationReference` | heading and intro as children | The six excerpts from `src/content/implementation.ts`. Title (h3), source link and annotation stay visible; the code sits in a closed `<details>`, "Show the code (N lines)" plus a visually hidden ": title". The build fails if a `baseline.sbatch` excerpt is not the script's own lines. Ordinary Markdown code blocks stay visible. |
 | `Timeline` | `highlight` (step 1 to 6) | The six steps of one allocation, from `src/content/timeline.ts`. |
 | `Diagrams` | `name` | Inline SVG, text 14px in a 720-unit viewBox. |

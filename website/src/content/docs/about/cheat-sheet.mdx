@@ -1,7 +1,7 @@
 ---
 title: "One-page cheat sheet"
 description: "A printable reference for one cluster run: the six steps, how Compose ideas map to the cluster, what to set before you submit, and what the error IDs mean."
-lastUpdated: 2026-12-02
+lastUpdated: 2026-12-03
 l2c:
   lede: "A printable reference for one cluster run: the six steps, how Compose ideas map to the cluster, what to set before you submit, and what the error IDs mean."
 ---
@@ -13,7 +13,7 @@ import { CURRENT_RECORD_PATH } from '../../current-record';
 
 <p class="cheat-sheet__screen-only">Print this page (Ctrl+P or Cmd+P) for a sheet to keep beside your terminal.</p>
 
-Each idea keeps its shape, so the sheet still works in black and white: <span class="concept-mark" data-concept="step" aria-hidden="true">■</span> job step, <span class="concept-mark" data-concept="gate" aria-hidden="true">◆</span> readiness gate, <span class="concept-mark" data-concept="scratch" aria-hidden="true">▲</span> job-scoped scratch, <span class="concept-mark" data-concept="net" aria-hidden="true">●</span> loopback. **Tested**: see <a href={CURRENT_RECORD_PATH}>the test record</a>. **Shim-tested**: run off-cluster against test fixtures, never on a cluster. **Designed, not run**: described here, but nobody has run it on a cluster.
+Each idea keeps its shape, so the sheet still works in black and white: <span class="concept-mark" data-concept="step" aria-hidden="true">■</span> job step, <span class="concept-mark" data-concept="gate" aria-hidden="true">◆</span> readiness gate, <span class="concept-mark" data-concept="scratch" aria-hidden="true">▲</span> job-scoped scratch, <span class="concept-mark" data-concept="net" aria-hidden="true">●</span> loopback. **Tested**: it ran on a named cluster. The <a href={CURRENT_RECORD_PATH}>test record</a> says which cluster and when. **Shim-tested**: it ran off-cluster, against test fixtures or local Docker, never on a cluster. **Designed, not run**: it follows the same pattern, but nobody has run it yet.
 
 ## Six steps in one allocation
 
