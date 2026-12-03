@@ -181,14 +181,10 @@ What carries over: the readiness gate, job-scoped scratch, loopback, the verific
 - Success is `result.json` with `"status": "success"`, written by your verifier, plus readiness before any worker.
 - Rows marked Designed, not run follow the pattern but have not been run.
 
-## Next step
-
-Run the unmodified example first with [Run the example](/start/), then change one service at a time. To judge whether the pattern fits your center, read [Evaluate and adopt](/adoption/evaluate/).
-
 </article>
 <section class="reading-section" aria-labelledby="completion">
 
-## Complete the decision exercise {#completion}
+## Check your work {#completion}
 
 Pick one Compose stack you use. Fill in the Step 1 worksheet, write the cluster form of each construct from the Step 2 table, and mark each row Tested or Designed, not run.
 
@@ -197,6 +193,10 @@ Pick one Compose stack you use. Fill in the Step 1 worksheet, write the cluster 
 <section class="reading-section" aria-labelledby="related">
 
 ## Continue learning {#related}
+
+<span id="next-step"></span>
+
+Run the unmodified example first with [Run the example](/start/), then change one service at a time. To judge whether the pattern fits your center, read [Evaluate and adopt](/adoption/evaluate/).
 
 - [Slurm and PBS launch templates](/guide/slurm-and-pbs-templates/)
 - [Apptainer and Charliecloud](/guide/apptainer-and-charliecloud/)

@@ -14,6 +14,7 @@
  ],
  "/about/accessibility/": [
   "current-status",
+  "related",
   "report-an-accessibility-barrier",
   "supported-access"
  ],
@@ -24,13 +25,15 @@
   "documentation-and-training",
   "executable-artifacts",
   "fonts",
-  "licenses"
+  "licenses",
+  "related"
  ],
  "/about/cheat-sheet/": [
   "before-you-submit",
   "compose-idea-to-cluster-form",
   "do-not",
   "if-it-fails",
+  "related",
   "six-steps-in-one-allocation"
  ],
  "/about/glossary/": [
@@ -66,6 +69,7 @@
   "readiness-contract",
   "readiness-gate",
   "reclamation",
+  "related",
   "release-pinned",
   "rootless-runtime",
   "runtime-and-storage",
@@ -89,12 +93,14 @@
  "/about/project/": [
   "authority",
   "milestone-roadmap",
+  "related",
   "what-this-is",
   "who-it-is-for"
  ],
  "/about/support/": [
   "if-the-public-issue-channel-is-unavailable",
   "include-a-sanitized-technical-checklist",
+  "related",
   "report-a-problem"
  ],
  "/about/talks-and-papers/": [
@@ -271,7 +277,8 @@
   "bssw-worker-exit-heading",
   "id-list",
   "no-bssw-id",
-  "not-listed"
+  "not-listed",
+  "related"
  ],
  "/events/iguide-forum-2026/": [
   "ack-title",
@@ -476,6 +483,7 @@
   "if-it-still-fails",
   "implementation-callout-heading",
   "record-your-local-values",
+  "related",
   "sources-scope-heading",
   "submit-the-job",
   "wait-for-the-job"

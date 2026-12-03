@@ -12,7 +12,7 @@ The site is a plain [Starlight](https://starlight.astro.build) site. Starlight o
 | Feed, URL manifest | `src/pages/feed.xml.ts` (items in `src/content/feed.yml`), `src/pages/url-manifest.json.ts` |
 | The current test record (id and page path), read by the Tested badges, the "Test record" links and the sidebar; pages citing a specific record keep its id | `src/content/current-record.ts` |
 | Sidebar, head entries, overrides, Markdown options | `astro.config.mjs` |
-| Share card: `public/social-card.png`, 1200x630, text only (site title, home title, description, address) in the site's own fonts and light palette; no logos, no badges, no claims. `og:image` and `twitter:image` point at it. When the site title, home title or description changes, render the image again and update its alt text in `astro.config.mjs` to the new card text | `astro.config.mjs` head entries; `tests/built/metadata.test.ts` |
+| Share card: `public/social-card.png`, 1200x630, text only (site title, home title, description, address) in the site's own fonts and light palette; no logos, no badges, no claims. `og:image` and `twitter:image` point at it. Its alt text names it as the guide's title card and does not repeat its words, because the title and description beside it in a link preview carry them. When the site title, home title or description changes, render the image again | `astro.config.mjs` head entries; `tests/built/metadata.test.ts` |
 | Home keeps its sidebar under the splash template | `src/route-middleware.ts` |
 | `@release` in content becomes the release being built | `plugins/release-refs.mjs` |
 | Every style | `src/styles/custom.css` |
@@ -45,6 +45,8 @@ A heading keeps an anchor that predates its text with `## Text {#anchor}`. Use t
 | `Acknowledgment` | none | The acknowledgment as a page section, beside a hosted download. |
 
 Starlight's own components are used as they are: `Aside`, `LinkButton`, `Card`, `CardGrid`, `LinkCard`.
+
+Page endings: each module (the tour and Modules 1 to 5) ends with Key points, then `Check your work` (`#completion`), `Continue learning` (`#related`) and `Sources and scope`; the workflow package links and a module's next step sit inside Continue learning. Run the example, whose check is one of its steps, ends with Continue learning and Sources and scope. Each reference page (Troubleshooting, the cheat sheet, the glossary, and the About, Accessibility, Attribution and Support pages) ends with `Related pages` (`#related`), which the cheat sheet hides in print. `tests/built/page-endings.test.ts` holds this.
 
 ## Styles
 
