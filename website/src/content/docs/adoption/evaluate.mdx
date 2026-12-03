@@ -34,7 +34,7 @@ Choose something else when any of this is true.
 
 A guide, not a rule. Find the row that matches what your stack is for, and the column that matches how you would handle a failure.
 
-| | A whole-stack restart is acceptable | A whole-stack restart is not acceptable |
+| What your stack is for | A whole-stack restart is acceptable | A whole-stack restart is not acceptable |
 |---|---|---|
 | **Results are the product** | This pattern fits. Start with [Translate a Compose file](/guide/compose-to-hpc-translation/). | Use a tool that recovers individual components rather than restarting everything. |
 | **Staying up is the product** | Use a service your center already runs, or a VM. | Use a platform built for services, such as Kubernetes or a managed service. |
@@ -104,7 +104,7 @@ This is a draft: v1.0 arrives with the final release, and the full checklist wit
 ## Key points
 
 - The pattern assumes Slurm or PBS, exclusive single-task job steps under Slurm, Apptainer, compute-node loopback and private scratch. Each assumption has a way to check it.
-- The test record states what was run, where and when. Everything else is Shim-tested or Designed, not run.
+- The test records state what was run, where and when. Everything else is Shim-tested or Designed, not run.
 - It is the wrong tool for public endpoints, multi-tenant services, durable data, operations needs, self-recovering components and multi-node coupling.
 - If your center already offers a platform for your case, use it.
 

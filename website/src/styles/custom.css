@@ -699,8 +699,9 @@
     :root[data-has-sidebar]:not([data-has-toc]):not([data-has-hero]) .main-pane { --sl-content-margin-inline: auto; width: calc(100% - var(--sl-sidebar-width)); }
   }
 
-  /* No motion: the sidebar group caret turns without a transition */
+  /* No motion: the sidebar group caret and the disclosure markers in page text turn without a transition */
   .sidebar .caret { transition: none; }
+  .sl-markdown-content summary::before { transition: none; }
 
   /* Site title and sidebar labels in the display serif */
   .site-title { font-size: 1.125rem; }
@@ -735,7 +736,7 @@
   .reading-section > * + *, .module-overview > * + * { margin-block-start: var(--flow-body); }
   :where(.reading-section, .module-overview) > :is(h2, h3) + :is(p, ul, ol) { margin-block-start: var(--flow-tight); }
   .layout-data { max-inline-size: 100%; }
-  .doors { margin-block-start: var(--space-4); }
+  .doors { margin-block-start: var(--space-4); container-type: inline-size; }
   /* Starlight colours each card's border and icon tile in turn; the doors stay neutral, so no door borrows a concept colour. */
   .doors .card { --sl-card-border: var(--border); --sl-card-bg: var(--surface); position: relative; }
   /* The whole door is its link, as the Guide page's cards are: the link's box stretches over the card. */
@@ -863,6 +864,10 @@
   /* ---------- doors: Starlight cards; the eyebrow is the card title, the door name a heading ---------- */
   @media (min-width: 64rem) {
     .doors .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  /* The doors' own width decides, so the sidebar counts: three cards need about 54rem, or each line is a few words. */
+  @container (max-width: 53.99rem) {
+    .doors .card-grid { grid-template-columns: minmax(0, 1fr); }
   }
   .door > * + * { margin-block-start: var(--space-2); }
   .door__title { margin: 0; font-family: var(--font-display); font-size: var(--l-term, 1.25rem); font-weight: var(--weight-semibold); line-height: 1.25; }
@@ -1062,7 +1067,7 @@
   .diagnostic-entry:not(.diagnostic-entry + .diagnostic-entry) { margin-block-start: var(--space-6); border-block-start: var(--border-thin) solid var(--rule); }
   .diagnostic-entry > summary { display: flex; align-items: center; margin: 0; padding-block: var(--space-3); padding-inline: 0; }
   .diagnostic-entry > summary:hover { background: var(--surface); }
-  .diagnostic-entry > summary::before { flex: none; margin-inline: 0 var(--space-2); }
+  .diagnostic-entry > summary::before { flex: none; align-self: flex-start; margin-block-start: 0.1rem; margin-inline: 0 var(--space-2); }
   .diagnostic-entry > summary > h2 {
     display: grid;
     flex: 1;
@@ -1188,14 +1193,20 @@
   @media (min-width: 64rem) {
     .table-overflow__instruction { display: none; }
   }
+  /* Where scroll-state queries work, the instruction shows only on a table that really scrolls, at any width. */
+  @supports (container-type: scroll-state) {
+    .table-overflow__instruction { display: none; }
+  }
   /* Without a frame, a region that really scrolls must say so. From 64rem the instruction is hidden for tables that fit; this shows it again for one that can scroll sideways. */
   @container scroll-state(scrollable: inline) {
     .table-overflow__instruction { display: block; }
     .diagram__hint { display: block; }
   }
   /* Browsers without scroll-state queries: a phone always scrolls a diagram, so say so there. */
-  @media (max-width: 49.99rem) {
-    .diagram__hint { display: block; }
+  @supports not (container-type: scroll-state) {
+    @media (max-width: 49.99rem) {
+      .diagram__hint { display: block; }
+    }
   }
   @media (max-width: 48rem) {
     .source-excerpt__meta { overflow-wrap: anywhere; }

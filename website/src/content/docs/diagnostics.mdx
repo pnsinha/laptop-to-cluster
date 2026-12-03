@@ -489,10 +489,10 @@ If the scheduler ended the job without a request from you, ask center support fo
 
 <p class="diagnostic-link"><a href="#bssw-cleanup-child">Link to BSSW-CLEANUP-CHILD</a></p>
 ### Signal {#bssw-cleanup-child--signal}
-The job prints `BSSW-CLEANUP-CHILD` and exits with code 79. During cleanup, the command that stops a job step failed for at least one step that was still running, so the script cannot be sure every step stopped. It removes any success file. Exit 79 replaces the exit status the job would otherwise have ended with.
+The job prints `BSSW-CLEANUP-CHILD` and exits with code 79. During cleanup, the command that stops a service failed for at least one service that was still running (a job step under Slurm, a background process under PBS), so the script cannot be sure every service stopped. It removes any success file. Exit 79 replaces the exit status the job would otherwise have ended with.
 
 ### Likely causes {#bssw-cleanup-child--likely-causes}
-The `kill` command the script uses could not signal a step. If you set `BSSW_KILL_CMD`, the command it names failed. A step that only needs longer to stop does not cause this: the script forces it to stop after `CLEANUP_TIMEOUT` seconds and prints no ID for that. This ID’s own path, where the command for the polite stop fails and the forced stop then ends the step, is **Shim-tested**: it ran off-cluster, against test fixtures, never on a cluster.
+The `kill` command the script uses could not signal one of the services. If you set `BSSW_KILL_CMD`, the command it names failed. A service that only needs longer to stop does not cause this: the script forces it to stop after `CLEANUP_TIMEOUT` seconds and prints no ID for that. This ID’s own path, where the command for the polite stop fails and the forced stop then ends the step, is **Shim-tested**: it ran off-cluster, against test fixtures, never on a cluster.
 
 ### Recovery steps {#bssw-cleanup-child--recovery-steps}
 1. Check for leftover steps with `squeue -u $USER` and `sacct -j <job id>`, and cancel any that remain with `scancel <job id>`. Under PBS, `qstat -u $USER` shows whether the job is still listed, and `qdel <job id>` removes it.
