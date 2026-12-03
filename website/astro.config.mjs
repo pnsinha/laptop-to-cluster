@@ -6,10 +6,12 @@ import accessibleTables from './plugins/accessible-tables.mjs';
 import noTranslateCode from './plugins/no-translate-code.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { releaseRefs } from './plugins/release-refs.mjs';
-import { CURRENT_RECORD_PATH } from './src/content/current-record.ts';
+import { CURRENT_RECORD_PATH, CURRENT_PBS_RECORD_PATH } from './src/content/current-record.ts';
 import { REPOSITORY_URL } from './src/content/repository.mjs';
 
 const ORIGIN = 'https://laptop-to-cluster.org';
+const SOCIAL_CARD = `${ORIGIN}/social-card.png`;
+const SOCIAL_CARD_ALT = 'Laptop-to-Cluster Guide. Bridging the Laptop-to-Cluster Gap: translate a multi-service Docker Compose stack to a scheduler-managed HPC allocation. laptop-to-cluster.org';
 const REPOSITORY = REPOSITORY_URL;
 
 /* github-light and github-dark are kept, except for the few colours that fall under 4.5:1 on the
@@ -55,13 +57,13 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Laptop-to-Cluster Guide',
-      description: 'Translate a multi-service Docker Compose stack to a scheduler-managed HPC allocation with Slurm and Apptainer.',
+      description: 'Translate a multi-service Docker Compose stack to a scheduler-managed HPC allocation with Slurm or PBS and Apptainer.',
       social: [{ icon: 'github', label: 'GitHub repository', href: REPOSITORY }],
       customCss: ['./src/styles/custom.css'],
       editLink: { baseUrl: `${REPOSITORY}/edit/main/website/` },
       routeMiddleware: './src/route-middleware.ts',
       /* Groups follow the reading order: the learning path first, then what a reader needs
-         mid-task, then the evidence, then the project record. The pager follows this order. */
+         mid-task, then the milestones, then the project record. The pager follows this order. */
       sidebar: [
         { label: 'Guide', link: '/resources/' },
         { label: 'Learning path', items: [
@@ -73,15 +75,18 @@ export default defineConfig({
           { label: '3. Translate a Compose file', slug: 'guide/compose-to-hpc-translation' },
           { label: '4. Slurm and PBS templates', slug: 'guide/slurm-and-pbs-templates' },
           { label: '5. Apptainer and Charliecloud', slug: 'guide/apptainer-and-charliecloud' },
+        ] },
+        { label: 'For center staff', items: [
           'adoption/evaluate',
+          { label: 'Test record: Purdue Anvil (Slurm)', link: CURRENT_RECORD_PATH },
+          { label: 'Test record: ALCF Polaris (PBS)', link: CURRENT_PBS_RECORD_PATH },
         ] },
         { label: 'While you run it', items: [
           { label: 'Troubleshooting', slug: 'diagnostics' },
           { label: 'Cheat sheet', slug: 'about/cheat-sheet' },
           'about/glossary',
         ] },
-        { label: 'Evidence', items: [
-          { label: 'Test record', link: CURRENT_RECORD_PATH },
+        { label: 'Milestones', items: [
           { label: 'Milestone 1', slug: 'milestones/1' },
           { label: 'Milestone 2', slug: 'milestones/2' },
         ] },
@@ -102,6 +107,12 @@ export default defineConfig({
       head: [
         { tag: 'link', attrs: { rel: 'alternate', type: 'application/rss+xml', title: 'Laptop-to-Cluster updates', href: `${ORIGIN}/feed.xml` } },
         ...PRELOADED_FONTS.map((href) => ({ tag: 'link', attrs: { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: 'anonymous' } })),
+        { tag: 'meta', attrs: { property: 'og:image', content: SOCIAL_CARD } },
+        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: SOCIAL_CARD_ALT } },
+        { tag: 'meta', attrs: { name: 'twitter:image', content: SOCIAL_CARD } },
+        { tag: 'meta', attrs: { name: 'twitter:image:alt', content: SOCIAL_CARD_ALT } },
         { tag: 'meta', attrs: { name: 'theme-color', media: '(prefers-color-scheme: light)', content: '#fbf9f4' } },
         { tag: 'meta', attrs: { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#131a29' } },
         { tag: 'script', content: THEME_COLOR_SYNC },
