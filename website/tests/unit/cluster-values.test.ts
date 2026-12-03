@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { applicabilityRecordSchema, clusterValueSchema } from '../../src/content/schema';
 import { recordItem } from '../../src/content/evidence';
-import { CURRENT_RECORD_ID } from '../../src/content/current-record';
+import { CURRENT_PBS_RECORD_ID, CURRENT_RECORD_ID } from '../../src/content/current-record';
 import { repoRoot, root } from './content-helpers';
 
 /* Check 2, workflow integrity: the "What varies by center" rows parse against their schema, agree
@@ -94,6 +94,11 @@ describe('cluster-values.yml against the test records and the site', () => {
     const current = records.filter(({ id }) => id === CURRENT_RECORD_ID);
     expect(current).toHaveLength(1);
     for (const row of rows) for (const ref of row.anvil_from) for (const record of current) expect(recordItem(record, ref), `${row.id} ${ref} in ${record.id}`).toBeTruthy();
+  });
+  it('every PBS pointer resolves in the PBS record', () => {
+    const pbs = records.filter(({ id }) => id === CURRENT_PBS_RECORD_ID);
+    expect(pbs).toHaveLength(1);
+    for (const row of rows) for (const ref of row.pbs_from) expect(recordItem(pbs[0], ref), `${row.id} ${ref} in ${pbs[0].id}`).toBeTruthy();
   });
   it('holds no tested claim of its own', () => {
     expect(readFileSync(resolve(root, 'src/content/cluster-values.yml'), 'utf8')).not.toMatch(/\bTested\b|Shim-tested|validated/);

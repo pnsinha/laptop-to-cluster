@@ -1,0 +1,6 @@
+{"event":"job-start","at":"2026-12-03T05:35:48Z"}
+{"event":"coordinator-start","at":"2026-12-03T05:35:50Z"}
+{"event":"coordinator-ready","at":"2026-12-03T05:35:53Z"}
+{"event":"worker-start","at":"2026-12-03T05:35:53Z"}
+{"event":"worker-start","at":"2026-12-03T05:35:53Z"}
+{"event":"verification-success","at":"2026-12-03T05:35:54Z"}

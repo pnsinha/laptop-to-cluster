@@ -24,7 +24,7 @@ Practitioners adapting their own stack, educators teaching the model, and fellow
 | 3 | Mar 2027 | Training: reusable training packages, container-first Python guidance, and reusing one CPU software layer across GPU variants (layered install trees), moved from Milestone 2 | Planned |
 | 4 | Apr 2027 | Release: adoption checklist, HPC Best Practices webinar, BSSw.io post, v1.0 tag | Planned |
 
-Each milestone says what has actually been run and labels the rest. Milestone 2’s PBS template is Shim-tested, and Charliecloud with this workflow is Designed, not run. Milestone 1 is a single-node baseline; its [test record](/applicability/m1-baseline-anvil/) says where and when it ran. It does not claim one launch script runs unchanged at every center. Where a pattern has been tested on one system and not others, the module says which.
+Each milestone says what has actually been run and labels the rest. Milestone 2’s PBS template is Tested on ALCF Polaris, and Charliecloud with this workflow is Designed, not run. Milestone 1 is a single-node baseline; its [test record](/applicability/m1-baseline-anvil/) says where and when it ran. It does not claim one launch script runs unchanged at every center. Where a pattern has been tested on one system and not others, the module says which.
 
 ## Authority
 

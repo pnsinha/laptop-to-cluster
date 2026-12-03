@@ -1,0 +1,29 @@
+{
+  "scheduler": "pbs",
+  "pbs_version": "2026.1.0.20260730090341",
+  "Job_Id": "7911670",
+  "job_state": "F",
+  "substate": 92,
+  "Exit_status": 0,
+  "queue": "debug",
+  "ctime": "Thu Dec  3 05:35:44 2026",
+  "qtime": "Thu Dec  3 05:35:44 2026",
+  "etime": "Thu Dec  3 05:35:44 2026",
+  "stime": "Thu Dec  3 05:35:47 2026",
+  "mtime": "Thu Dec  3 05:36:05 2026",
+  "obittime": "Thu Dec  3 05:36:05 2026",
+  "resources_used": {
+    "walltime": "00:00:07",
+    "ncpus": 64,
+    "ngpus": 0,
+    "mem": "77824kb",
+    "cput": "00:00:05"
+  },
+  "Resource_List": {
+    "walltime": "00:10:00",
+    "ncpus": 64,
+    "nodect": 1,
+    "select": 1,
+    "place": "scatter"
+  }
+}

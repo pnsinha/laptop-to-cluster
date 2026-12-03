@@ -71,7 +71,7 @@ For each construct in your Compose file, find its cluster form. The terms [job s
 | stopping a stuck service by force | A short grace period, then a forced stop | Shim-tested; Designed, not run on a cluster |
 | the scheduler's time-limit signal | The script catches the signal and runs the same cleanup | Designed, not run |
 | a GPU device request | A scheduler GPU request plus the runtime's GPU flag | Designed, not run |
-| the same pattern on a PBS-family scheduler | `pbs/baseline.pbs`: each service is an ordinary background process inside the allocation, not a job step ([Module 4](/guide/slurm-and-pbs-templates/)) | Shim-tested; Designed, not run on a PBS cluster |
+| the same pattern on a PBS-family scheduler | `pbs/baseline.pbs`: each service is an ordinary background process inside the allocation, not a job step ([Module 4](/guide/slurm-and-pbs-templates/)) | Tested on ALCF Polaris |
 | the same pattern with Charliecloud instead of Apptainer | A `ch-run` launch line ([Module 5](/guide/apptainer-and-charliecloud/)) | Designed, not run |
 
 **Tested** rows ran in the example job on a cluster. [What was tested where](/adoption/evaluate/#not-tested) names the cluster and links the full test record. The Shim-tested row ran only off-cluster, against a fake scheduler and a fake container runtime. Rows marked Designed, not run follow the same pattern, but nobody has run them yet.
@@ -160,7 +160,7 @@ The pattern is the same under any scheduler and any rootless container runtime. 
 | Combination | Label | What that means |
 |---|---|---|
 | Slurm with Apptainer | Tested | Run on Purdue Anvil only. The [dated test record](/applicability/m2-baseline-anvil-2026-10/) gives the system, versions and date. |
-| PBS-family scheduler with Apptainer | Shim-tested; Designed, not run on a PBS cluster | The PBS template ran off-cluster against a fake PBS job environment and a fake Apptainer. Nobody has run it on a PBS cluster, so there is no test record. |
+| PBS-family scheduler with Apptainer | Tested on ALCF Polaris | The PBS template ran on one Polaris node in December 2026; the [test record](/applicability/m2-baseline-polaris-2026-12/) says what ran and what it checked. |
 | Slurm or PBS with Charliecloud, using this workflow | Designed, not run | The pattern does not depend on Apptainer, but this workflow has not been run with Charliecloud. |
 
 What carries over: the readiness gate, job-scoped scratch, loopback, the verification check and the cleanup. What changes under PBS: a service becomes an ordinary background process instead of an `srun` job step, and the submit command, its resource lines, the job id form and how the container runtime reaches the job all differ.

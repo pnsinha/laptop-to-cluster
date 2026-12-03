@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "evidenceId": "polaris-baseline-20261203-readiness-timeout",
+  "profile": "baseline-service-workers",
+  "evidenceKind": "readiness-timeout",
+  "workflowId": "module-2-baseline",
+  "workflowRevision": "3224992a68b0adf95f7024bee4bc7f45c9e3417b",
+  "releaseCandidate": "v0.3.0",
+  "representativeEnvironment": {
+    "publicName": "ALCF Polaris",
+    "fallback": false,
+    "operator": "center"
+  },
+  "run": {
+    "schedulerKind": "pbs",
+    "schedulerVersion": "pbs professional 2026.1.0.20260730090341",
+    "runtimeVersion": "apptainer 1.4.1",
+    "containerDigest": "sha256:e871d1e08d712ed708b88a3ecd5d0f5f137ba31b41a5d8fd83d8e44710b7cd33",
+    "submissionId": "7911673",
+    "startedAt": "2026-12-03T05:36:10+00:00",
+    "endedAt": "2026-12-03T05:36:23+00:00",
+    "nodes": 1,
+    "coordinatorCount": 1,
+    "workerCount": 2,
+    "terminalState": "F",
+    "exitCode": 75
+  },
+  "events": [
+    {
+      "sequence": 1,
+      "at": "2026-12-03T05:36:13Z",
+      "type": "coordinator-started"
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-03T05:36:14Z",
+      "type": "failed",
+      "code": "BSSW-READINESS-TIMEOUT"
+    }
+  ],
+  "checks": [
+    {
+      "name": "bounded failure",
+      "passed": true,
+      "detail": "F exit 75"
+    },
+    {
+      "name": "timeout diagnostic",
+      "passed": true,
+      "detail": "BSSW-READINESS-TIMEOUT recorded after coordinator start"
+    },
+    {
+      "name": "workers not started",
+      "passed": true,
+      "detail": "no workers-started event is present"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "scheduler.log",
+      "sha256": "sha256:5b825243dbc36eb94ee5d4052f8aae23004bd9de1f461a478ace0a8936ed6ce9",
+      "mediaType": "text/plain"
+    },
+    {
+      "path": "scheduler-job.json",
+      "sha256": "sha256:da51ad7af1c4da6aeac7fe4bd32b878e6256cc390e47baae13c9617ef18adc23",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "artifacts/events.jsonl",
+      "sha256": "sha256:536d3f97eadb0f2693c521263afe0f9570236378706fbd591492a4f910ed6c6c",
+      "mediaType": "application/x-ndjson"
+    },
+    {
+      "path": "artifacts/versions.txt",
+      "sha256": "sha256:ff1106034969b2e57955ef61bf5a757aab77c3bd5ea33f625e6f70b2c8bedea6",
+      "mediaType": "text/plain"
+    },
+    {
+      "path": "logs/coordinator.log",
+      "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mediaType": "text/plain"
+    },
+    {
+      "path": "logs/diagnostic.log",
+      "sha256": "sha256:b3645d923731fef4e607bd644385d349f734108378235740a1dfa9abe32b9b02",
+      "mediaType": "text/plain"
+    },
+    {
+      "path": "logs/input-validation.log",
+      "sha256": "sha256:1d8050425d3edf4c92da74ddac9b1a10abfeb8107aef0fc54700b7f930688647",
+      "mediaType": "text/plain"
+    }
+  ],
+  "redactions": [
+    "configured sensitive values",
+    "user filesystem paths"
+  ],
+  "assumptions": [
+    "One Polaris node in the debug queue",
+    "A deliberately bounded readiness deadline (READINESS_TIMEOUT=1) is configured",
+    "The image is the one tested on Purdue Anvil (the same SHA-256), copied to Polaris because Apptainer --fakeroot image builds failed on Polaris compute nodes; the jobs run it unprivileged"
+  ],
+  "limitations": [
+    "This failure run tests readiness-timeout handling only"
+  ],
+  "portabilityBoundaries": [
+    "Scheduler accounting and timeout-state presentation vary by site"
+  ],
+  "reviewer": "P. Sinha",
+  "reviewAfter": "2027-04-02"
+}

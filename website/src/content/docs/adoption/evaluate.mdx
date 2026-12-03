@@ -8,7 +8,7 @@ l2c:
   lede: "What the pattern assumes, where it was tested, and when a service your center already runs is the better choice."
 ---
 import TestedBadge from '../../../components/TestedBadge.astro';
-import { CURRENT_RECORD_ID } from '../../current-record';
+import { CURRENT_PBS_RECORD_PATH, CURRENT_RECORD_ID } from '../../current-record';
 
 <article>
 
@@ -16,7 +16,7 @@ This page is for research software engineers and center staff who want to know w
 
 ## What it is
 
-A single-node, single-allocation pattern. One coordinator and one to sixteen worker steps run under Slurm with a rootless container runtime, behind a readiness gate that checks for an exact answer, followed by a result check that belongs to the application. When the allocation ends, everything stops. A PBS version of the job starts the services as background processes instead ([Module 4](/guide/slurm-and-pbs-templates/)); it is Shim-tested, and on a PBS cluster it is Designed, not run. It is a learning guide with a reference workflow, not a platform or a service.
+A single-node, single-allocation pattern. One coordinator and one to sixteen worker steps run under Slurm with a rootless container runtime, behind a readiness gate that checks for an exact answer, followed by a result check that belongs to the application. When the allocation ends, everything stops. A PBS version of the job starts the services as background processes instead ([Module 4](/guide/slurm-and-pbs-templates/)); it is Tested on ALCF Polaris. It is a learning guide with a reference workflow, not a platform or a service.
 
 ## Assumptions about your center
 
@@ -30,7 +30,7 @@ A single-node, single-allocation pattern. One coordinator and one to sixteen wor
 | `sha256sum` on the compute nodes | The script checks the image and the input against recorded checksums. | Run `command -v sha256sum` in a job on a compute node. |
 | The image and input are regular files with recorded SHA-256 values | The script refuses to run when a checksum does not match. | Run `sha256sum -c` on the input's record, as [Run the example](/start/) shows. |
 
-The values you set differ from center to center. The [What varies by center table](/guide/slurm-and-pbs-templates/#what-varies-by-center) in Module 4 gives each one in Slurm and PBS syntax, how to find it, and what the test record says for Purdue Anvil.
+The values you set differ from center to center. The [What varies by center table](/guide/slurm-and-pbs-templates/#what-varies-by-center) in Module 4 gives each one in Slurm and PBS syntax, how to find it, and what the test records say for Purdue Anvil and ALCF Polaris.
 
 ## What was tested where {#not-tested}
 
@@ -40,12 +40,13 @@ Three labels describe every claim on this site. Tested means it ran on a named c
 
 <TestedBadge record={CURRENT_RECORD_ID} variant="summary" />
 
+The PBS template is Tested too: it ran on ALCF Polaris in December 2026, with the image tested on Purdue Anvil. Its <a href={CURRENT_PBS_RECORD_PATH}>test record</a> says what ran and what it checked.
+
 **Shim-tested (off-cluster only).** The workflow's logic runs against fake scheduler, runtime, clock and file-system boundaries, in eight scenarios: success, invalid input, early coordinator exit, worker failure, checksum mismatch, verification failure, cleanup failure (the polite stop fails, and the forced stop ends the step) and readiness timeout. The PBS template runs the same eight scenarios against a fake PBS job environment, plus a missing and a malformed `PBS_JOBID` and an unknown workflow folder ([Module 4](/guide/slurm-and-pbs-templates/#what-was-tested)). These runs never start a container, so they are not cluster evidence.
 
 **Designed, not run.** None of the following has been run:
 
-- Other centers.
-- PBS-family schedulers on a real cluster.
+- Centers other than Purdue Anvil and ALCF Polaris.
 - Charliecloud for this workflow.
 - GPUs.
 - More than one node.
@@ -98,7 +99,7 @@ This is a draft: v1.0 arrives with the final release, and the full checklist wit
 
 ## Key points
 
-- The pattern assumes Slurm (a Shim-tested PBS template exists), exclusive single-task job steps, Apptainer, compute-node loopback and private scratch. Each assumption has a way to check it.
+- The pattern assumes Slurm or PBS, exclusive single-task job steps under Slurm, Apptainer, compute-node loopback and private scratch. Each assumption has a way to check it.
 - The test record states what was run, where and when. Everything else is Shim-tested or Designed, not run.
 - It is the wrong tool for public endpoints, multi-tenant services, durable data, operations needs, self-recovering components and multi-node coupling.
 - If your center already offers a platform for your case, use it.

@@ -6,3 +6,10 @@ export const CURRENT_RECORD_ID = 'm2-baseline-anvil-2026-10';
 
 /** The current record's page. */
 export const CURRENT_RECORD_PATH = `/applicability/${CURRENT_RECORD_ID}/`;
+
+/* The test record of the PBS template at a center. Module 4 cites it, and its "What varies by center"
+   table shows it beside the Slurm record. */
+export const CURRENT_PBS_RECORD_ID = 'm2-baseline-polaris-2026-12';
+
+/** The PBS record's page. */
+export const CURRENT_PBS_RECORD_PATH = `/applicability/${CURRENT_PBS_RECORD_ID}/`;

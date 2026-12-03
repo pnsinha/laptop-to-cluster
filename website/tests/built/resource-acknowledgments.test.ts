@@ -41,6 +41,13 @@ function expectAnvilBlock(html: string, label: string) {
 }
 
 describe('resource acknowledgments in the built site', () => {
+  it('the ALCF acknowledgment appears only where it is required: the Polaris test record and the attribution list', () => {
+    const where = pages.filter(({ html }) => text(main(html)).includes(ALCF_ACKNOWLEDGMENT)).map(({ path }) => path).sort();
+    expect(where).toEqual(['/about/attribution/', '/applicability/m2-baseline-polaris-2026-12/']);
+    const record = text(main(page('/applicability/m2-baseline-polaris-2026-12/')));
+    expect(count(record, ALCF_ACKNOWLEDGMENT)).toBe(1);
+  });
+
   it('the attribution page gives the ACCESS acknowledgment for Purdue Anvil once, with its note, citations and sources', () => {
     const html = page('/about/attribution/');
     expect(html).toContain('id="computing-resources"');

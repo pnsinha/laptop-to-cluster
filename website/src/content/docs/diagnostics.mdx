@@ -66,7 +66,7 @@ Contact center support when authorization remains unclear.
 ### Signal {#bssw-preq-pbs--signal}
 The job prints `BSSW-PREQ-PBS` and exits with code 64.
 
-`PBS_JOBID` is missing or is not a PBS job id such as `1234.server` or `1234[5].server`, so the script cannot confirm that PBS (OpenPBS or PBS Professional) started it. This applies to the PBS template only. The PBS template is Shim-tested; on a PBS cluster it is Designed, not run.
+`PBS_JOBID` is missing or is not a PBS job id such as `1234.server` or `1234[5].server`, so the script cannot confirm that PBS (OpenPBS or PBS Professional) started it. This applies to the PBS template only. This failure path is Shim-tested: it has not happened on a cluster.
 
 ### Likely causes {#bssw-preq-pbs--likely-causes}
 The script was run directly on a login node instead of through `qsub`, or the center's PBS variant uses a job id form the template does not accept.
