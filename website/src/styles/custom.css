@@ -43,7 +43,7 @@
   --text-code: 0.9375rem; /* 15px: code blocks */
   --text-code-inline: max(0.875em, 0.875rem); /* inline code: 0.875em, never below 14px */
   --text-reading: 1rem; /* 16px reading serif: body text is never above 16px, at any width */
-  --text-lede: var(--text-reading); /* 16px: ledes and the home tagline use the body size */
+  --text-lede: 1.125rem; /* 18px: sizes only the pager link titles; ledes and the home tagline use --text-reading */
   --text-h3: 1.25rem; /* 20px */
   --text-h2: 1.5rem; /* 24px */
   --text-display: clamp(1.75rem, 1.5rem + 1cqi, 2rem); /* page h1: 28px narrow, 32px at desktop, never above 40px */
@@ -553,7 +553,7 @@
   .content-header .lede,
   .hero .tagline {
     font-family: var(--font-reading);
-    font-size: var(--text-lede);
+    font-size: var(--text-reading);
     line-height: var(--leading-lede);
   }
   /* The lede under each h1 is balanced, so a short one never leaves a lone word on its second line. The home tagline is not. */
@@ -719,7 +719,7 @@
   .layout-prose { max-inline-size: var(--measure-prose); }
   .related-evidence { padding-inline-start: 1.125rem; }
   :where([data-has-hero]) .sl-markdown-content {
-    --l-lede: var(--text-lede);
+    --l-lede: var(--text-reading);
     --l-h2: 1.5rem;
     --l-term: 1.25rem;
     --l-body: 1rem;

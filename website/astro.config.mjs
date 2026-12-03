@@ -11,7 +11,8 @@ import { REPOSITORY_URL } from './src/content/repository.mjs';
 
 const ORIGIN = 'https://laptop-to-cluster.org';
 const SOCIAL_CARD = `${ORIGIN}/social-card.png`;
-const SOCIAL_CARD_ALT = 'Laptop-to-Cluster Guide. Bridging the Laptop-to-Cluster Gap: translate a multi-service Docker Compose stack to a scheduler-managed HPC allocation. laptop-to-cluster.org';
+const DESCRIPTION = 'Translate a multi-service Docker Compose stack to a scheduler-managed HPC allocation with Slurm or PBS and Apptainer.';
+const SOCIAL_CARD_ALT = `Laptop-to-Cluster Guide. Bridging the Laptop-to-Cluster Gap. ${DESCRIPTION} laptop-to-cluster.org`;
 const REPOSITORY = REPOSITORY_URL;
 
 /* github-light and github-dark are kept, except for the few colours that fall under 4.5:1 on the
@@ -57,7 +58,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Laptop-to-Cluster Guide',
-      description: 'Translate a multi-service Docker Compose stack to a scheduler-managed HPC allocation with Slurm or PBS and Apptainer.',
+      description: DESCRIPTION,
       social: [{ icon: 'github', label: 'GitHub repository', href: REPOSITORY }],
       customCss: ['./src/styles/custom.css'],
       editLink: { baseUrl: `${REPOSITORY}/edit/main/website/` },
