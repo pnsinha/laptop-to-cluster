@@ -1125,6 +1125,13 @@
   .resource-section__header { max-inline-size: var(--measure-prose); margin-block-end: var(--space-4); }
   .resource-section__question { max-inline-size: var(--measure-prose); margin-block-start: var(--space-1); color: var(--muted); font-size: var(--text-base); }
 
+  /* ---------- glossary terms: one weight, the headings' own ---------- */
+  /* A glossary term is a dt with an id (no other dt in page content has one) and a strong inside.
+     Starlight sets a dt at 700 and the strong computes to 900 (bolder), heavier than any heading;
+     the whole term takes the headings' 600 instead. */
+  .sl-markdown-content dt[id]:not(:where(.not-content *)),
+  .sl-markdown-content dt[id]:not(:where(.not-content *)) strong { font-weight: var(--weight-semibold); }
+
   /* ---------- footer: Starlight's meta line and pager, then the site information block ---------- */
   .l2c-footer { display: flex; flex-direction: column; gap: var(--space-6); }
   .l2c-footer__meta { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-12); justify-content: space-between; margin-block-start: var(--space-12); color: var(--muted); font-size: var(--text-label); }
