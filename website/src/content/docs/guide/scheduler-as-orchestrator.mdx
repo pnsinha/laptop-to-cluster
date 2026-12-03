@@ -1,9 +1,9 @@
 ---
-title: "Scheduler as Orchestrator"
+title: "Scheduler as orchestrator"
 description: "The core reframe: on a shared cluster, a scheduler allocation and one launch script do what Compose does on your laptop."
-lastUpdated: 2026-10-20
+lastUpdated: 2026-12-02
 l2c:
-  kindLine: "Module 1 · Reading · about 20 min"
+  kindLine: "Module 1 · Reading · about 10 min"
   lede: "The core reframe: on a shared cluster, a scheduler allocation and one launch script do what Compose does on your laptop."
 ---
 import Timeline from '../../../components/Timeline.astro';
@@ -96,9 +96,9 @@ Multi-node discovery, persistent databases, privileged ports, and production ava
 
 ## Adapt it
 
-Pick one Compose stack of your own and decide who owns each of five things: the allocation, the startup order, the runtime state, access to the service, and any accelerators. Each owner is one of scheduler policy, runtime behavior, your launch script, or your center's local configuration. Write the answers down; the completion exercise on this page turns them into a reviewable decision record.
+To adapt a stack of your own, you decide who owns five things: the allocation, the startup order, the runtime state, access to the service, and any accelerators. Each owner is one of scheduler policy, runtime behavior, your launch script, or your center's local configuration. The exercise at the end of this page records your answers.
 
-Next, [run the baseline example](/start/), or read how it is built in [Baseline Pattern: Single-Node Service + Workers](/guide/baseline-single-node-pattern/).
+Next, [run the baseline example](/start/), or read how it is built in [Baseline pattern: single-node service + workers](/guide/baseline-single-node-pattern/).
 
 ## Key points
 
@@ -112,7 +112,7 @@ Next, [run the baseline example](/start/), or read how it is built in [Baseline 
 
 ## Complete the decision exercise {#completion}
 
-Choose one local Compose stack and record who should own allocation, startup order, runtime state, access, and accelerators on your center.
+Pick one Compose stack of your own. For each of the five things, the allocation, the startup order, the runtime state, access to the service and any accelerators, write down who owns it at your center: scheduler policy, runtime behavior, your launch script, or your center's local configuration.
 
 </section>
 
@@ -120,7 +120,8 @@ Choose one local Compose stack and record who should own allocation, startup ord
 
 ## Continue learning {#related}
 
-- [Baseline Pattern: Single-Node Service + Workers](/guide/baseline-single-node-pattern/)
+- [Run the example](/start/)
+- [Baseline pattern: single-node service + workers](/guide/baseline-single-node-pattern/)
 
 </section>
 

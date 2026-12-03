@@ -1,12 +1,11 @@
 ---
 title: "Apptainer and Charliecloud"
 description: "The same OCI image under two rootless container runtimes: how Apptainer and Charliecloud build and run it, and where they differ."
-lastUpdated: 2026-11-29
+lastUpdated: 2026-12-02
 l2c:
-  kindLine: "Module 5 · Reading · about 30 min"
+  kindLine: "Module 5 · Reading · about 20 min"
   lede: "The same OCI image under two rootless container runtimes: how Apptainer and Charliecloud build and run it, and where they differ."
 ---
-import { Aside } from '@astrojs/starlight/components';
 
 <section class="module-overview" aria-labelledby="module-overview-heading">
 
@@ -131,7 +130,8 @@ Pages on this site use three labels; the [glossary](/about/glossary/#evidence-vo
 
 ## Field notes (not test evidence) {#field-notes}
 
-<Aside type="note" title="Field notes from Purdue Anvil (November 2026, outside this guide’s test records)">
+<details class="field-notes">
+<summary>Field notes from Purdue Anvil (November 2026, outside this guide’s test records)</summary>
 
 These four observations come from work outside this guide's workflow and its test records. They are not evidence that this workflow runs under Charliecloud. Each is paired with the documented behavior that explains it. The dynamic loader is the part of the system that finds a program's shared libraries when it starts. A program's RUNPATH is a list of library folders written into the program when it was built, and the loader searches `LD_LIBRARY_PATH` before it.
 
@@ -140,7 +140,7 @@ These four observations come from work outside this guide's workflow and its tes
 3. **Observed:** an MPI launcher (the program that starts the processes of a parallel MPI program) inside the image needed the scheduler's `SLURM_*` variables removed (`--unset-env`). **Documented:** `ch-run` passes most of the host environment through, `SLURM_*` variables included, and its documentation uses `--unset-env='SLURM*'` to hide a Slurm allocation from an MPI program in the container.
 4. **Observed:** with Apptainer 1.5.3, `--nv` put the image's library folders on `LD_LIBRARY_PATH` ahead of a program's own RUNPATH, and setting `LD_LIBRARY_PATH=/.singularity.d/libs` inside the container kept the GPU libraries while restoring the program's own libraries. **Documented:** when an option such as `--nv` changes `LD_LIBRARY_PATH`, Apptainer first sets it to the default folders of the container's own loader and then appends `/.singularity.d/libs`, where the host's GPU libraries are bound. The loader searches all of those folders before a program's RUNPATH. This is a different problem from the one `PREPEND_LD_LIBRARY_PATH` solves in the launch-line table: there, host libraries lose to libraries of the same name in the image; here, the image's folders override a program's own RUNPATH.
 
-</Aside>
+</details>
 
 ## Key points
 
@@ -164,7 +164,6 @@ For your center, write down which runtime and version is installed, whether unpr
 
 ## Continue learning {#related}
 
-- [Slurm and PBS launch templates](/guide/slurm-and-pbs-templates/)
 - [Evaluate and adopt](/adoption/evaluate/)
 - [Glossary](/about/glossary/)
 

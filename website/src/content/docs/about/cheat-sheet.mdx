@@ -11,7 +11,9 @@ import { CURRENT_RECORD_PATH } from '../../current-record';
 
 <div class="cheat-sheet">
 
-Print this page (Ctrl+P or Cmd+P) for a sheet to keep beside your terminal. Each idea keeps its shape, so the sheet still works in black and white: <span class="concept-mark" data-concept="step" aria-hidden="true">■</span> job step, <span class="concept-mark" data-concept="gate" aria-hidden="true">◆</span> readiness gate, <span class="concept-mark" data-concept="scratch" aria-hidden="true">▲</span> job-scoped scratch, <span class="concept-mark" data-concept="net" aria-hidden="true">●</span> loopback. **Tested**: see <a href={CURRENT_RECORD_PATH}>the test record</a>. **Shim-tested** means it ran off-cluster against test fixtures, never on a cluster. **Designed, not run** means the design describes it, but nobody has run it on a cluster.
+<p class="cheat-sheet__screen-only">Print this page (Ctrl+P or Cmd+P) for a sheet to keep beside your terminal.</p>
+
+Each idea keeps its shape, so the sheet still works in black and white: <span class="concept-mark" data-concept="step" aria-hidden="true">■</span> job step, <span class="concept-mark" data-concept="gate" aria-hidden="true">◆</span> readiness gate, <span class="concept-mark" data-concept="scratch" aria-hidden="true">▲</span> job-scoped scratch, <span class="concept-mark" data-concept="net" aria-hidden="true">●</span> loopback. **Tested**: see <a href={CURRENT_RECORD_PATH}>the test record</a>. **Shim-tested**: run off-cluster against test fixtures, never on a cluster. **Designed, not run**: described here, but nobody has run it on a cluster.
 
 ## Six steps in one allocation
 
@@ -46,7 +48,9 @@ Print this page (Ctrl+P or Cmd+P) for a sheet to keep beside your terminal. Each
 
 Set or confirm: account, partition, wall time, CPUs (one per step, plus one; on PBS, `ncpus` at least `WORKER_COUNT` + 1), the Apptainer module, the image path with its `.sha256` file, `BSSW_SCRATCH_ROOT` (set it), `WORKER_COUNT` 1–16, `TASK_COUNT` (the tasks in your input), `READINESS_TIMEOUT` 1–300.
 
-Run these from the workflow directory. Slurm runs a copy of the script from its own spool directory, so pass the file locations as absolute paths.
+<div class="submit-pair">
+
+Start from the repository root. Slurm runs a copy of the script from its own spool folder, so pass the file locations as absolute paths.
 
 ```bash
 cd workflows/baseline-slurm-apptainer
@@ -61,7 +65,7 @@ EXPECTED_PATH=$WF/expected/results.json \
   slurm/baseline.sbatch
 ```
 
-On PBS, use `qsub -v` and run it from the workflow directory with your account and queue. The PBS template is Shim-tested; on a PBS cluster it is Designed, not run. PBS deletes its own `TMPDIR` when the job ends, so `BSSW_SCRATCH_ROOT` must point at storage that outlives the job. The default `CLEANUP_TIMEOUT` of 10 seconds equals PBS's default `kill_delay`, so `CLEANUP_TIMEOUT=5` keeps the cleanup inside it.
+On PBS (Shim-tested; Designed, not run on a PBS cluster), run the first three lines, then `qsub`. PBS deletes its own `TMPDIR` when the job ends, so point `BSSW_SCRATCH_ROOT` at storage that outlives the job.
 
 ```bash
 qsub -A <account> -q <queue> \
@@ -72,6 +76,8 @@ INPUT_SHA256_FILE=$WF/inputs/tasks.json.sha256,\
 EXPECTED_PATH=$WF/expected/results.json \
   pbs/baseline.pbs
 ```
+
+</div>
 
 Done means the last log line the script printed begins `BSSW workflow completed`, `result.json` holds `"status": "success"`, `events.jsonl` shows `coordinator-ready` before every `worker-start`, and the scheduler reports exit 0 (under PBS, `Exit_status = 0` if your center keeps job history).
 

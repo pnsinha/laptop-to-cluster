@@ -490,12 +490,14 @@
     --sl-color-green-low: var(--success-surface);
     --sl-color-green: var(--success);
     --sl-color-green-high: var(--success);
-    --sl-color-blue-low: var(--c-step-bg);
-    --sl-color-blue: var(--c-step);
-    --sl-color-blue-high: var(--c-step);
-    --sl-color-purple-low: var(--c-scratch-bg);
-    --sl-color-purple: var(--c-scratch);
-    --sl-color-purple-high: var(--c-scratch);
+    /* Blue and purple are Starlight's note and tip colours (asides, card tiles). They stay off the
+       four concept colours, which mean job step, gate, scratch and loopback everywhere else. */
+    --sl-color-blue-low: var(--surface);
+    --sl-color-blue: var(--primary);
+    --sl-color-blue-high: var(--primary);
+    --sl-color-purple-low: var(--surface);
+    --sl-color-purple: var(--accent);
+    --sl-color-purple-high: var(--accent);
     /* No shadows: the visual policy draws edges with hairlines */
     --sl-shadow-sm: none;
     --sl-shadow-md: none;
@@ -529,7 +531,7 @@
      component's own width wins. */
   @media (min-width: 72rem) {
     :root:not([data-has-hero]) { --sl-content-width: 52rem; }
-    :where(.sl-markdown-content) :where(p, ul, ol, dl, blockquote, h2, h3, h4, h5, h6, .starlight-aside, details):not(:where(.not-content, .not-content *, td *, th *, li *, figure *, .diagnostic-entry)) {
+    :where(.sl-markdown-content) :where(p, ul, ol, dl, blockquote, h2, h3, h4, h5, h6, .starlight-aside, details):not(:where(.not-content, .not-content *, td *, th *, li *, figure *, .diagnostic-entry, .diagnostic-entry *)) {
       max-inline-size: var(--measure-reading);
     }
   }
@@ -566,9 +568,22 @@
     color: var(--muted);
     font-size: var(--text-fine);
   }
+  /* The page title: the display size and heading leading (PageTitle.astro has no styles of its own) */
+  .content-header h1 {
+    margin-block: 1rem 0;
+    color: var(--sl-color-white);
+    font-size: var(--sl-text-h1);
+    line-height: var(--sl-line-height-headings);
+  }
   @media (min-width: 30rem) {
     .h-compound { white-space: nowrap; }
   }
+  /* Search results: Pagefind scales its text to 0.8, which puts excerpts at 12.8px and Clear at 11.2px,
+     under the 14px floor. Excerpts and buttons take 14px, the input and page links 16px (iOS zooms
+     into a smaller input), nested section links 15px. Pagefind's own class names: re-check after an upgrade. */
+  #starlight__search :is(.pagefind-ui__result-excerpt, .pagefind-ui__message, .pagefind-ui__button, .pagefind-ui__search-clear) { font-size: var(--text-fine); }
+  #starlight__search :is(.pagefind-ui__search-input, .pagefind-ui__result-link) { font-size: var(--text-base); }
+  #starlight__search .pagefind-ui__result-nested .pagefind-ui__result-link { font-size: var(--text-label); }
   /* Every link in the main pane carries a cue that is not colour: an underline, or the border
      of a filled button or a pager link. Starlight removes the underline from link cards, link
      buttons and the edit link; the card title and the quiet button get it back. */
@@ -628,7 +643,7 @@
   }
   .hero h1 {
     color: var(--primary);
-    font-size: clamp(1.75rem, 1.25rem + 1.6vw, 2.25rem);
+    font-size: var(--text-display);
     line-height: 1.15;
   }
   .hero .tagline {
@@ -673,6 +688,10 @@
   @media (min-width: 90rem) {
     .right-sidebar-container { width: var(--sl-sidebar-width); }
     [data-has-sidebar][data-has-toc] .main-pane { --sl-content-margin-inline: auto; width: calc(100% - var(--sl-sidebar-width)); }
+    /* A page without "On this page" (Troubleshooting) keeps the same frame and search box position
+       as the rest, leaving the right column empty. The home page uses its own wider frame. */
+    :root[data-has-sidebar]:not([data-has-toc]):not([data-has-hero]) { --__toc-width: initial; }
+    :root[data-has-sidebar]:not([data-has-toc]):not([data-has-hero]) .main-pane { --sl-content-margin-inline: auto; width: calc(100% - var(--sl-sidebar-width)); }
   }
 
   /* No motion: the sidebar group caret turns without a transition */
@@ -695,7 +714,6 @@
   .layout-prose { max-inline-size: var(--measure-prose); }
   .related-evidence { padding-inline-start: 1.125rem; }
   :where([data-has-hero]) .sl-markdown-content {
-    --l-display: clamp(1.75rem, 1.55rem + 0.6vw, 2rem);
     --l-lede: 1.125rem;
     --l-h2: 1.5rem;
     --l-term: 1.25rem;
@@ -706,13 +724,15 @@
   :where([data-has-hero]) .sl-markdown-content > * + * { margin-block-start: var(--space-12); }
   .kicker { margin: 0; color: var(--accent); font-family: var(--font-body); font-size: var(--text-fine); font-weight: var(--weight-semibold); line-height: var(--leading-fine); }
   .site-facts { margin: 0; color: var(--muted); font-family: var(--font-body); font-size: var(--text-fine); line-height: var(--leading-fine); }
-  .home-doors > h2, .concepts > h2, .crosswalk > h2, .home-close > h2 { max-inline-size: var(--measure-prose); font-size: var(--l-h2); line-height: 1.2; }
+  .home-doors > h2, .concepts > h2, .crosswalk > h2, .home-close > h2 { max-inline-size: var(--measure-prose); color: var(--primary); font-family: var(--font-display); font-size: var(--l-h2); font-weight: var(--weight-semibold); line-height: 1.2; text-wrap: balance; }
   .record-context { max-inline-size: var(--measure-prose); font-size: var(--text-fine); }
   .release-notes { margin-block-start: var(--flow-section); }
   .reading-section > * + *, .module-overview > * + * { margin-block-start: var(--flow-body); }
   :where(.reading-section, .module-overview) > :is(h2, h3) + :is(p, ul, ol) { margin-block-start: var(--flow-tight); }
   .layout-data { max-inline-size: 100%; }
   .doors { margin-block-start: var(--space-4); }
+  /* Starlight colours each card's border and icon tile in turn; the doors stay neutral, so no door borrows a concept colour. */
+  .doors .card { --sl-card-border: var(--border); --sl-card-bg: var(--surface); }
   .concept__to { min-inline-size: 0; }
 
   /* ---------- concept utilities (colour + shape + word; the four shapes come from one marks face) ---------- */
@@ -754,7 +774,7 @@
   .env__box { padding: var(--space-2) var(--space-3); color: var(--text); background: var(--canvas); border: var(--border-thin) solid var(--border); border-radius: var(--radius-small); font-family: var(--font-technical); font-size: var(--l-annot, 1rem); text-align: center; }
   .env__alloc { padding: var(--space-3); border: var(--border-strong) dashed var(--primary); border-radius: var(--radius-small); }
   .env__alloc-label { margin: 0 0 var(--space-2); color: var(--primary); font-size: var(--l-annot, 1rem); font-weight: var(--weight-semibold); }
-  .env__facts { margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: var(--l-annot, 1rem); line-height: 1.45; }
+  .env__facts { margin: auto 0 0; padding: 0; list-style: none; color: var(--muted); font-size: var(--l-annot, 1rem); line-height: 1.45; }
   .env__facts li + li { margin-block-start: var(--space-1); }
   .env__alloc-label, .env__cmd code { line-height: 1.45; }
   .hero__figure figcaption { max-inline-size: var(--measure-lede); margin-block-start: var(--space-3); color: var(--muted); font-size: var(--l-caption, var(--text-fine)); line-height: 1.5; }
@@ -780,7 +800,7 @@
   /* ---------- six-step timeline: an ordered list; the bars are borders ---------- */
   .timeline { container-type: inline-size; max-inline-size: var(--measure-wide); margin-block: var(--space-8); --tl-pad: var(--space-4); --overrun: calc(var(--tl-pad) + 2px + 0.5rem); }
   .timeline__title { display: block; margin-block-end: var(--space-4); color: var(--primary); font-family: var(--font-display); font-size: var(--text-h3); font-weight: var(--weight-semibold); line-height: 1.25; }
-  .timeline__steps { margin: 0; padding: var(--tl-pad); list-style: none; border: var(--border-strong) solid var(--border); border-radius: var(--radius-small); }
+  .timeline__steps { margin: 0; padding: var(--tl-pad); list-style: none; border: var(--border-strong) dashed var(--primary); border-radius: var(--radius-small); }
   .timeline__step { display: grid; grid-template-columns: calc(4 * var(--lane-h)) minmax(0, 1fr); column-gap: var(--space-4); align-content: start; }
   .timeline__step[aria-current="step"] { outline: var(--border-strong) solid var(--primary); outline-offset: 0.25rem; border-radius: var(--radius-small); }
   .timeline__num, .timeline__step > strong, .timeline__caption { grid-column: 2; }
@@ -844,8 +864,7 @@
 
   /* ---------- crosswalk: rule + shape by default ---------- */
   .crosswalk { container-type: inline-size; }
-  .crosswalk__subtitle { max-inline-size: var(--measure-prose); color: var(--muted); }
-  .crosswalk__legend { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); margin-block: var(--space-6); }
+  .crosswalk__legend { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); margin-block: var(--space-4) 0; }
   .crosswalk__term { display: flex; flex-direction: column; gap: 0.25rem; }
   .crosswalk__term[data-concept="step"] { --cc: var(--c-step); }
   .crosswalk__term[data-concept="gate"] { --cc: var(--c-gate); }
@@ -919,7 +938,8 @@
   .talk { padding-block: var(--space-5); border-block-start: var(--border-thin) solid var(--rule); }
   .talk:last-child { border-block-end: var(--border-thin) solid var(--rule); }
   .talk__kind { margin: 0; color: var(--accent); font-size: var(--text-fine); font-weight: var(--weight-semibold); }
-  .talk h3 { margin: var(--space-1) 0 var(--space-2); }
+  .talk h3 { margin: var(--space-1) 0 var(--space-2); color: var(--primary); font-family: var(--font-display); font-size: var(--text-h3); font-weight: var(--weight-semibold); line-height: var(--leading-heading); text-wrap: balance; }
+  .pagination-links .link-title { font-size: var(--text-lede); }
   .talk__meta { margin: 0; color: var(--muted); }
   .talk__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
   .talk__links a { display: inline-block; padding-block: 0.25rem; }
@@ -1008,9 +1028,12 @@
      scanning. A fragment link opens its entry, and print opens all. The ledger is the page's index,
      so the page has no "On this page" column and its content may use a wider frame. */
   .diagnostic-earlier-name { color: var(--muted); font-family: var(--font-body); font-size: var(--text-label); }
+  /* An older ID's link lands on this note, so keep the entry's ID line above it in view under the header. */
+  .diagnostic-earlier-name { scroll-margin-block-start: 5rem; }
+  .diagnostic-link { color: var(--muted); font-family: var(--font-body); font-size: var(--text-fine); }
   .diagnostic-entry {
     --diag-lead: calc(1.25rem + var(--space-2)); /* the chevron and its gap */
-    --diag-id: 13rem; /* BSSW-INTEGRITY-IMAGE, the longest ID, in 14px Plex Mono, plus air */
+    --diag-id: 13rem; /* BSSW-COORDINATOR-EXIT, the longest ID, in 14px Plex Mono, plus air */
     --diag-gap: var(--space-4);
     margin-block: 0;
     padding: 0;
@@ -1056,8 +1079,9 @@
   }
 
   /* ---------- implementation reference: annotated source excerpts, the code behind a disclosure ---------- */
-  .implementation-reference { max-inline-size: var(--measure-data); margin-block: var(--flow-section); scroll-margin-block-start: calc(var(--sl-nav-height) + var(--space-6)); }
+  .implementation-reference { max-inline-size: var(--measure-data); margin-block: var(--flow-section); }
   .implementation-reference__intro { max-inline-size: var(--measure-prose); }
+  .implementation-reference__intro h2 { color: var(--primary); font-family: var(--font-display); font-size: var(--text-h2); font-weight: var(--weight-semibold); line-height: var(--leading-heading); text-wrap: balance; }
   .implementation-reference__intro > * + * { margin-block-start: var(--flow-body); }
   .implementation-reference__intro p { font-family: var(--font-reading); line-height: var(--leading-reading); }
   .implementation-reference__actions { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); align-items: center; }
@@ -1313,14 +1337,18 @@
   .cheat-sheet ul { margin: 0 0 2pt; padding-inline-start: 1.1em; columns: 2; column-gap: 0.25in; }
   .cheat-sheet li { margin: 0; break-inside: avoid; }
   .cheat-sheet .table-overflow { margin: 0 0 3pt; border: 0; overflow: visible; }
-  .cheat-sheet table, .cheat-sheet .table-overflow > table { inline-size: 100%; min-inline-size: 0; border-collapse: collapse; }
+  .cheat-sheet table, .cheat-sheet .table-overflow > table { inline-size: 100%; min-inline-size: 0; margin: 0; border-collapse: collapse; }
   .cheat-sheet tr { break-inside: avoid; }
   .cheat-sheet th, .cheat-sheet td { padding: 0.5pt 2pt; font-size: 8pt; line-height: 1.15; vertical-align: top; border-block-end: 0.5pt solid #000; }
   .cheat-sheet th:first-child, .cheat-sheet td:first-child { white-space: nowrap; }
   .cheat-sheet th:last-child, .cheat-sheet td:last-child { inline-size: 1%; white-space: nowrap; }
   .cheat-sheet code, .cheat-sheet pre { font-size: 8pt; }
   .cheat-sheet :not(pre) > code { padding: 0; border: 0; background: none; }
-  .cheat-sheet pre { margin: 0 0 2pt; padding: 0 3pt; white-space: pre-wrap; break-inside: avoid; }
+  .cheat-sheet pre { margin: 0 0 2pt; padding: 0 3pt; line-height: 1.2; white-space: pre-wrap; break-inside: avoid; }
+  .cheat-sheet .cheat-sheet__screen-only { display: none; }
+  /* The Slurm and PBS commands print side by side: each column is its paragraph, then its block. */
+  .cheat-sheet .submit-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; grid-auto-flow: column; column-gap: 0.2in; align-items: start; }
+  .cheat-sheet .submit-pair > * { margin: 0 0 2pt; }
   body:has(.cheat-sheet) .l2c-site-info { margin: 4pt 0 0; padding: 3pt 0 0; border-block-start: 0.5pt solid #000; }
   body:has(.cheat-sheet) .l2c-site-info .acknowledgment { margin: 0; font-size: 7pt; line-height: 1.2; }
 }

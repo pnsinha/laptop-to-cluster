@@ -125,6 +125,6 @@ Each entry starts in plain language. The "Compose" notes show what the idea repl
 <dd>The two purposes of the reference workflow package: it demonstrates that the pattern runs (producing the test record), and it is a template you edit for your own application.</dd>
 </dl>
 
-Continue with [the five-minute tour](/guide/tour/), [Scheduler as Orchestrator](/guide/scheduler-as-orchestrator/), the [Baseline Pattern](/guide/baseline-single-node-pattern/), or [Run the example](/start/).
+Continue with [the five-minute tour](/guide/tour/), [Scheduler as orchestrator](/guide/scheduler-as-orchestrator/), the [baseline pattern](/guide/baseline-single-node-pattern/), or [Run the example](/start/).
 
 </article>

@@ -17,6 +17,8 @@ import { CURRENT_RECORD_ID } from '../../current-record';
 - Translate each Slurm setting in the example job to its PBS form, and say why each change was needed.
 - Submit the PBS template, find its output, and judge success from the four checks.
 
+Only using Slurm? Read What stays the same, the Slurm-to-PBS crosswalk and What varies by center. The walk-through of the PBS template and Submit under PBS are for PBS clusters.
+
 <h3>Prerequisites</h3>
 
 - Read [Module 2](/guide/baseline-single-node-pattern/), or run [the example](/start/) under Slurm first.
@@ -195,7 +197,7 @@ The run folder's `versions.txt` names the scheduler that ran the job. Under PBS,
 
 ### Everything else
 
-The rest of the two files is the same code, apart from the wording of the worker error message: the helper functions, the checksum checks, making the run folder, the input check, the readiness gate, the loop that starts and waits for the workers, the verification step, the cleanup step and the exit codes. One thing differs around the cleanup step without any change to its code: the time it has before the scheduler forces the job to stop. Slurm waits `KillWait` after SIGTERM, and PBS waits at least `kill_delay`. Keep `CLEANUP_TIMEOUT` at least 5 seconds below your center's value. The wall-time stop is Designed, not run on a cluster.
+The rest of the two files is the same code, apart from the wording of the worker error message: the helper functions, the checksum checks, making the run folder, the input check, the readiness gate, the loop that starts and waits for the workers, the verification step, the cleanup step and the exit codes. One thing differs around the cleanup step without any change to its code: the time it has before the scheduler forces the job to stop. Slurm waits `KillWait` after SIGTERM, and PBS waits at least `kill_delay`; [keep `CLEANUP_TIMEOUT` below that time](#cleanup-timeout). The wall-time stop is Designed, not run on a cluster.
 
 ## Submit under PBS {#submit-under-pbs}
 
@@ -220,7 +222,7 @@ Before you run it:
 - Replace `<path>` with your scratch root, and `<account>` and `<queue>` with your center's values. Leave out `-A` or `-q` if your center does not use them.
 - A line that ends in `,\` continues the `-v` list, so the next line starts with no spaces.
 - Add any resource lines your center requires.
-- The default `CLEANUP_TIMEOUT` of 10 seconds equals PBS's default `kill_delay`, so `CLEANUP_TIMEOUT=5` keeps the cleanup inside it. If your queue's `kill_delay` is longer, you may raise `CLEANUP_TIMEOUT`, but keep it at least 5 seconds below that value.
+- <span id="cleanup-timeout"></span>The default `CLEANUP_TIMEOUT` of 10 seconds equals PBS's default `kill_delay`, so `CLEANUP_TIMEOUT=5` keeps the cleanup inside it. If your queue's `kill_delay` is longer, you may raise `CLEANUP_TIMEOUT`, but keep it at least 5 seconds below that value. Under Slurm the same rule applies to `KillWait`, 30 seconds by default.
 - If you raise `WORKER_COUNT`, also add `-l select=1:ncpus=<n>` with enough CPUs for the coordinator plus every worker.
 
 `qsub` prints the job id. Two places then hold the output:
@@ -237,7 +239,7 @@ Accept success only when all of these agree:
 
 A zero exit alone is not success. If the job prints a `BSSW-` ID, look it up in [Troubleshooting](/diagnostics/). A missing or malformed `PBS_JOBID`, for example when the script runs outside `qsub`, prints [BSSW-PREQ-PBS](/diagnostics/#bssw-preq-pbs).
 
-If `qdel` or the wall-time limit stops the job, the script prints [BSSW-CLEANUP-SIGNAL](/diagnostics/#bssw-cleanup-signal), stops its services and removes `result.json`. It has until the queue's `kill_delay` has passed; then PBS forces anything still running to stop. That is why the command above sets `CLEANUP_TIMEOUT=5`. `qstat -x -f` does not show the script's exit code 78. It shows the status of the bash shell that PBS started the job in: usually 271 after `qdel` (256 plus 15, the number of SIGTERM), and after a wall-time stop −29 on OpenPBS 22.05 and later, or 271 on older releases (`qstat --version` shows yours). The output file then has a line `=>> PBS: job killed: walltime <used> exceeded limit <limit>`.
+If `qdel` or the wall-time limit stops the job, the script prints [BSSW-CLEANUP-SIGNAL](/diagnostics/#bssw-cleanup-signal), stops its services and removes `result.json`. It has until the queue's `kill_delay` has passed, which is why the command above [sets `CLEANUP_TIMEOUT=5`](#cleanup-timeout); then PBS forces anything still running to stop. `qstat -x -f` shows the status of the shell PBS started the job in, not the script's exit code 78: usually 271 after `qdel`, and −29 or 271 after a wall-time stop, depending on the PBS version. The output file then has a line `=>> PBS: job killed: walltime <used> exceeded limit <limit>`.
 
 ## What varies by center
 
@@ -249,7 +251,7 @@ Check each of these with your center before you submit under PBS.
 - **CPU and memory limits.** A center can set PBS to end a job whose processes use more CPUs or memory than it asked for. Keep `ncpus` at least the coordinator plus `WORKER_COUNT`.
 - **How Apptainer is provided.** Under PBS, a module you load before `qsub` does not reach the job unless you add `-V`. Set `BSSW_APPTAINER_CMD` to the absolute path of `apptainer` on the compute nodes, or to a small wrapper that loads the module and then runs `apptainer`.
 - **`TMPDIR`.** Your center chooses where PBS makes each job's `TMPDIR`. It is deleted when the job finishes, so set `BSSW_SCRATCH_ROOT`.
-- **Stopping a job.** The queue's `kill_delay`, 10 seconds by default, is the time the script can count on to clean up before PBS forces the job to stop. Look for `kill_delay` in `qstat -Qf <queue>`, using the queue the job ran in; if it is not listed, the default applies. Keep `CLEANUP_TIMEOUT` at least 5 seconds below it. Stop a job with plain `qdel`: `qdel -W force` and `qsig -s TERM` do not give the script time to clean up. A center can also replace the whole stop sequence with its own termination script; ask what it does to a running job. By default there is no warning signal before the wall time ends.
+- **Stopping a job.** The queue's `kill_delay`, 10 seconds by default, is the time the script can count on to clean up before PBS forces the job to stop. Look for `kill_delay` in `qstat -Qf <queue>`, using the queue the job ran in; if it is not listed, the default applies. Keep `CLEANUP_TIMEOUT` below it, as [Submit under PBS](#cleanup-timeout) says. Stop a job with plain `qdel`: `qdel -W force` and `qsig -s TERM` do not give the script time to clean up. A center can also replace the whole stop sequence with its own termination script; ask what it does to a running job. By default there is no warning signal before the wall time ends.
 - **Job history.** Whether `qstat -x` still shows a finished job, and for how long, is a center setting. It is off by default.
 - **Epilogue output.** Some centers add a job summary to the end of the output file. Then the completion line is the last line the script printed, not the last line of the file.
 
@@ -263,7 +265,7 @@ Pages on this site use three labels; the [glossary](/about/glossary/#evidence-vo
 
 - **The Slurm template is Tested.** It ran on Purdue Anvil in October 2026, unchanged since release v0.1.0. The [test record](/applicability/m2-baseline-anvil-2026-10/) gives the versions, the checks, and a second run made to fail on purpose at the readiness gate.
 - **The PBS template is Shim-tested.** Its logic ran off-cluster against a fake PBS job environment, a fake Apptainer and fake helper tools, with no `srun` or `scontrol` on the path, in the eight scenarios of the Slurm test fixture plus a missing and a malformed `PBS_JOBID` and an unknown workflow folder. These runs never start a container or a PBS server.
-- **On a PBS cluster, the PBS template is Designed, not run.** A PBS run would get its own test record, as the Slurm run did. Records can already name ALCF Polaris, NCAR Derecho, NCAR Casper or a self-managed OpenPBS VM (Jetstream2); none has one yet.
+- **On a PBS cluster, the PBS template is Designed, not run.** A PBS run would get its own test record, as the Slurm run did.
 - **The wall-time stop is Designed, not run** on a cluster. **The forced stop is Shim-tested**; on a cluster it is Designed, not run.
 
 ## Key points
@@ -287,7 +289,6 @@ Complete when you can say what each of the six changes in `pbs/baseline.pbs` doe
 
 ## Continue learning {#related}
 
-- [Baseline Pattern: Single-Node Service + Workers](/guide/baseline-single-node-pattern/)
 - [Apptainer and Charliecloud](/guide/apptainer-and-charliecloud/)
 - [Troubleshooting](/diagnostics/)
 

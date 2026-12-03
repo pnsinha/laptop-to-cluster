@@ -18,7 +18,7 @@ The site is a plain [Starlight](https://starlight.astro.build) site. Starlight o
 
 ## Page frontmatter
 
-Only Starlight's fields (`title`, `description`, `template`, `hero`, `sidebar`, `tableOfContents`, `prev`, `next`, `lastUpdated`, `editUrl`, `pagefind`) plus `l2c.kindLine` (the line above the title, "Module 2 · Hands-on · about 30 min") and `l2c.lede` (the sentence below it). Everything else a page shows is in its body.
+Only Starlight's fields (`title`, `description`, `template`, `hero`, `sidebar`, `tableOfContents`, `prev`, `next`, `lastUpdated`, `editUrl`, `pagefind`) plus `l2c.kindLine` (the line above the title, "Module 4 · Hands-on · about 25 min") and `l2c.lede` (the sentence below it). Everything else a page shows is in its body. A kind line's time is the page's visible words divided by 200, plus the time its own exercise or hands-on steps take, rounded to 5 minutes; it never counts time spent waiting in a queue, which the page names separately ("plus any wait for a node").
 
 A heading keeps an anchor that predates its text with `## Text {#anchor}`. Use that form, not a raw `<h2>`, so the heading appears in "On this page".
 

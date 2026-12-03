@@ -34,7 +34,7 @@ describe('Module 2 code excerpts', () => {
     const disclosed = [...section.matchAll(/<details class="source-excerpt__code">\s*<summary>([\s\S]*?)<\/summary>\s*(<pre\b[^>]*>)/g)];
     expect(pres).toHaveLength(6);
     expect(disclosed.map((match) => match[2])).toEqual(pres);
-    for (const pre of pres) expect(pre).toMatch(/^<pre tabindex="0" aria-label="[^"]+ source code">$/);
+    for (const pre of pres) expect(pre).toMatch(/^<pre translate="no" tabindex="0" aria-label="[^"]+ source code">$/);
     const summaries = disclosed.map((match) => text(match[1]));
     for (const summary of summaries) expect(summary).toMatch(/^Show the code \(\d+ lines\) ?: .+/);
     expect(new Set(summaries).size).toBe(summaries.length);
@@ -57,6 +57,14 @@ describe('troubleshooting entries', () => {
     for (const [id, block] of entries) {
       expect(block, id).not.toMatch(/^<details[^>]*\sopen/);
       expect(block, id).toMatch(new RegExp(`^<details[^>]*>\\s*<summary>\\s*<h2 id="${id}-heading"><code[^>]*>${id.toUpperCase()}</code> [^<]+</h2>\\s*</summary>`));
+    }
+  });
+
+  it('give each entry a visible link to itself, named by its ID, outside the summary', () => {
+    for (const [id, block] of entries) {
+      const link = `<a href="#${id}">Link to ${id.toUpperCase()}</a>`;
+      expect(block, id).toContain(link);
+      expect(block.indexOf(link), id).toBeGreaterThan(block.indexOf('</summary>'));
     }
   });
 
