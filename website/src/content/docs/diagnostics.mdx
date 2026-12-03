@@ -3,13 +3,14 @@ title: "Find a failure by the ID it prints"
 description: "Short reader codes, stable workflow identifiers, and recovery guidance for every documented baseline failure mode."
 editUrl: false
 tableOfContents: false
+prev: { link: '/adoption/evaluate/', label: 'Evaluate and adopt' }
 lastUpdated: 2026-12-03
 l2c:
   kindLine: "Troubleshooting"
   lede: "When a run fails, the job’s output names an ID that starts with BSSW-. Find that ID or the job’s exit status below, or start from the symptom you see."
 ---
 
-Select an ID to see what it means, what usually causes it and how to fix it. Each entry also shows the exit status the script ends with: `sacct` shows exit 75 as `ExitCode 75:0`, and PBS reports it as `Exit_status = 75`. The entries are in the order the job makes its checks, from the scheduler check to cleanup. Printing the page opens every entry.
+Each entry shows the exit status the script ends with: `sacct` shows exit 75 as `ExitCode 75:0`, and PBS reports it as `Exit_status = 75` in `qstat -x -f`, if your center keeps job history. The entries are in the order the job makes its checks, from the scheduler check to cleanup. Printing the page opens every entry. Have an ID? [Go to the list of IDs](#id-list).
 
 ## No BSSW ID? {#no-bssw-id}
 
@@ -24,6 +25,8 @@ Some problems leave no ID, or you may not have found it yet. Start from what you
 | `sacct` shows `TIMEOUT` or `CANCELLED` | See [`BSSW-CLEANUP-SIGNAL`](#bssw-cleanup-signal). |
 | PBS reports an `Exit_status` of 256 or more, or `-29` | See [`BSSW-CLEANUP-SIGNAL`](#bssw-cleanup-signal). |
 | After the job ends, the run folder has `results.json` but no `result.json` | The run failed: `result.json` is its only success marker. The ID in the job’s output says why, for example [`BSSW-VERIFY-RESULT`](#bssw-verify-result) or [`BSSW-CLEANUP-CHILD`](#bssw-cleanup-child). |
+
+<p id="id-list">Select an ID to see what it means, what usually causes it and how to fix it.</p>
 
 <details class="diagnostic-entry" id="bssw-preq-slurm">
 <summary>
@@ -214,14 +217,14 @@ Ask center support whether image builds are allowed on login nodes or need a bui
 
 <p class="diagnostic-link"><a href="#bssw-preq-input">Link to BSSW-PREQ-INPUT</a></p>
 ### Signal {#bssw-preq-input--signal}
-The job prints `BSSW-PREQ-INPUT` and exits with code 69 or 73. Code 69 means the input or expected-results file is missing or unsafe, or its checksum record is missing, unreadable, or invalid. Code 73 means the input was read but failed the schema or bounds check.
+The job prints `BSSW-PREQ-INPUT` and exits with code 69 or 73. Code 69 means the input or expected-results file is missing or unsafe, or its checksum record is missing, unreadable, or invalid. Code 73 means the input check failed: the input did not pass the schema or bounds check, or the container that runs the check did not start.
 
 ### Likely causes {#bssw-preq-input--likely-causes}
-`INPUT_PATH`, `EXPECTED_PATH`, or `INPUT_SHA256_FILE` is a relative path that Slurm's copy of the script cannot resolve. Under PBS, `qsub` ran outside the workflow folder, so the default paths point into the folder you submitted from, or a relative path was resolved from your home folder. If the message says the workflow folder is unknown, the job had neither `PBS_O_WORKDIR` nor `BSSW_WORKFLOW_ROOT`; set `BSSW_WORKFLOW_ROOT` to the workflow folder. For code 73, `inputs/tasks.json` does not follow the task format, repeats a task id, or holds a different number of tasks than `TASK_COUNT`.
+`INPUT_PATH`, `EXPECTED_PATH`, or `INPUT_SHA256_FILE` is a relative path that Slurm's copy of the script cannot resolve. Under PBS, `qsub` ran outside the workflow folder, so the default paths point into the folder you submitted from, or a relative path was resolved from your home folder. If the message says the workflow folder is unknown, the job had neither `PBS_O_WORKDIR` nor `BSSW_WORKFLOW_ROOT`; set `BSSW_WORKFLOW_ROOT` to the workflow folder. For code 73, `inputs/tasks.json` does not follow the task format, repeats a task id, or holds a different number of tasks than `TASK_COUNT`. The input check is also the job’s first container start, so code 73 can mean that Apptainer could not start the image or bind the run folder.
 
 ### Recovery steps {#bssw-preq-input--recovery-steps}
 1. Pass all three paths as absolute paths in `--export`, as shown in [Run the example](/start/#submit-the-job). Under PBS, run `qsub` from `workflows/baseline-slurm-apptainer`, or pass the paths with `qsub -v` as in [Submit under PBS](/guide/slurm-and-pbs-templates/#submit-under-pbs).
-2. For code 73, read `logs/input-validation.log` in the run folder.
+2. For code 73, read `logs/input-validation.log` in the run folder. An Apptainer error there, rather than a message about the input, means the container did not start: check the image and the bind with the Apptainer check in [Run the example](/start/#check-the-prerequisites).
 3. Make sure the file has `schemaVersion` 1, a `tasks` list, and for each task an `id` and a `payload` holding only `message` and `repeat`, with unique ids.
 4. Set `TASK_COUNT` to the number of tasks in the file.
 
@@ -479,21 +482,21 @@ If the scheduler ended the job without a request from you, ask center support fo
 <details class="diagnostic-entry" id="bssw-cleanup-child">
 <summary>
 
-## `BSSW-CLEANUP-CHILD` <span class="diagnostic-exit">exit 79</span> A job step did not stop during cleanup {#bssw-cleanup-child-heading}
+## `BSSW-CLEANUP-CHILD` <span class="diagnostic-exit">exit 79</span> Cleanup could not send a stop signal {#bssw-cleanup-child-heading}
 
 </summary>
 
 <p class="diagnostic-link"><a href="#bssw-cleanup-child">Link to BSSW-CLEANUP-CHILD</a></p>
 ### Signal {#bssw-cleanup-child--signal}
-The job prints `BSSW-CLEANUP-CHILD` and exits with code 79. When the job ended, at least one job step did not stop within the cleanup time limit. The script removes any success file.
+The job prints `BSSW-CLEANUP-CHILD` and exits with code 79. During cleanup, the command that stops a job step failed for at least one step that was still running, so the script cannot be sure every step stopped. It removes any success file. Exit 79 replaces the exit status the job would otherwise have ended with.
 
 ### Likely causes {#bssw-cleanup-child--likely-causes}
-A step ignored the polite stop and the forced stop, or the cleanup time limit is shorter than the step needs. The forced-stop path is **Shim-tested**: it has not been exercised on a cluster.
+The `kill` command the script uses could not signal a step. If you set `BSSW_KILL_CMD`, the command it names failed. A step that only needs longer to stop does not cause this: the script forces it to stop after `CLEANUP_TIMEOUT` seconds and prints no ID for that. The path where the polite stop fails and the forced stop ends the step is **Shim-tested**: it has not been exercised on a cluster.
 
 ### Recovery steps {#bssw-cleanup-child--recovery-steps}
-1. Check for leftover steps with `squeue -u $USER` and `sacct -j <job id>`. Under PBS, `qstat -u $USER` shows whether the job is still listed.
-2. If steps need longer to stop, raise `CLEANUP_TIMEOUT` (1 to 60 seconds). Under PBS, keep it at least 5 seconds below the queue’s `kill_delay` (10 seconds by default), or the cleanup can be cut short.
-3. Read the coordinator and worker logs in the run folder for a step that hangs on exit.
+1. Check for leftover steps with `squeue -u $USER` and `sacct -j <job id>`, and cancel any that remain with `scancel <job id>`. Under PBS, `qstat -u $USER` shows whether the job is still listed, and `qdel <job id>` removes it.
+2. Look earlier in the job’s output for another `BSSW-` ID. If there is one, the run had already failed before cleanup: fix that first, using its entry.
+3. If you set `BSSW_KILL_CMD`, remove it so the script uses the system’s `kill`, and run the job again.
 
 **Warning:** Do not treat a run that ended with this code as a success, even if `results.json` exists.
 
