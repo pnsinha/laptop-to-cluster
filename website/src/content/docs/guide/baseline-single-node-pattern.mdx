@@ -87,7 +87,7 @@ Every JSON file here is machine-parsed: it is written for programs to read. Peop
 | File | Written by | Read by | Notes |
 |---|---|---|---|
 | `inputs/tasks.json` | you | the coordinator and the launcher | The work to do, as inert data. |
-| `expected/results.json` | you | the verifier | The answers the demonstration verifier compares against. Replace or delete it. |
+| `expected/results.json` | you | the launcher and the verifier | The answers the demonstration verifier compares against. Replace it with yours. The launcher also checks for it at the start, so delete it only after you take the result check and that start-up check out of the script. |
 | `container/image-lock.json` | the package | `container/acquire.sh` | Pins the base image. |
 | `diagnostics.json` | the package | tests and tooling | Lists the failure IDs the package's tests check, a subset of the IDs in [Troubleshooting](/diagnostics/). |
 | `endpoint.json` | the coordinator | the launcher, the readiness probe, the workers | Where the coordinator is listening. |
@@ -109,7 +109,7 @@ The job writes its run files (`input.json`, `expected.json`, `endpoint.json`, `r
 Check each of these with your center before you run or adapt the workflow:
 
 - **Account and partition.** Pass them when you submit (`sbatch --account=<account> --partition=<partition>`), as [Run the example](/start/#submit-the-job) shows; the script sets neither. Ask your center's support for the values, or read its job-script guide.
-- **Time, CPU, and memory limits.** The defaults are small. Raise `--cpus-per-task` before you raise `WORKER_COUNT`.
+- **Time, CPU, and memory limits.** The defaults are small. The job needs one CPU for the coordinator and one for each worker, so `--cpus-per-task` must be at least `WORKER_COUNT` + 1. Raise it before you raise `WORKER_COUNT`.
 - **Apptainer.** How the compute nodes provide it, and the module name. Run `command -v apptainer` on a compute node, in a short interactive job; [Run the example](/start/#check-the-prerequisites) shows the command.
 - **Scratch root.** Set `BSSW_SCRATCH_ROOT` to a private, job-scoped path your center approves. Do not rely on a fallback to `/tmp` on a shared node.
 - **`sha256sum`.** It must be on the compute node's path, or you override `BSSW_SHA256_CMD`.
@@ -150,7 +150,7 @@ Two checks guard a run, and they adapt differently:
 | Shared task format (`bin/common.py`) | edit if your tasks differ | every program loads tasks through it; it fixes the task shape (`id` plus a `payload` with `message` and `repeat`) and its limits |
 | Worker launch loop (`srun` steps) | replace with your workers | your parallelism and payloads |
 | `bin/verify.py` | replace | the documented seam for result checks |
-| `expected/` | replace or delete | only the demonstration verifier reads it |
+| `expected/` | replace it, or delete it along with the result check | the launcher checks for it at the start, and the demonstration verifier reads it |
 | `container/Apptainer.def` and `container/image-lock.json` | replace with your image | pinned provenance for your base image |
 
 To run your own application, expect to edit **12 files** and to set up to **14 adapter variables**.
@@ -162,7 +162,7 @@ Files to edit:
 
 - `slurm/baseline.sbatch` (directive values and launch lines)
 - `inputs/tasks.json` and `inputs/tasks.json.sha256`
-- `expected/results.json` (or delete it)
+- `expected/results.json` (delete it only if you also remove the result check and the start-up check for it)
 - `bin/coordinator.py`, `bin/worker.py`, `bin/verify.py`, `bin/validate_input.py`, `bin/readiness.py` and `bin/common.py`
 - `container/Apptainer.def` and `container/image-lock.json`
 

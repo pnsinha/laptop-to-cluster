@@ -46,7 +46,7 @@ Each idea keeps its shape, so the sheet still works in black and white: <span cl
 
 ## Before you submit
 
-Set or confirm: account, partition, wall time, CPUs (one per step, plus one; on PBS, `ncpus` at least `WORKER_COUNT` + 1), the Apptainer module, the image path with its `.sha256` file, `BSSW_SCRATCH_ROOT` (set it), `WORKER_COUNT` 1–16, `TASK_COUNT` (the tasks in your input), `READINESS_TIMEOUT` 1–300.
+Set or confirm: account, partition, wall time, CPUs (at least `WORKER_COUNT` + 1: one for the coordinator and one per worker; on PBS, the same in `ncpus`), the Apptainer module, the image path with its `.sha256` file, `BSSW_SCRATCH_ROOT` (set it), `WORKER_COUNT` 1–16, `TASK_COUNT` (the tasks in your input), `READINESS_TIMEOUT` 1–300.
 
 <div class="submit-pair">
 

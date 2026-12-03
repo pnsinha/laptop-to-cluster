@@ -406,7 +406,7 @@ The job does not have enough CPUs for the number of workers, your center restric
 
 ### Recovery steps {#bssw-worker-exit--recovery-steps}
 1. Open the worker logs in the run folder's `logs/` directory. Each worker has its own log.
-2. Each worker step uses one CPU. Compare `WORKER_COUNT` with the job's `--cpus-per-task`, and lower the count or raise the CPUs. Under PBS the workers share the job's CPUs; make `ncpus` in `-l select` at least `WORKER_COUNT` + 1.
+2. The coordinator and each worker run as a step with one CPU of its own, so the job needs at least `WORKER_COUNT` + 1 CPUs. Make `--cpus-per-task` at least that, or lower the count. Under PBS the workers share the job's CPUs; make `ncpus` in `-l select` at least `WORKER_COUNT` + 1.
 3. If `srun` rejects the step (Slurm only), ask your center whether exclusive single-task steps are allowed.
 
 **Warning:** Do not remove the exclusive option from the step launcher to make it run.

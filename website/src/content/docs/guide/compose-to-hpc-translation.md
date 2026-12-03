@@ -104,7 +104,7 @@ Open the [example job](https://github.com/hpc-native/laptop-to-cluster/tree/@rel
 | `bin/common.py` | Edit it if your tasks differ. It checks the example's task format (an id and a payload with a message and a repeat count), so another shape is rejected as invalid input. |
 | `bin/verify.py` | Replace with your own definition of correct. Checking that every result is right belongs to your application, not to the pattern. |
 | `bin/validate_input.py` and `inputs/` | Replace with your inputs and their checksum record. |
-| `expected/` | Replace or delete. Only the example's verifier reads it. |
+| `expected/` | Replace it. The job checks for the file at the start and the example's verifier reads it, so delete it only after you remove both from the script. |
 | `container/Apptainer.def` and `container/image-lock.json` | Replace with your image and its pinned base. |
 | `container/acquire.sh`, `diagnostics.json` and `README.md` | Leave unchanged. |
 

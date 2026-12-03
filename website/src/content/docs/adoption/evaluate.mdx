@@ -26,7 +26,7 @@ Choose something else when any of this is true.
 - **You are running a multi-tenant service**, with a shared entry point and per-tenant routing.
 - **Live data must persist beyond the allocation.** Job-scoped scratch is unsuitable for durable results.
 - **You need operations**: monitoring, backups, high availability or rolling upgrades.
-- **Single components must recover on their own**, as in multi-day pipelines. A tool built for recovering components, such as a workflow engine, Ray on Slurm or SkyPilot, is a better fit.
+- **Single components must recover on their own**, as in multi-day pipelines. A tool that restarts failed components on its own, such as a workflow engine, is a better fit.
 - **Your stack needs multi-node coupling.** The pattern covers one node.
 - **Your center already offers a platform for this**, such as a managed service, Kubernetes or an Open OnDemand app. Use it.
 
