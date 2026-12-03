@@ -32,6 +32,7 @@ describe('home-page doors', () => {
     it(`show on the ${id} door the time that ${href} gives in its kind line`, () => {
       const line = kindLine(href);
       expect(line, `${href} has no kind line`).toBeDefined();
+      expect(timeIn(line!), `${href} has no "about N min" in its kind line`).toBeDefined();
       expect(time === undefined ? undefined : text(time)).toBe(timeIn(line!));
     });
   }

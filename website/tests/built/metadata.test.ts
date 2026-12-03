@@ -55,6 +55,8 @@ describe('page metadata', () => {
   }
 
   it('serves the share image as a 1200x630 PNG from the built site', () => {
-    expectPng(meta(pages[0].html, 'property', 'og:image')[0]);
+    const url = meta(pages[0].html, 'property', 'og:image')[0];
+    checked.delete(url); // check the file itself, even when a page test already has
+    expectPng(url);
   });
 });

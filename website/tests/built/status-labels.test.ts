@@ -6,7 +6,7 @@ import { pages } from './dist';
    definition from src/content/status-labels.ts, word for word, in the visible text of its main
    element. A colon may sit between the label and the definition. A page joins the check by adding
    its path to PAGES. */
-const PAGES = ['/', '/guide/tour/', '/about/cheat-sheet/'];
+const PAGES = ['/', '/guide/tour/', '/about/cheat-sheet/', '/adoption/evaluate/', '/about/glossary/'];
 
 /* Visible text: a tag that starts a block reads as a space, an inline tag (strong, a, code) as
    nothing, so "<strong>Tested</strong>: it ran" reads "Tested: it ran". Entities are decoded. */

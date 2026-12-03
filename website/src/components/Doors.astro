@@ -28,7 +28,7 @@ const times = new Map(doors.map(({ id, href }) => {
   const kindLine = kindLines.get(page);
   if (!kindLine) throw new Error(`Doors: ${href} has no l2c.kindLine, so the ${id} door has no time to show. Give that page a kind line, such as "Module 3 · Reading · about 25 min".`);
   const time = timeIn(kindLine);
-  if (!time) console.warn(`\nDoors: the kind line of ${href} ("${kindLine}") has no "about N min", so the ${id} door shows no time.`);
+  if (!time) throw new Error(`Doors: the kind line of ${href} ("${kindLine}") has no "about N min", so the ${id} door has no time to show.`);
   return [id, time && `${time[0].toUpperCase()}${time.slice(1)}`];
 }));
 ---

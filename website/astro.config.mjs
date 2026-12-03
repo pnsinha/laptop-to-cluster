@@ -63,8 +63,10 @@ export default defineConfig({
       customCss: ['./src/styles/custom.css'],
       editLink: { baseUrl: `${REPOSITORY}/edit/main/website/` },
       routeMiddleware: './src/route-middleware.ts',
-      /* Groups follow the reading order: the learning path first, then what a reader needs
-         mid-task, then the milestones, then the project record. The pager follows this order. */
+      /* Groups follow the reading order: the learning path first, then what center staff need to
+         decide (the evaluation guide and the test records), then what a reader needs mid-task, then
+         the milestones, then the project record. The pager follows this order; Troubleshooting sets
+         its own Previous so the learner's path runs from Evaluate and adopt, not from a test record. */
       sidebar: [
         { label: 'Guide', link: '/resources/' },
         { label: 'Learning path', items: [
@@ -79,8 +81,8 @@ export default defineConfig({
         ] },
         { label: 'For center staff', items: [
           'adoption/evaluate',
-          { label: 'Test record: Purdue Anvil (Slurm)', link: CURRENT_RECORD_PATH },
-          { label: 'Test record: ALCF Polaris (PBS)', link: CURRENT_PBS_RECORD_PATH },
+          { label: 'Test record: Anvil (Slurm)', link: CURRENT_RECORD_PATH },
+          { label: 'Test record: Polaris (PBS)', link: CURRENT_PBS_RECORD_PATH },
         ] },
         { label: 'While you run it', items: [
           { label: 'Troubleshooting', slug: 'diagnostics' },
