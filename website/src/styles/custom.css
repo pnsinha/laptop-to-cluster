@@ -38,7 +38,7 @@
   --font-marks: "L2C Marks", "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", sans-serif; /* four glyphs only (U+25A0 U+25B2 U+25C6 U+25CF), one face so they match in size */
   /* Type sizes: one even ramp, 16 / 18 / 20 / 24 / 32 px at desktop (cqi falls back to the viewport when no container is set) */
   --text-fine: 0.875rem; /* 14px: captions, eyebrows, footer; the floor for essential text */
-  --text-label: 0.9375rem; /* 15px: interface labels, one step below the 16px body: nav, buttons, controls, breadcrumbs, table headers, pager, skip link */
+  --text-label: 0.9375rem; /* 15px: interface labels, one step below the 16px body: nav, buttons, controls, breadcrumbs, table headers, pager labels, skip link */
   --text-ui: var(--text-label); /* UI sans chrome resolves to the label size (15px); running sans text uses --text-base (16px) */
   --text-code: 0.9375rem; /* 15px: code blocks */
   --text-code-inline: max(0.875em, 0.875rem); /* inline code: 0.875em, never below 14px */

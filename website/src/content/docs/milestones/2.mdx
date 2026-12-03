@@ -87,21 +87,22 @@ Source: Milestone 1 program review, 2026-08-14. Where each part is answered:
 <h3 id="release-v0-3-1-added">Added</h3>
 
 - A share image, so a link to any page shows the guide’s title card in chat and social apps.
-- On the home page, a key to the three labels the site uses for how much proof stands behind a claim. The five pages that define the labels now use the same words.
-- Each home page door shows how long its page takes, taken from that page’s own heading line.
+- On the home page, a key to the three labels the site uses for how much proof stands behind a claim. The pages that define the labels now use the same words.
+- Each home page door shows how long its page takes, taken from the line above that page’s title.
 - Troubleshooting has rows that start from what you see when the job printed no ID, and each entry shows its exit status.
 - Glossary entries for account and partition (queue).
-- The tour links an outside lesson for each prerequisite and says what the guide does not cover. The tour and Module 5 point readers new to containers to the SC26 tutorial “Using Containers to Accelerate HPC”, and Module 3 links Docker’s Compose file reference.
+- The tour links outside guides for the Compose, shell and Slurm basics it assumes, and says what the guide does not cover, with the SC26 tutorial “Using Containers to Accelerate HPC” as the next step for containers. Module 5 points readers new to containers to the same tutorial, and Module 3 links Docker’s Compose file reference.
 - The sidebar lists the ALCF Polaris test record, in a new “For center staff” group with Evaluate and adopt and the Purdue Anvil test record.
 
 <h3 id="release-v0-3-1-changed">Changed</h3>
 
-- Page ledes and the home page introduction use the body text size.
-- Evaluate and adopt starts with when not to use the pattern and the decision grid, shows its reading time, and links the off-cluster test fixtures in its sources.
+- The summary under each page title and the home page introduction use the body text size.
+- Evaluate and adopt puts when not to use the pattern and the decision grid right after what the pattern is, shows its reading time, and links the off-cluster test fixtures in its sources.
+- Troubleshooting’s introduction links to the list of IDs, and a new first row helps when you have only the job’s exit status.
 - The sidebar group “Evidence” is now “Milestones”.
 - The four oldest troubleshooting entries, `BSSW-PREQ-SLURM`, `BSSW-PREQ-APPTAINER`, `BSSW-PREQ-STORAGE` and `BSSW-READY-TIMEOUT`, are rewritten in plain words.
-- Run the example says “account” for the name jobs are charged to, and lists what to remove from a log before sharing it, as the support page now does.
-- Glossary terms are set at the weight of the headings.
+- Run the example, Module 2 and Module 4 say “account” for the name jobs are charged to, and Run the example lists what to remove from a log before sharing it, as the support page and Troubleshooting now do.
+- Glossary terms are no bolder than the headings.
 - The site description names PBS.
 - The two current test records describe the run that was made to fail in two short sentences.
 
@@ -112,7 +113,9 @@ None in this release.
 <h3 id="release-v0-3-1-corrected">Corrected</h3>
 
 - [`BSSW-CLEANUP-CHILD`](/diagnostics/#bssw-cleanup-child) (exit 79) means the command that stops a job step failed. A step that only needs longer to stop is forced to stop without this ID. The entry’s title, causes and recovery steps now say so.
-- [`BSSW-PREQ-INPUT`](/diagnostics/#bssw-preq-input) lists a container that does not start during the input check as a cause of exit 73, and Module 2 sends a failed bind there instead of to `BSSW-PREQ-STORAGE`.
+- [`BSSW-PREQ-INPUT`](/diagnostics/#bssw-preq-input) lists a container that does not start during the input check as a cause of exit 73, and Module 2 sends a container that cannot start or reach the run folder there instead of to `BSSW-PREQ-STORAGE`.
+- `BSSW-PREQ-IMAGE` and `BSSW-INTEGRITY-IMAGE` say that `container/acquire.sh` prints the same ID, not that it exits with the same code.
+- The tour and Module 5 say the example is Tested with PBS on ALCF Polaris as well as with Slurm on Purdue Anvil.
 - Module 4’s sources say the PBS template is labelled by its test record.
 
 <h3 id="release-v0-3-1-immutable-citation">Immutable citation</h3>
@@ -216,7 +219,7 @@ Cite [repository release v0.2.1](https://github.com/hpc-native/laptop-to-cluster
 - A six-step timeline of one allocation from start to finish, on the five-minute tour and in Modules 1–2.
 - A five-minute tour of the model, a Compose-to-Slurm translation module, and an evaluation guide for research software engineers and center staff, including what has not been tested.
 - A Talks and papers page that links to each presentation where it is hosted.
-- An evidence badge and panel on pages that rely on a test, each linking to the dated test record. Material not run on a cluster is labelled “Shim-tested” (it ran off-cluster, against test fixtures or local Docker, never on a cluster) or “Designed, not run”.
+- An evidence badge and panel on pages that rely on a test, each linking to the dated test record. Material not run on a cluster is labelled “Shim-tested” (run off-cluster against test fixtures) or “Designed, not run”.
 - A new visual system: self-hosted fonts, and light and dark themes that follow your system setting. One toggle switches the theme and remembers your choice.
 
 <h3 id="changed">Changed</h3>

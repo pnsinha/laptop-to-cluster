@@ -12,7 +12,8 @@ import { REPOSITORY_URL } from './src/content/repository.mjs';
 const ORIGIN = 'https://laptop-to-cluster.org';
 const SOCIAL_CARD = `${ORIGIN}/social-card.png`;
 const DESCRIPTION = 'Translate a multi-service Docker Compose stack to a scheduler-managed HPC allocation with Slurm or PBS and Apptainer.';
-const SOCIAL_CARD_ALT = `Laptop-to-Cluster Guide. Bridging the Laptop-to-Cluster Gap. ${DESCRIPTION} laptop-to-cluster.org`;
+/* The card's own text, word for word: the image is static, so this changes only when the image is rendered again (DESIGN.md). */
+const SOCIAL_CARD_ALT = 'Laptop-to-Cluster Guide. Bridging the Laptop-to-Cluster Gap. Translate a multi-service Docker Compose stack to a scheduler-managed HPC allocation with Slurm or PBS and Apptainer. laptop-to-cluster.org';
 const REPOSITORY = REPOSITORY_URL;
 
 /* github-light and github-dark are kept, except for the few colours that fall under 4.5:1 on the

@@ -75,7 +75,13 @@ For each construct in your Compose file, find its cluster form. The terms [job s
 | the same pattern on a PBS-family scheduler | `pbs/baseline.pbs`: each service is an ordinary background process inside the allocation, not a job step ([Module 4](/guide/slurm-and-pbs-templates/)) | Tested on ALCF Polaris |
 | the same pattern with Charliecloud instead of Apptainer | A `ch-run` launch line ([Module 5](/guide/apptainer-and-charliecloud/)) | Designed, not run |
 
-**Tested** rows ran in the example job on a cluster. [What was tested where](/adoption/evaluate/#not-tested) names the cluster and links the full test record. The Shim-tested row ran only off-cluster, against a fake scheduler and a fake container runtime. Rows marked Designed, not run follow the same pattern, but nobody has run them yet.
+The status column uses the site's three labels:
+
+- **Tested**: it ran on a named cluster. The test record says which cluster and when.
+- **Shim-tested**: it ran off-cluster, against test fixtures or local Docker, never on a cluster.
+- **Designed, not run**: it follows the same pattern, but nobody has run it yet.
+
+[What was tested where](/adoption/evaluate/#not-tested) names the clusters and links the full test records.
 
 ## Step 3: Fill in the template
 

@@ -8,7 +8,7 @@ l2c:
 <article>
 
 ## Report a problem
-Sanitize every log before you post it publicly: remove user names, project or allocation names, host and node names, and private paths, or replace them with placeholders such as `<account>`.
+Sanitize every log before you post it publicly: remove user names, account or project names, host and node names, and private paths, or replace them with placeholders such as `<account>`.
 
 - [Content or workflow defect](https://github.com/hpc-native/laptop-to-cluster/issues/new?template=defect.yml)
 - [Accessibility barrier](https://github.com/hpc-native/laptop-to-cluster/issues/new?template=accessibility.yml)

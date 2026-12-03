@@ -36,7 +36,7 @@ On your laptop, `docker compose up` starts every service of your project. A shar
 
 ### What you need {#what-you-need}
 
-- Docker Compose basics: what a service, an image and a volume are. Docker's [Compose overview](https://docs.docker.com/compose/) explains them.
+- Docker Compose basics: what a service, an image and a volume are. Docker's [Compose overview](https://docs.docker.com/compose/) is the place to start.
 - A Unix shell: moving around, editing a file and running a command. Software Carpentry's [Unix shell lesson](https://swcarpentry.github.io/shell-novice/) teaches these.
 - To read this guide: nothing else.
 - To run the example: a way to sign in to a cluster that uses Slurm, an account there that lets you request one node, Apptainer on its compute nodes, and a private folder you can write to for job scratch. You do not need to have run a batch job before: [Run the example](/start/) walks you through your first one and shows how to check each item. For the wider picture, read Slurm's [Quick Start User Guide](https://slurm.schedmd.com/quickstart.html).
@@ -44,7 +44,7 @@ On your laptop, `docker compose up` starts every service of your project. A shar
 
 ### What this guide does not cover
 
-It teaches only as much Slurm, PBS and Apptainer as the example needs. It does not cover jobs that span several nodes, services that must stay up past a time limit, performance tuning or your center's own onboarding. For those, take the SC26 containers tutorial [Using Containers to Accelerate HPC](https://sc-tutorial.supercontainers.org/), the [Software Carpentry lessons](https://software-carpentry.org/lessons/) and your center's user guide. The evaluation guide also lists [when not to use this pattern](/adoption/evaluate/#when-not).
+It teaches only as much Slurm, PBS and Apptainer as the example needs. It does not cover jobs that span several nodes, services that must stay up past a time limit, performance tuning or your center's own onboarding. For containers on HPC beyond the example, take the SC26 tutorial [Using Containers to Accelerate HPC](https://sc-tutorial.supercontainers.org/); for your center's own setup, read its user guide. The evaluation guide also lists [when not to use this pattern](/adoption/evaluate/#when-not).
 
 ## The big idea
 
@@ -108,7 +108,7 @@ Pages on this site use three labels, and each means one thing.
 - **Shim-tested**: it ran off-cluster, against test fixtures or local Docker, never on a cluster.
 - **Designed, not run**: it follows the same pattern, but nobody has run it yet.
 
-The example workflow is Tested. The badge on [Module 2](/guide/baseline-single-node-pattern/) opens its test record. Anything this guide describes beyond that, such as other centers, other schedulers or GPUs, is Shim-tested or Designed, not run. [What was tested where](/adoption/evaluate/#not-tested) lists all three.
+The example workflow is Tested with Slurm on Purdue Anvil and with PBS on ALCF Polaris. The badge on [Module 2](/guide/baseline-single-node-pattern/) opens the Slurm test record. Anything beyond those two records, such as other centers or GPUs, is Shim-tested or Designed, not run. [What was tested where](/adoption/evaluate/#not-tested) lists all three.
 
 <span id="next-step"></span>
 <span id="related"></span>

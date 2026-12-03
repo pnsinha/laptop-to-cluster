@@ -31,7 +31,7 @@ describe('page metadata', () => {
       const canonical = tags(html, /<link\b[^>]*\brel="canonical"[^>]*>/g);
       expect(canonical).toHaveLength(1);
       const canonicalUrl = /\bhref="([^"]*)"/.exec(canonical[0])?.[1] ?? '';
-      expect(canonicalUrl.startsWith(`${ORIGIN}/`)).toBe(true);
+      expect(canonicalUrl).toBe(`${ORIGIN}${path}`);
 
       expect(meta(html, 'property', 'og:title')).toHaveLength(1);
       expect(meta(html, 'property', 'og:description')).toHaveLength(1);

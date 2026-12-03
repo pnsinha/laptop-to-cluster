@@ -1,6 +1,6 @@
 ---
 title: "Find a failure by the ID it prints"
-description: "Short reader codes, stable workflow identifiers, and recovery guidance for every documented baseline failure mode."
+description: "Find a failed run by the BSSW- ID it prints, its exit status or what you see, and how to fix it."
 editUrl: false
 tableOfContents: false
 prev: { link: '/adoption/evaluate/', label: 'Evaluate and adopt' }
@@ -10,7 +10,7 @@ l2c:
   lede: "When a run fails, the job’s output names an ID that starts with BSSW-. Find that ID or the job’s exit status below, or start from the symptom you see."
 ---
 
-Each entry shows the exit status the script ends with: `sacct` shows exit 75 as `ExitCode 75:0`, and PBS reports it as `Exit_status = 75` in `qstat -x -f`, if your center keeps job history. The entries are in the order the job makes its checks, from the scheduler check to cleanup. Printing the page opens every entry. Have an ID? [Go to the list of IDs](#id-list).
+Have an ID? [Go to the list of IDs](#id-list). Each entry also shows the exit status the script ends with, and the entries are in the order the job makes its checks, from the scheduler check to cleanup. Printing the page opens every entry.
 
 ## No BSSW ID? {#no-bssw-id}
 
@@ -18,6 +18,7 @@ Some problems leave no ID, or you may not have found it yet. Start from what you
 
 | What you see | What to do |
 |---|---|
+| You have only an exit status: `ExitCode 75:0` from `sacct`, or `Exit_status = 75` from `qstat -x -f` if your center keeps job history | Find that number in the headings of [the list of IDs](#id-list). |
 | Building or pulling the image fails with an Apptainer error | See [Get the container image](/start/#get-the-container-image). |
 | `sbatch` or `qsub` prints an error and no job id | The scheduler refused the job. Its message says why, for example a wrong account, partition or queue. Check them in [Record your local values](/start/#record-your-local-values). |
 | The job waits: `squeue -u $USER` shows `PD`, or `qstat <job id>` shows `Q` | It is waiting for a node, which can take minutes or hours. See [Wait for the job](/start/#wait-for-the-job). |
@@ -108,7 +109,7 @@ Apptainer comes from a module that was not loaded where the script ran, or the c
 
 ### Recovery steps {#bssw-preq-apptainer--recovery-steps}
 1. Start an interactive job as in [Check the prerequisites](/start/#check-the-prerequisites) (under PBS, `qsub -I` with your account and queue). Load your center's Apptainer module if it has one, then run `command -v apptainer`. It prints the full path of `apptainer` on the compute node.
-2. Pass that path as `BSSW_APPTAINER_CMD` in your `--export` list, or your `qsub -v` list. If `apptainer` works only after the module is loaded, set `BSSW_APPTAINER_CMD` to a small wrapper script that loads the module and then runs `apptainer`.
+2. In a new interactive job, without loading the module, run `<that path> --version`. If it works, pass the path as `BSSW_APPTAINER_CMD` in your `--export` list, or your `qsub -v` list. If it fails, set `BSSW_APPTAINER_CMD` to a small wrapper script that loads the module and then runs `apptainer`.
 3. For `acquire.sh`, load the module in the shell where you run it.
 
 **Warning:** Use the Apptainer your center provides. Do not install a container runtime that needs root access or a background service.
@@ -224,7 +225,7 @@ The job prints `BSSW-PREQ-INPUT` and exits with code 69 or 73. Code 69 means the
 
 ### Recovery steps {#bssw-preq-input--recovery-steps}
 1. Pass all three paths as absolute paths in `--export`, as shown in [Run the example](/start/#submit-the-job). Under PBS, run `qsub` from `workflows/baseline-slurm-apptainer`, or pass the paths with `qsub -v` as in [Submit under PBS](/guide/slurm-and-pbs-templates/#submit-under-pbs).
-2. For code 73, read `logs/input-validation.log` in the run folder. An Apptainer error there, rather than a message about the input, means the container did not start: check the image and the bind with the Apptainer check in [Run the example](/start/#check-the-prerequisites).
+2. For code 73, read `logs/input-validation.log` in the run folder. An Apptainer error there, rather than a message about the input, means the container did not start: check that `IMAGE_PATH` names the image you built in [Get the container image](/start/#get-the-container-image). Then, in an interactive job on a compute node, start the image the way the job does: `apptainer exec --cleanenv --bind <scratch root>:/work <image path> python3 -c 'print(1)'`. It prints `1` when the image starts and the bind works; otherwise its message names the problem.
 3. Make sure the file has `schemaVersion` 1, a `tasks` list, and for each task an `id` and a `payload` holding only `message` and `repeat`, with unique ids.
 4. Set `TASK_COUNT` to the number of tasks in the file.
 
@@ -461,7 +462,7 @@ The job prints `BSSW-CLEANUP-SIGNAL` and exits with code 78. The job received a 
 Under PBS, the scheduler does not report 78. PBS starts the job in a bash shell (the template sets `-S /bin/bash`), and that shell runs the script. On `qdel` or at the wall-time limit the shell stops at once, while the script prints this ID and cleans up. Once the queue’s `kill_delay` has passed (10 seconds by default), PBS forces anything still running to stop (SIGKILL, which cannot be caught), so a slower cleanup is cut short; that is why the PBS submit line passes `CLEANUP_TIMEOUT=5`. `qdel -W force` stops the job at once, with no cleanup at all. `qstat -x -f` then shows the shell’s status: usually `Exit_status = 271` after `qdel` (256 plus 15, the number of SIGTERM), and after a wall-time stop `-29` on OpenPBS 22.05 and later, or 271 on older releases. Treat any PBS run whose `Exit_status` is not 0 as failed, whether or not this ID appears: 256 or more means a signal ended that shell, and a negative value means PBS itself ended the job or could not start it.
 
 ### Likely causes {#bssw-cleanup-signal--likely-causes}
-Someone ran `scancel` (under PBS, `qdel`), or the job reached its wall-time limit. The wall-time signal path is **Designed, not run**: it has not been exercised on a cluster.
+Someone ran `scancel` (under PBS, `qdel`), or the job reached its wall-time limit. The wall-time signal path is **Designed, not run**.
 
 ### Recovery steps {#bssw-cleanup-signal--recovery-steps}
 1. Run `sacct -j <job id> --format=JobID,State,Elapsed,Timelimit`.
@@ -491,7 +492,7 @@ If the scheduler ended the job without a request from you, ask center support fo
 The job prints `BSSW-CLEANUP-CHILD` and exits with code 79. During cleanup, the command that stops a job step failed for at least one step that was still running, so the script cannot be sure every step stopped. It removes any success file. Exit 79 replaces the exit status the job would otherwise have ended with.
 
 ### Likely causes {#bssw-cleanup-child--likely-causes}
-The `kill` command the script uses could not signal a step. If you set `BSSW_KILL_CMD`, the command it names failed. A step that only needs longer to stop does not cause this: the script forces it to stop after `CLEANUP_TIMEOUT` seconds and prints no ID for that. The path where the polite stop fails and the forced stop ends the step is **Shim-tested**: it has not been exercised on a cluster.
+The `kill` command the script uses could not signal a step. If you set `BSSW_KILL_CMD`, the command it names failed. A step that only needs longer to stop does not cause this: the script forces it to stop after `CLEANUP_TIMEOUT` seconds and prints no ID for that. This ID’s own path, where the command for the polite stop fails and the forced stop then ends the step, is **Shim-tested**: it ran off-cluster, against test fixtures, never on a cluster.
 
 ### Recovery steps {#bssw-cleanup-child--recovery-steps}
 1. Check for leftover steps with `squeue -u $USER` and `sacct -j <job id>`, and cancel any that remain with `scancel <job id>`. Under PBS, `qstat -u $USER` shows whether the job is still listed, and `qdel <job id>` removes it.
@@ -510,4 +511,4 @@ Report the sanitized logs through [support](/about/support/).
 
 ## Not listed here? {#not-listed}
 
-If your ID or symptom is not on this page, [report a missing diagnostic](/about/support/). Include the job's output, sanitized: replace user names, project or allocation names, host and node names, and private paths with placeholders such as `<account>`.
+If your ID or symptom is not on this page, [report a missing diagnostic](/about/support/). Include the job's output, sanitized: replace user names, account or project names, host and node names, and private paths with placeholders such as `<account>`.

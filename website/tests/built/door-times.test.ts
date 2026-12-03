@@ -4,7 +4,7 @@ import { pages, text } from './dist';
 /* Each door on the home page shows the time of the page it opens, as that page's kind line gives it:
    "Module 3 · Reading · about 25 min" shows "About 25 min", and a tail such as "plus any wait for a
    node" stays. Doors.astro reads the time at build time; this reads both back from the built pages,
-   with its own reading of a kind line. A page whose kind line has no time gives its door none. */
+   with its own reading of a kind line. A page whose kind line has no time fails the build. */
 const home = pages.find(({ path }) => path === '/')!.html;
 const doors = [...home.matchAll(/<div class="door" id="door-([^"]+)">([\s\S]*?)<\/div>/g)].map(([, id, block]) => ({
   id,
