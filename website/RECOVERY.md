@@ -38,6 +38,7 @@ Retained release records and validated artifacts expire after 90 days, which is 
 | v0.2.0 | release.yml run 39504561028 (tag `v0.2.0`) | `826c29fdbd9ada2ef9c0de1d06eee610d4b06045` | 2027-01-18 |
 | v0.2.1 | release.yml run 46791755950 (tag `v0.2.1`) | `7f90b29342eeaceb08c3d610614f73bf5afd66c3` | 2027-03-02 |
 | v0.3.0 | release.yml run 47053385516 (tag `v0.3.0`) | `725d53adb949a9aa0e48a62494b3a017dcca4c27` | 2027-03-03 |
+| v0.3.1 | release.yml run 47175356093 (tag `v0.3.1`) | `32e688f36ae76d6f52af4f0d8e186d8c6375df9e` | 2027-03-03 |
 
 The v0.1.0 artifacts were not copied before they expired, so restoring v0.1.0 now means rebuilding it from the `v0.1.0` tag. The frozen `publication.yml` does not guard that rebuild, and the rebuilt output may not match the checksum recorded in `releases/recovery-index.json`.
 
