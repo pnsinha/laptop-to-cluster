@@ -1,0 +1,21 @@
+---
+/* One step of a hands-on page, always in the same order: a check to make first (when there is one),
+   the command with the values and warnings that belong to it, what success looks like, and what to
+   check if it fails. The page writes the step's heading in Markdown above it, so "On this page"
+   lists the step and its id keeps landing, and passes the parts as slots: `before`, the default slot
+   (the command), `success` and `fails`. The command stays a Markdown code block in page text, so it
+   gets the Copy button and translate="no" like every other block. `label` names a step that shares
+   its heading with another. */
+interface Props { label?: string }
+const { label } = Astro.props;
+const before = Astro.slots.has('before');
+const success = Astro.slots.has('success');
+const fails = Astro.slots.has('fails');
+---
+<div class="run-step">
+  {label && <p class="run-step__title">{label}</p>}
+  {before && <div class="run-step__part run-step__part--before"><p class="run-step__label">Before you run it</p><slot name="before" /></div>}
+  <div class="run-step__part run-step__part--do"><slot /></div>
+  {success && <div class="run-step__part run-step__part--success"><p class="run-step__label">Success looks like</p><slot name="success" /></div>}
+  {fails && <div class="run-step__part run-step__part--fails"><p class="run-step__label">If it fails</p><slot name="fails" /></div>}
+</div>

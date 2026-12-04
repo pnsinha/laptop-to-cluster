@@ -24,7 +24,7 @@ export const recordPaths: readonly string[] = recordPages.map(({ path }) => path
 export const accessibilityPages: readonly AccessibilityPageFixture[] = [
   { path: '/', distRoute: '', kind: 'home', criticalOutsideDisclosure: ['Tested workflow scope'] },
   { path: '/resources/', distRoute: 'resources', kind: 'resources' },
-  { path: '/start/', distRoute: 'start', kind: 'start', criticalOutsideDisclosure: ['Confirm these assumptions before you run anything', 'match the ID or symptom you see', 'report a workflow defect'] },
+  { path: '/start/', distRoute: 'start', kind: 'start', criticalOutsideDisclosure: ['confirm these assumptions before you run the example', 'match the ID or symptom you see', 'report a workflow defect'] },
   { path: '/guide/tour/', distRoute: 'guide/tour', kind: 'conceptual module' },
   { path: '/guide/scheduler-as-orchestrator/', distRoute: 'guide/scheduler-as-orchestrator', kind: 'conceptual module' },
   { path: MODULE_2_PATH, distRoute: 'guide/baseline-single-node-pattern', kind: 'runnable module', criticalOutsideDisclosure: ['Prerequisites', 'Tested workflow scope'] },

@@ -7,15 +7,36 @@ l2c:
   lede: "Get the code and the image, record your local values, submit the example job, check that it worked, and copy your results out."
 ---
 import { Aside } from '@astrojs/starlight/components';
+import RunStep from '../../components/RunStep.astro';
 import { CURRENT_RECORD_PATH } from '../current-record';
 
 <article class="start-path" aria-label="Running the example, step by step">
 
 ## Can I run this?
 
-New to this guide? Take the [five-minute tour](/guide/tour/) first: it says who this guide is for and what you need before you run anything. This page stays focused on running the example.
+On a login node of your cluster, check that it has Slurm, and list the partitions you can choose from:
 
-Confirm these assumptions before you run anything:
+<RunStep>
+
+```sh
+command -v sbatch && sinfo -s
+```
+
+<Fragment slot="success">
+
+A path to `sbatch`, then one row per partition: its name, whether it is up, its time limit, and its nodes. The partition marked `*` is the default.
+
+</Fragment>
+
+<Fragment slot="fails">
+
+No output means this login node has no Slurm commands. Load your center's Slurm module if it has one, or use [BSSW-PREQ-SLURM](/diagnostics/#bssw-preq-slurm). On a PBS cluster, `command -v qsub` prints a path instead; see the PBS note below.
+
+</Fragment>
+
+</RunStep>
+
+Then confirm these assumptions before you run the example:
 
 - **Account and access:** you have Slurm access, an account, and permission to request the CPU, memory, and wall time the script asks for.
 - **Security and network:** the coordinator needs only local-only access ([loopback](/about/glossary/#loopback)) inside one node, where the workers reach it. No root access, privileged daemon, or inbound public port is required. If you are not sure your center allows loopback connections on compute nodes, ask its support.
@@ -24,13 +45,31 @@ Confirm these assumptions before you run anything:
 
 On a PBS cluster, follow this page through [Check the input](#check-the-input), then [submit under PBS](/guide/slurm-and-pbs-templates/#submit-under-pbs). The PBS template is Tested on ALCF Polaris ([test record](/applicability/m2-baseline-polaris-2026-12/)).
 
+New to this guide? The [five-minute tour](/guide/tour/) says who it is for and what you need before you run anything. This page stays focused on running the example.
+
 ## Get the code
+
+<RunStep>
 
 Clone the repository at this release. The commands on this page start from its root, `laptop-to-cluster`, unless they say otherwise:
 
 ```sh
 git clone --branch @release https://github.com/hpc-native/laptop-to-cluster.git && cd laptop-to-cluster
 ```
+
+<Fragment slot="success">
+
+Git prints `Cloning into 'laptop-to-cluster'...`, and your shell is in the new folder. Git also says you are in "detached HEAD" state. That is expected when you clone a release, and the example does not need a branch.
+
+</Fragment>
+
+<Fragment slot="fails">
+
+If the login node cannot reach GitHub, your center's documentation or support can say which node or proxy to use for downloads.
+
+</Fragment>
+
+</RunStep>
 
 <span id="implementation-callout-heading"></span>
 <Aside type="tip" title="Run the baseline">
@@ -45,21 +84,67 @@ Use the script in the release you cloned, rather than rebuilding the launcher fr
 
 ## Check the prerequisites
 
-1. On a login node, run `command -v sbatch`, and find your account and partition ([Record your local values](#record-your-local-values) says how). If either fails, use [BSSW-PREQ-SLURM](/diagnostics/#bssw-preq-slurm).
-2. Check Apptainer on a compute node, because a compute node can provide software differently from the login node. Start a short interactive job, which gives you a shell on a compute node:
+Two checks before you build anything: the runtime on a compute node, and a folder the job can write to.
 
-   ```sh
-   srun --ntasks=1 --time=00:10:00 --account=<account> --partition=<partition> --pty bash
-   ```
+<RunStep label="Apptainer on a compute node">
 
-   Leave out `--account` or `--partition` if your center sets a default. Your center may also provide its own command for interactive jobs. In that shell, load your center's Apptainer module if it has one, run `command -v apptainer` and `apptainer --version`, then type `exit` to end the job. If either command fails, use [BSSW-PREQ-APPTAINER](/diagnostics/#bssw-preq-apptainer).
-3. Check that you can write to your scratch root, the private folder you will pass as `BSSW_SCRATCH_ROOT`. Run this on a login node if the folder is on a shared filesystem, or in the interactive job from step 2 if it exists only on compute nodes:
+<Fragment slot="before">
 
-   ```sh
-   mkdir -p <path> && touch <path>/bssw-write-test && rm <path>/bssw-write-test && echo writable
-   ```
+A compute node can provide software differently from the login node, so check there. Use the account and partition from [Record your local values](#record-your-local-values), or leave out `--account` or `--partition` if your center sets a default.
 
-   It prints `writable`. Use a real folder, not a symbolic link: the job refuses a link. When the job runs, it checks the folder again on its compute node before it starts anything. If that check fails, use [BSSW-PREQ-STORAGE](/diagnostics/#bssw-preq-storage).
+</Fragment>
+
+Start a short interactive job, which gives you a shell on a compute node. Your center may also provide its own command for interactive jobs.
+
+```sh
+srun --ntasks=1 --time=00:10:00 --account=<account> --partition=<partition> --pty bash
+```
+
+In that shell, load your center's Apptainer module if it has one, and run the check. Then type `exit` to end the job.
+
+```sh
+command -v apptainer && apptainer --version
+```
+
+<Fragment slot="success">
+
+A path to `apptainer`, then a line that starts `apptainer version`.
+
+</Fragment>
+
+<Fragment slot="fails">
+
+If `srun` refuses the job, check the account and partition. If the check prints no path or no version, use [BSSW-PREQ-APPTAINER](/diagnostics/#bssw-preq-apptainer).
+
+</Fragment>
+
+</RunStep>
+
+<RunStep label="Write access to your scratch root">
+
+<Fragment slot="before">
+
+Your scratch root is the private folder you will pass as `BSSW_SCRATCH_ROOT`. Use a real folder, not a symbolic link: the job refuses a link. Run the check on a login node if the folder is on a shared filesystem, or in a short interactive job, as above, if it exists only on compute nodes.
+
+</Fragment>
+
+```sh
+mkdir -p <path> && touch <path>/bssw-write-test && rm <path>/bssw-write-test && echo writable
+```
+
+<Fragment slot="success">
+
+It prints `writable`. When the job runs, it checks the folder again on its compute node before it starts anything.
+
+</Fragment>
+
+<Fragment slot="fails">
+
+Choose a folder your center's storage guide says you may write to. If the job's own check fails later, use [BSSW-PREQ-STORAGE](/diagnostics/#bssw-preq-storage).
+
+</Fragment>
+
+</RunStep>
 
 ## Record your local values
 
@@ -82,17 +167,41 @@ The PBS commands in this table come from the PBS Professional documentation and 
 
 ## Get the container image
 
+<RunStep>
+
+<Fragment slot="before">
+
+Run it where your center allows image builds: the script needs Apptainer and network access to the registry.
+
+</Fragment>
+
 From the root of the repository you cloned in [Get the code](#get-the-code), run:
 
 ```sh
 workflows/baseline-slurm-apptainer/container/acquire.sh
 ```
 
-The script builds the image from a digest-pinned base into a temporary file, records the image's SHA-256 in `container/baseline.sif.sha256`, and then installs `container/baseline.sif`. It needs Apptainer and network access to the registry, so run it where your center allows image builds. If your center builds images elsewhere, build `container/Apptainer.def` there and create `container/baseline.sif.sha256` with your SHA-256 tool. If a check in the script fails, it prints a `BSSW-PREQ-*` or `BSSW-INTEGRITY-*` ID; look it up in [Troubleshooting](/diagnostics/).
+The script builds the image from a digest-pinned base into a temporary file, installs it as `container/baseline.sif`, and writes its SHA-256 to `container/baseline.sif.sha256`.
 
-Some centers do not allow an unprivileged `apptainer build`. On the Apptainer used for the [October 2026 test](/applicability/m2-baseline-anvil-2026-10/), this script could not build the image without extra privileges, and the test used the earlier build with the same digest. If the build fails with an Apptainer error rather than a BSSW ID, build `container/Apptainer.def` where you have privileges (or ask your center’s support), copy the `.sif` file into `container/`, and create `container/baseline.sif.sha256` with your SHA-256 tool.
+<Fragment slot="success">
+
+The script's last line is `Acquired immutable OCI source and recorded SIF SHA-256.`, and `workflows/baseline-slurm-apptainer/container/` holds `baseline.sif` and `baseline.sif.sha256`.
+
+</Fragment>
+
+<Fragment slot="fails">
+
+If a check in the script fails, it prints a `BSSW-PREQ-*` or `BSSW-INTEGRITY-*` ID; look it up in [Troubleshooting](/diagnostics/).
+
+Some centers do not allow an unprivileged `apptainer build`. On the Apptainer used for the [October 2026 test](/applicability/m2-baseline-anvil-2026-10/), this script could not build the image without extra privileges, and the test used the earlier build with the same digest. If the build fails with an Apptainer error rather than a BSSW ID, build `container/Apptainer.def` where you have privileges (or ask your center's support), copy the `.sif` file into `container/`, and create `container/baseline.sif.sha256` with your SHA-256 tool.
+
+</Fragment>
+
+</RunStep>
 
 ## Check the input
+
+<RunStep>
 
 The input has a recorded checksum. Check it from inside the `inputs` folder, because the checksum file names `tasks.json` without a directory:
 
@@ -100,11 +209,31 @@ The input has a recorded checksum. Check it from inside the `inputs` folder, bec
 (cd workflows/baseline-slurm-apptainer/inputs && sha256sum -c tasks.json.sha256)
 ```
 
-Expect `tasks.json: OK`. If the checksum does not match, stop: the job would stop at the same point with [BSSW-INTEGRITY-INPUT](/diagnostics/#bssw-integrity-input).
+<Fragment slot="success">
+
+It prints `tasks.json: OK`.
+
+</Fragment>
+
+<Fragment slot="fails">
+
+If the checksum does not match, stop: the job would stop at the same point with [BSSW-INTEGRITY-INPUT](/diagnostics/#bssw-integrity-input).
+
+</Fragment>
+
+</RunStep>
 
 ## Submit the job
 
-Submit once, from the repository root. Slurm runs a copy of the script from its own spool directory, so pass the file locations as absolute paths instead of relying on the defaults:
+<RunStep>
+
+<Fragment slot="before">
+
+Have your account, partition and scratch root ready from [Record your local values](#record-your-local-values). Slurm runs a copy of the script from its own spool directory, so the command passes the file locations as absolute paths instead of relying on the defaults.
+
+</Fragment>
+
+Submit once, from the repository root:
 
 ```sh
 cd workflows/baseline-slurm-apptainer
@@ -120,39 +249,116 @@ EXPECTED_PATH=$WF/expected/results.json \
 
 Replace `<account>`, `<partition>` and `<path>` with the values you recorded. Leave out `--account` or `--partition` if your center sets a default. A line that ends in `,\` continues the `--export` list, so the next line starts with no spaces. Do not exceed the documented worker, task, or timeout bounds.
 
-The [readiness gate](/about/glossary/#readiness-gate) must pass before any worker starts. If it expires, use [BSSW-READY-TIMEOUT](/diagnostics/#bssw-ready-timeout).
-
-## Wait for the job
+<Fragment slot="success">
 
 `sbatch` prints one line, such as `Submitted batch job 1234`. That number is your [job id](/about/glossary/#job-id): use it wherever this page says `<job id>`.
 
-- `squeue -u $USER` lists your jobs that are waiting or running (`squeue --me` does the same). In the `ST` column, `PD` means the job is waiting for a node, and `R` means it is running.
-- When the job no longer appears in that list, it has finished. A busy cluster can keep a job waiting for minutes or hours; once it starts, this one runs for at most 10 minutes.
-- To cancel it, run `scancel <job id>`.
+</Fragment>
+
+<Fragment slot="fails">
+
+If `sbatch` refuses the job, it prints the reason, such as `Invalid account or account/partition combination specified`. Correct the value and submit again. Once the job starts, the [readiness gate](/about/glossary/#readiness-gate) must pass before any worker starts. If it expires, the job stops with [BSSW-READY-TIMEOUT](/diagnostics/#bssw-ready-timeout).
+
+</Fragment>
+
+</RunStep>
+
+## Wait for the job
+
+<RunStep>
+
+List your jobs that are waiting or running (`squeue --me` does the same):
+
+```sh
+squeue -u $USER
+```
+
+To cancel the job, run `scancel <job id>`.
+
+<Fragment slot="success">
+
+In the `ST` column, `PD` means the job is waiting for a node, and `R` means it is running. When the job no longer appears in the list, it has finished. A busy cluster can keep a job waiting for minutes or hours; once it starts, this one runs for at most 10 minutes.
+
+</Fragment>
+
+<Fragment slot="fails">
+
+If the job leaves the list within seconds, it ended early: read its output in [Check that it worked](#check-that-it-worked). If it waits a long time, the `NODELIST(REASON)` column says why, such as `Priority` or `Resources`.
+
+</Fragment>
+
+</RunStep>
 
 ## Check that it worked
+
+<RunStep>
+
+<Fragment slot="before">
 
 Two places hold the output:
 
 - Slurm writes the job's output to `slurm-<job id>.out` in `workflows/baseline-slurm-apptainer/`, the folder the commands above run `sbatch` from.
 - The run files are in `<path>/bssw-<job id>/`, under the scratch root you chose.
 
+</Fragment>
+
+From `workflows/baseline-slurm-apptainer/`, read the scheduler's record of the job, the last line of its output, the result, and the order of its events:
+
+```sh
+sacct -j <job id> --format=JobID,State,ExitCode
+tail -n 1 slurm-<job id>.out
+cat <path>/bssw-<job id>/result.json
+grep -n -e coordinator-ready -e worker-start <path>/bssw-<job id>/events.jsonl
+```
+
+<Fragment slot="success">
+
 Accept success only when all of these agree:
 
-- The scheduler reports the job `COMPLETED` (for example `sacct -j <job id> --format=JobID,State,ExitCode`).
-- `slurm-<job id>.out` ends with `BSSW workflow completed: result is in the job-scoped runtime directory.`
-- `<path>/bssw-<job id>/result.json` says `"status": "success"` and `"taskCount": 4`, with one entry in `results` for each task. Verification writes this file only when every task has exactly one result and every check passed.
-- In `<path>/bssw-<job id>/events.jsonl`, `coordinator-ready` comes before every `worker-start`.
+- The scheduler reports the job `COMPLETED`.
+- The last line of `slurm-<job id>.out` is `BSSW workflow completed: result is in the job-scoped runtime directory.`
+- `result.json`, one line of JSON, contains `"status":"success"` and `"taskCount":4`, with one entry in `results` for each task. Verification writes this file only when every task has exactly one result and every check passed.
+- In `events.jsonl`, the `coordinator-ready` line comes before every `worker-start` line.
 
 A zero exit alone is not success. [Module 2](/guide/baseline-single-node-pattern/#how-the-baseline-works) explains what each check proves.
 
+</Fragment>
+
+<Fragment slot="fails">
+
+If any of these disagree, the run did not succeed. When a check stops the job, its output names a `BSSW-` ID; look it up in [Troubleshooting](/diagnostics/).
+
+</Fragment>
+
+</RunStep>
+
 ## Copy your results out
 
-The run folder is [job-scoped scratch](/about/glossary/#job-scoped-scratch). Your center may clear it without notice, and the job's cleanup stops the coordinator and workers but never deletes the folder. Copy out what you want to keep as soon as the job finishes, to storage your center says is durable:
+<RunStep>
+
+<Fragment slot="before">
+
+The run folder is [job-scoped scratch](/about/glossary/#job-scoped-scratch). Your center may clear it without notice, and the job's cleanup stops the coordinator and workers but never deletes the folder. Copy out what you want to keep as soon as the job finishes, to storage your center says is durable.
+
+</Fragment>
 
 ```sh
 cp -r <path>/bssw-<job id> ~/bssw-results-<job id>
 ```
+
+<Fragment slot="success">
+
+`~/bssw-results-<job id>` holds the run files, including `result.json`, `events.jsonl` and the `logs` folder.
+
+</Fragment>
+
+<Fragment slot="fails">
+
+If `cp` cannot find the folder, check the job id and the scratch root. If your center has cleared it, run the job again and copy the results out sooner.
+
+</Fragment>
+
+</RunStep>
 
 ## If it still fails
 
@@ -187,8 +393,8 @@ The example workflow has a published test record: what ran, where it ran, and wh
 <ul>
 <li data-authority="project-decision"><strong>Project decision:</strong> Prerequisite and adaptation sequence for the single-node baseline. <cite>Milestone 1 bounded workflow</cite></li>
 <li data-authority="project-decision"><strong>Why the October 2026 test applies to this release:</strong> the Slurm job in this release is identical to the tested v0.1.0 revision: <code>slurm/baseline.sbatch</code> and the files in <code>bin/</code>, <code>container/</code>, <code>inputs/</code> and <code>expected/</code> are unchanged. The PBS template <code>pbs/baseline.pbs</code> (Tested on ALCF Polaris), two PBS entries in <code>diagnostics.json</code> and an updated README came in v0.3.0; v0.3.1 changes no file in the workflow folder. <cite>Release notes, v0.3.0 and v0.3.1</cite></li>
-<li data-authority="official-docs"><strong>Slurm documentation:</strong> the job id <code>sbatch</code> prints, checking and cancelling jobs, and a shell in a job with <code>srun --pty</code>. <cite><a href="https://slurm.schedmd.com/sbatch.html">sbatch</a>, <a href="https://slurm.schedmd.com/squeue.html">squeue</a>, <a href="https://slurm.schedmd.com/sacct.html">sacct</a>, <a href="https://slurm.schedmd.com/scancel.html">scancel</a> and <a href="https://slurm.schedmd.com/srun.html">srun</a> manual pages</cite></li>
+<li data-authority="official-docs"><strong>Slurm documentation:</strong> the job id <code>sbatch</code> prints, checking and cancelling jobs, the partition summary <code>sinfo -s</code> prints, and a shell in a job with <code>srun --pty</code>. <cite><a href="https://slurm.schedmd.com/sbatch.html">sbatch</a>, <a href="https://slurm.schedmd.com/squeue.html">squeue</a>, <a href="https://slurm.schedmd.com/sacct.html">sacct</a>, <a href="https://slurm.schedmd.com/scancel.html">scancel</a>, <a href="https://slurm.schedmd.com/sinfo.html">sinfo</a> and <a href="https://slurm.schedmd.com/srun.html">srun</a> manual pages</cite></li>
 </ul>
-<p>Documentation read on 2026-12-02. Project-adopted practices and project decisions are not BSSw Fellowship Program requirements.</p>
+<p>Documentation read on 2026-12-02 (sinfo and squeue on 2026-12-03). Project-adopted practices and project decisions are not BSSw Fellowship Program requirements.</p>
 </details>
 </section>
