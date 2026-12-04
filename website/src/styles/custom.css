@@ -733,6 +733,8 @@
   .home-doors > h2, .concepts > h2, .crosswalk > h2, .home-close > h2 { max-inline-size: var(--measure-prose); color: var(--primary); font-family: var(--font-display); font-size: var(--l-h2); font-weight: var(--weight-semibold); line-height: 1.2; text-wrap: balance; }
   .record-context { max-inline-size: var(--measure-prose); font-size: var(--text-fine); }
   .release-notes { margin-block-start: var(--flow-section); }
+  /* Milestone 2: every release's notes in one disclosure; a footer link to a release opens it (OPEN_FRAGMENT_TARGET). */
+  .release-history > .release-notes:first-of-type { margin-block-start: var(--flow-body); }
   .reading-section > * + *, .module-overview > * + * { margin-block-start: var(--flow-body); }
   :where(.reading-section, .module-overview) > :is(h2, h3) + :is(p, ul, ol) { margin-block-start: var(--flow-tight); }
   .layout-data { max-inline-size: 100%; }
@@ -935,7 +937,7 @@
   .evidence-link a { font-size: var(--text-label); }
   .applicability-projection--escalated .evidence-link { color: var(--text); }
   .evidence-panel { flex-basis: 100%; }
-  .evidence-panel > summary { min-block-size: 2rem; padding-block: 0.25rem; cursor: pointer; color: var(--primary); font-weight: var(--weight-semibold); text-decoration: underline; text-underline-offset: 0.2em; }
+  .evidence-panel > summary, .release-history > summary { min-block-size: 2rem; padding-block: 0.25rem; cursor: pointer; color: var(--primary); font-weight: var(--weight-semibold); text-decoration: underline; text-underline-offset: 0.2em; }
   .evidence-rows { display: grid; gap: var(--space-4); max-inline-size: var(--measure-prose); margin: 0; padding: var(--space-4) var(--space-5); background: var(--raised); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); }
   .evidence-panel > .evidence-rows { margin-block-start: var(--space-3); }
   .evidence-row { display: grid; gap: var(--space-1) var(--space-5); }
