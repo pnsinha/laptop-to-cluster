@@ -31,8 +31,7 @@ import ConceptMap from '../../components/ConceptMap.astro';
 import Crosswalk from '../../components/Crosswalk.astro';
 import Doors from '../../components/Doors.astro';
 import StatusLabelKey from '../../components/StatusLabelKey.astro';
-import TestedBadge from '../../components/TestedBadge.astro';
-import { CURRENT_RECORD_ID, CURRENT_RECORD_PATH } from '../current-record';
+import { CURRENT_RECORD_PATH } from '../current-record';
 
 <section class="home-doors" aria-labelledby="doors-title">
 <h2 id="doors-title" class="sr-only">Pick your path</h2>
@@ -46,12 +45,6 @@ import { CURRENT_RECORD_ID, CURRENT_RECORD_PATH } from '../current-record';
     summary: 'What the pattern assumes, where it was tested, and when a service your center already runs is the better choice.' },
 ]} />
 </section>
-
-<TestedBadge record={CURRENT_RECORD_ID} variant="line" />
-
-<p class="site-facts">A 2026 BSSw Fellowship project by Parmanand Sinha · Release @release · Free to read, open source</p>
-
-<p class="site-facts">Here from the SC26 poster or a talk? <a href="/about/talks-and-papers/">Talk and poster links</a></p>
 
 <ConceptMap title="The big idea">A scheduler (Slurm, at most centers) decides where and when your stack runs. Inside one <a href="/about/glossary/#allocation">allocation</a>, four familiar Compose ideas change meaning. Each keeps the same color and shape on every page of this site.</ConceptMap>
 
@@ -68,4 +61,4 @@ import { CURRENT_RECORD_ID, CURRENT_RECORD_PATH } from '../current-record';
 </div>
 </section>
 
-<p class="home-credit">Written by Parmanand Sinha, Computational Scientist, University of Chicago Research Computing Center, as a 2026 BSSw Fellow in an individual capacity. <a href="/about/project/">About the project</a>.</p>
+<p class="site-facts">Here from the SC26 poster or a talk? <a href="/about/talks-and-papers/">Talk and poster links</a></p>

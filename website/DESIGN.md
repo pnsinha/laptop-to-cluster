@@ -7,7 +7,7 @@ The site is a plain [Starlight](https://starlight.astro.build) site. Starlight o
 | Concern | Where |
 | --- | --- |
 | Pages, one file each; the URL is the file path | `src/content/docs/**/*.md(x)` |
-| Home page (splash template: a two-sentence hero with one action and a smaller figure; the three doors right under it, then the one-line Tested badge; the status labels further down) | `src/content/docs/index.mdx` |
+| Home page (splash template: a two-sentence hero with one action and a smaller figure; the three doors right under it; the status labels further down; a last line with the talk and poster links; no Tested badge, author credit or facts line, since Parm's decision of Dec 4) | `src/content/docs/index.mdx` |
 | Test record pages, one per record | `src/pages/applicability/[id].astro`, from `src/content/applicability/*.yml` |
 | Feed, URL manifest | `src/pages/feed.xml.ts` (items in `src/content/feed.yml`), `src/pages/url-manifest.json.ts` |
 | The current test record (id and page path), read by the Tested badges, the "Test record" links and the sidebar; pages citing a specific record keep its id | `src/content/current-record.ts` |
@@ -28,13 +28,13 @@ A heading keeps an anchor that predates its text with `## Text {#anchor}`. Use t
 - `PageTitle`: kind line, the h1 (`id="_top"`, the skip-link target; hyphenated words kept on one line), lede (body size, 16px; `text-wrap: balance`).
 - `Hero`: the title, tagline and actions before the figure, so reading order and the phone layout agree.
 - `ThemeSelect`: one button, named "Dark theme", with a sun or moon icon and `aria-pressed`. Before any choice the page follows the operating system and nothing is stored; a press stores `light` or `dark` under Starlight's key `starlight-theme` (cleared when the choice matches the system), so Starlight's head script applies it before paint. Hidden without JavaScript.
-- `Footer`: edit link, last updated, a compact pager, site links, and a one-line funding note that links the full acknowledgment on the attribution page (`/about/attribution/#funding-acknowledgment`). The full statement and disclaimer, verbatim from `src/content/acknowledgment.ts`, appear on the attribution page, the cheat sheet (also in print) and the event pages.
+- `Footer`: a compact pager, the site links, then one line with the funding note at its start and the edit link and last-updated date at its end (wrapping under it on a phone); the funding note links the full acknowledgment on the attribution page (`/about/attribution/#funding-acknowledgment`). The full statement and disclaimer, verbatim from `src/content/acknowledgment.ts`, appear on the attribution page, the cheat sheet (also in print) and the event pages.
 
 ## Components
 
 | Component | Takes | Notes |
 | --- | --- | --- |
-| `TestedBadge` | `record` id, `variant` (`badge`, `summary` or `line`) | The only source of tested claims: "Tested" plus "Purdue Anvil · Oct 2026 · Test record" and the rows Tested, You need, Depends on your center, all read from the record (`src/content/evidence.ts`). `line` is the badge and its link only, used on the home page near the doors. |
+| `TestedBadge` | `record` id, `variant` (`badge` or `summary`) | The only source of tested claims: "Tested" plus "Purdue Anvil · Oct 2026 · Test record" and the rows Tested, You need, Depends on your center, all read from the record (`src/content/evidence.ts`). Module 2 and the milestone pages carry it; the home page does not. |
 | `StatusLabelKey` | none | On the home page, after The big idea: the three status labels, each with its definition, from `src/content/status-labels.ts` ("Tested: it ran on a named cluster. …"). Vocabulary only, no system or date, outside every disclosure. |
 | `ImplementationReference` | heading and intro as children | The six excerpts from `src/content/implementation.ts`. Title (h3), source link and annotation stay visible; the code sits in a closed `<details>`, "Show the code (N lines)" plus a visually hidden ": title". The build fails if a `baseline.sbatch` excerpt is not the script's own lines. Ordinary Markdown code blocks stay visible. |
 | `Timeline` | `highlight` (step 1 to 6) | The six steps of one allocation, from `src/content/timeline.ts`. |

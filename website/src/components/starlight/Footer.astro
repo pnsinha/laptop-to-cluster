@@ -1,8 +1,8 @@
 ---
-/* The page footer: Starlight's edit link, last updated and previous/next links, then the site
-   information links and a one-line funding note, all inside one footer element. The note links the
-   full acknowledgment, which appears verbatim on the attribution page (from acknowledgment.ts); a
-   built-site test and the publication check hold both.
+/* The page footer: Starlight's previous/next links, then the site information: the site links, and
+   one line with the funding note at its start and Starlight's edit link and last-updated date at its
+   end. The note links the full acknowledgment, which appears verbatim on the attribution page (from
+   acknowledgment.ts); a built-site test and the publication check hold both.
    It also loads the Copy buttons for code blocks, since it is on every page. */
 import EditLink from '@astrojs/starlight/components/EditLink.astro';
 import LastUpdated from '@astrojs/starlight/components/LastUpdated.astro';
@@ -21,10 +21,6 @@ const links = [
 ];
 ---
 <footer class="l2c-footer not-content">
-  <div class="l2c-footer__meta">
-    <EditLink />
-    <LastUpdated />
-  </div>
   <Pagination />
   <div class="l2c-site-info">
     <nav aria-label="Site information">
@@ -32,7 +28,13 @@ const links = [
         {links.map((link) => <li><a href={link.href} rel={link.external ? 'external' : undefined}>{link.label}</a></li>)}
       </ul>
     </nav>
-    <p class="l2c-footer__funding">This work was supported by a <a href="/about/attribution/#funding-acknowledgment">Better Scientific Software Fellowship</a>.</p>
+    <div class="l2c-footer__line">
+      <p class="l2c-footer__funding">This work was supported by a <a href="/about/attribution/#funding-acknowledgment">Better Scientific Software Fellowship</a>.</p>
+      <div class="l2c-footer__meta">
+        <EditLink />
+        <LastUpdated />
+      </div>
+    </div>
   </div>
 </footer>
 <script>

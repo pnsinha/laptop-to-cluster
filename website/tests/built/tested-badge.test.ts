@@ -6,9 +6,10 @@ import { SYSTEMS, type SystemName } from '../../src/content/systems';
 import { pages, text } from './dist';
 
 /* Check 2, evidence: every Tested badge and record summary says exactly what its test record says,
-   and badges appear only on the home page, Module 2 and the milestone pages. The expected strings are
-   built here from the YAML and the systems table, independently of the component. */
-const BADGE_PAGES = ['/', '/guide/baseline-single-node-pattern/', '/milestones/1/', '/milestones/2/'];
+   and badges appear only on Module 2 and the milestone pages (the home page carries none: Parm, Dec 4,
+   2026). The expected strings are built here from the YAML and the systems table, independently of
+   the component. */
+const BADGE_PAGES = ['/guide/baseline-single-node-pattern/', '/milestones/1/', '/milestones/2/'];
 const directory = fileURLToPath(new URL('../../src/content/applicability', import.meta.url));
 const records = new Map(readdirSync(directory).filter((name) => name.endsWith('.yml')).map((name) => {
   const record = parse(readFileSync(`${directory}/${name}`, 'utf8'));
@@ -24,7 +25,7 @@ const badges = pages.flatMap(({ path, html }) => [...html.matchAll(/<section cla
 const summaries = pages.flatMap(({ path, html }) => [...html.matchAll(/<section class="record-summary" data-source-id="([^"]+)"[\s\S]*?<\/section>/g)].map((match) => ({ path, id: match[1], block: match[0] })));
 
 describe('Tested badges', () => {
-  it('appear on the home page, Module 2 and both milestone pages', () => {
+  it('appear on Module 2 and both milestone pages, and not on the home page', () => {
     expect(badges.map(({ path }) => path).sort()).toEqual([...BADGE_PAGES].sort());
   });
 
@@ -42,12 +43,6 @@ describe('Tested badges', () => {
       expect(text(/<p class="evidence-badge">([\s\S]*?)<\/p>/.exec(block)![1])).toBe('Tested');
       expect(text(/<p class="evidence-link">([\s\S]*?)<\/p>/.exec(block)![1])).toBe(`${where(record)} · ${month(record.validation_date)} · Test record`);
       expect(block).toContain(`href="/applicability/${id}/"`);
-      /* The home page shows the one-line form near its routes: the badge and the link, no rows. */
-      if (block.includes('applicability-projection--line')) {
-        expect(path, 'only the home page uses the one-line badge').toBe('/');
-        expect(block).not.toContain('evidence-panel');
-        return;
-      }
       const plain = record.plain_language;
       expect(items(block, 'Tested')).toEqual(plain ? [plain.tested.text] : record.result.checks);
       expect(items(block, 'You need')).toEqual(plain ? plain.you_need.map(({ text: value }: { text: string }) => value) : record.assumptions);

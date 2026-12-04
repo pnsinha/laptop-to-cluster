@@ -22,7 +22,7 @@ export const MODULE_2_PATH = '/guide/baseline-single-node-pattern/';
 export const recordPaths: readonly string[] = recordPages.map(({ path }) => path);
 
 export const accessibilityPages: readonly AccessibilityPageFixture[] = [
-  { path: '/', distRoute: '', kind: 'home', criticalOutsideDisclosure: ['Tested workflow scope'] },
+  { path: '/', distRoute: '', kind: 'home', criticalOutsideDisclosure: ['Talk and poster links'] },
   { path: '/resources/', distRoute: 'resources', kind: 'resources' },
   { path: '/start/', distRoute: 'start', kind: 'start', criticalOutsideDisclosure: ['confirm these assumptions before you run the example', 'match the ID or symptom you see', 'report a workflow defect'] },
   { path: '/guide/tour/', distRoute: 'guide/tour', kind: 'conceptual module' },

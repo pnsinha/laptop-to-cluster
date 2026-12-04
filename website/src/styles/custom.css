@@ -457,6 +457,8 @@
 @layer l2c-theme {
   :root,
   ::backdrop {
+    /* No padding under main: the footer's last panel ends the page (see the footer block). */
+    --sl-main-pad: 0;
     /* Ink and surfaces */
     --sl-color-white: var(--primary);
     --sl-color-gray-1: var(--text);
@@ -928,7 +930,6 @@
   /* ---------- home bottom: closing actions, author credit ---------- */
   .home-close > p { max-inline-size: var(--measure-prose); }
   .home-close__actions { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); align-items: center; margin-block-start: var(--space-4); }
-  .home-credit { max-inline-size: var(--measure-prose); margin: 0; padding-block-start: var(--space-6); border-block-start: var(--border-thin) solid var(--rule); color: var(--muted); font-size: var(--text-label); line-height: 1.5; }
 
   /* ---------- evidence: badge, panel, record summary ---------- */
   .applicability-projection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); max-inline-size: var(--measure-prose); margin-block: var(--space-6); }
@@ -1166,16 +1167,22 @@
   .sl-markdown-content dt[id]:not(:where(.not-content *)),
   .sl-markdown-content dt[id]:not(:where(.not-content *)) strong { font-weight: var(--weight-semibold); }
 
-  /* ---------- footer: Starlight's meta line and pager, then the site information block ---------- */
+  /* ---------- footer: the pager, then the site information block ---------- */
+  /* Under the rule: the site links, then one line with the funding note at its start and the edit link
+     and last-updated date at its end; on a narrow screen the date wraps under the note. */
   .l2c-footer { display: flex; flex-direction: column; gap: var(--space-4); }
-  .l2c-footer__meta { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-12); justify-content: space-between; margin-block-start: var(--space-6); color: var(--muted); font-size: var(--text-label); }
-  .l2c-footer__meta > :only-child { margin-inline-start: auto; }
-  /* A page with no edit link, no date and no pager (the home page) shows no empty rows above the site links. */
+  .l2c-footer__line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-6); margin-block-start: var(--space-2); }
+  .l2c-footer__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); }
+  .l2c-footer__meta > * { margin: 0; }
+  /* No empty row when a page has no edit link and no date, and no pager row when there is no pager. */
   .l2c-footer__meta:not(:has(*)), .l2c-footer .pagination-links:not(:has(a)) { display: none; }
+  /* The page ends a short way below the footer: Starlight's main padding (--sl-main-pad, 3vh at the
+     bottom) is set to none in the theme mapping, and the last panel keeps a small padding. */
+  .main-pane .content-panel:last-child { padding-block-end: var(--space-4); }
   .l2c-site-info { margin-block-start: 0; padding-block-start: var(--space-4); border-block-start: var(--border-thin) solid var(--rule); color: var(--muted); font-family: var(--font-body); font-size: var(--text-fine); line-height: 1.5; }
   .l2c-site-info__links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; padding: 0; list-style: none; }
   .l2c-site-info__links a { display: inline-block; padding-block: 0.25rem; color: var(--primary); font-size: var(--text-label); text-decoration: underline; text-underline-offset: 0.2em; }
-  .l2c-footer__funding { max-inline-size: var(--measure-prose); margin: var(--space-3) 0 0; }
+  .l2c-footer__funding { max-inline-size: var(--measure-prose); margin: 0; }
   .event-acknowledgment { max-inline-size: var(--measure-prose); margin-block: var(--space-8) 0; padding-block-start: var(--space-4); border-block-start: var(--border-thin) solid var(--rule); }
 
   /* ---------- "What varies by center": stacked rows, a table once it is 48rem wide ---------- */
