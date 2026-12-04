@@ -43,8 +43,13 @@ A heading keeps an anchor that predates its text with `## Text {#anchor}`. Use t
 | `Doors` | `doors` | Three Starlight cards on the home page, right under the hero. Each shows the time of the page it opens ("About 25 min"), read at build time from that page's kind line; the build fails if the page is missing, has no kind line, or its kind line has no time. A door may carry one secondary link (the tour door: "Already have cluster access? Run the example."), which sits above the card's stretched link. |
 | `TalksList` | none | Talks and posters from `src/content/talks.yml`, newest first, on the talks page. |
 | `Acknowledgment` | none | The acknowledgment as a page section: beside a hosted download on the event pages, and on the printable cheat sheet. |
+| `RunStep` | optional `label`; slots `before`, the default slot (the command) and `success`, `fails` | One step of Run the example, always in this order: what to check first, the command, "Success looks like", "If it fails". The page writes each step's heading in Markdown, so On this page lists it and its id stays; the command stays a Markdown code block, so it gets the Copy button. |
+| `SchedulerComparison` | `label`, `rows`, optional `taskHeading` | Slurm and PBS task by task, from `src/content/scheduler-comparisons.ts`: a task, Slurm, PBS table once the comparison is 40rem wide, each task stacked over its two parts below that (a container query). A command wraps only after a space, "=" or "," (`src/content/command-parts.ts`), never inside a flag or a placeholder, so nothing scrolls sideways. Module 4's crosswalk and Run the example's scheduler values. |
+| `VariationTable` | `record`, optional `pbsRecord`, `current` | "What varies by center" on Module 4, from `src/content/cluster-values.yml`: a table once it is 48rem wide, stacked rows below that. Commands split as in `SchedulerComparison`. |
 
 Starlight's own components are used as they are: `Aside`, `LinkButton`, `Card`, `CardGrid`, `LinkCard`.
+
+Page openings: each module (the tour and Modules 1 to 5) opens with `Before you start` (`#module-overview-heading`): its prerequisites and required resources, always visible, and no list of objectives.
 
 Page endings: each module (the tour and Modules 1 to 5) ends with Key points, then `Check your work` (`#completion`), `Continue learning` (`#related`) and `Sources and scope`; the workflow package links and a module's next step sit inside Continue learning. Run the example, whose check is one of its steps, ends with Continue learning and Sources and scope. Each reference page (Troubleshooting, the cheat sheet, the glossary, and the About, Accessibility, Attribution and Support pages) ends with `Related pages` (`#related`), which the cheat sheet hides in print. `tests/built/page-endings.test.ts` holds this.
 
@@ -61,11 +66,13 @@ Page endings: each module (the tour and Modules 1 to 5) ends with Key points, th
 
 A `<details>` with a named `<summary>` may hide detail. It never hides a warning, a prerequisite, the Tested badge, or a reporting or recovery link, with one exception: each entry on `/diagnostics/` is a closed `<details class="diagnostic-entry">` whose `<summary>` holds the entry's h2 (the ID, the exit status the scripts end with, what you see), because a reader arrives there by ID. The entry keeps its id `bssw-<x>`, the heading `bssw-<x>-heading`, the sections `bssw-<x>--signal` and the rest, and the four earlier-name aliases; a line above the index says the entries expand, and the page's closing support link stays outside them. That line carries `id="id-list"`, the target of the introduction's "Go to the list of IDs" link; both stay outside the entries. Print opens every disclosure, and a link to any id inside one opens it, on load and on `hashchange` (head scripts in `astro.config.mjs`).
 
+Milestone 2's release notes sit in one closed `<details class="release-history">` under the visible heading Release notes; each release's section keeps its id (`release-vX-Y-Z`), so the footer's release link opens it.
+
 ## Checks
 
 1. Build: `npm run check` (0 errors) and `npm run build`; `tests/built/routes.test.ts` pins the published routes.
 2. Workflow and evidence: `npm run validate:evidence`, `tests/unit/implementation-excerpts.test.ts`, `tests/built/tested-badge.test.ts`, `tests/unit/baseline-workflow.test.ts` and the `layered-workflow-*` tests.
-3. Links and accessibility: `tests/built/links.test.ts`, and `npm run test:accessibility:browser` (axe on every page, light and dark).
+3. Links and accessibility: `tests/built/links.test.ts`, and `npm run test:accessibility:browser` (axe on every page, light and dark; then the first screen: the home page's three routes and its "Run the example" link at 1440x900, and Run the example's first command, its Copy button and the copy itself at 390x844).
 4. Acknowledgment: `tests/built/acknowledgment.test.ts` (the footer note on every page; the verbatim text on the attribution page, the cheat sheet and the event pages; no partial copies) and `tests/unit/readme-acknowledgment.test.ts`.
 5. Boundary: `npm run validate:boundary`, `tests/unit/boundary*.test.ts`.
 

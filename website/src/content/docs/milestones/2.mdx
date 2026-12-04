@@ -89,6 +89,41 @@ What each release changed, newest first. The release named in every page's foote
 <details class="release-history">
 <summary>Show the notes for every release</summary>
 
+<section class="release-notes" id="release-v0-3-2" aria-labelledby="release-v0-3-2-heading">
+
+### Release v0.3.2: included changes {#release-v0-3-2-heading}
+
+<h4 id="release-v0-3-2-added">Added</h4>
+
+- Run the example opens with a one-line check that your cluster has Slurm, so the first command can be copied without scrolling, even on a phone.
+- Run the example's "Check that it worked" gives the commands that read the scheduler's record of the job, the last line of its output, the result, and the order of its events.
+
+<h4 id="release-v0-3-2-changed">Changed</h4>
+
+- Every step of Run the example has the same shape: what to check first, the command, what success looks like, and what to check if it fails.
+- The home page's first screen shows the three routes, a "Run the example" link for readers who already have cluster access, and a one-line summary of the test record. The key to the status labels moves further down the page.
+- The footer is shorter. It links to the funding acknowledgment, which is now the first section of the Attribution page; the cheat sheet and the two event pages still print it in full.
+- Module 4's Slurm-to-PBS crosswalk and the scheduler values on Run the example compare Slurm and PBS task by task. On a narrow screen each task stacks, and no command breaks inside a flag. "What varies by center" breaks commands the same way, and becomes a table only when it has room for one.
+- The tour and Modules 1 to 5 open with "Before you start", their prerequisites and required resources, instead of a list of objectives.
+- The release notes on this page sit in one section, closed until you open it. A link to a release's notes opens it.
+- The code panes in the home page's crosswalk can be scrolled from the keyboard, and the Copy buttons, the theme toggle and the GitHub link are easier to tap.
+
+<h4 id="release-v0-3-2-deprecated">Deprecated</h4>
+
+None in this release.
+
+<h4 id="release-v0-3-2-corrected">Corrected</h4>
+
+- Module 2 and Module 3 no longer say `expected/results.json` can be deleted. The job checks for it when it starts and stops with [`BSSW-PREQ-INPUT`](/diagnostics/#bssw-preq-input) if it is missing, so the pages say to replace it, or to delete it only together with the result check and that start-up check.
+- The CPU rule reads the same everywhere: one CPU for the coordinator and one per worker, so at least `WORKER_COUNT` + 1.
+- Evaluate and adopt no longer names Ray or SkyPilot as tools whose components recover on their own.
+- Run the example quotes `result.json` as the job writes it, one line of JSON, and describes `container/acquire.sh` in the order it works: it installs the image, then writes its SHA-256.
+
+<h4 id="release-v0-3-2-immutable-citation">Immutable citation</h4>
+
+Cite [repository release v0.3.2](https://github.com/hpc-native/laptop-to-cluster/releases/tag/v0.3.2).
+
+</section>
 <section class="release-notes" id="release-v0-3-1" aria-labelledby="release-v0-3-1-heading">
 
 ### Release v0.3.1: included changes {#release-v0-3-1-heading}
