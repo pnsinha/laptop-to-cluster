@@ -7,7 +7,7 @@ The site is a plain [Starlight](https://starlight.astro.build) site. Starlight o
 | Concern | Where |
 | --- | --- |
 | Pages, one file each; the URL is the file path | `src/content/docs/**/*.md(x)` |
-| Home page (splash template, Starlight hero with one action; the trust line under it) | `src/content/docs/index.mdx` |
+| Home page (splash template: a two-sentence hero with one action and a smaller figure; the three doors right under it, then the one-line Tested badge; the status labels further down) | `src/content/docs/index.mdx` |
 | Test record pages, one per record | `src/pages/applicability/[id].astro`, from `src/content/applicability/*.yml` |
 | Feed, URL manifest | `src/pages/feed.xml.ts` (items in `src/content/feed.yml`), `src/pages/url-manifest.json.ts` |
 | The current test record (id and page path), read by the Tested badges, the "Test record" links and the sidebar; pages citing a specific record keep its id | `src/content/current-record.ts` |
@@ -34,13 +34,13 @@ A heading keeps an anchor that predates its text with `## Text {#anchor}`. Use t
 
 | Component | Takes | Notes |
 | --- | --- | --- |
-| `TestedBadge` | `record` id, `variant` (`badge` or `summary`) | The only source of tested claims: "Tested" plus "Purdue Anvil · Oct 2026 · Test record" and the rows Tested, You need, Depends on your center, all read from the record (`src/content/evidence.ts`). The badge stays outside every disclosure. |
-| `StatusLabelKey` | none | Under the home page's badge: the three status labels, each with its definition, from `src/content/status-labels.ts` ("Tested: it ran on a named cluster. …"). Vocabulary only, no system or date, outside every disclosure. Pages that define the labels use the same words (`tests/built/status-labels.test.ts`). |
+| `TestedBadge` | `record` id, `variant` (`badge`, `summary` or `line`) | The only source of tested claims: "Tested" plus "Purdue Anvil · Oct 2026 · Test record" and the rows Tested, You need, Depends on your center, all read from the record (`src/content/evidence.ts`). `line` is the badge and its link only, used on the home page near the doors. |
+| `StatusLabelKey` | none | On the home page, after The big idea: the three status labels, each with its definition, from `src/content/status-labels.ts` ("Tested: it ran on a named cluster. …"). Vocabulary only, no system or date, outside every disclosure. |
 | `ImplementationReference` | heading and intro as children | The six excerpts from `src/content/implementation.ts`. Title (h3), source link and annotation stay visible; the code sits in a closed `<details>`, "Show the code (N lines)" plus a visually hidden ": title". The build fails if a `baseline.sbatch` excerpt is not the script's own lines. Ordinary Markdown code blocks stay visible. |
 | `Timeline` | `highlight` (step 1 to 6) | The six steps of one allocation, from `src/content/timeline.ts`. |
 | `Diagrams` | `name` | Inline SVG, text 14px in a 720-unit viewBox. |
 | `ConceptMap`, `Crosswalk` | title and intro; optional `record` slot | The four concepts from `src/content/concepts.ts`; the crosswalk rows from `src/content/crosswalk.ts`, with an optional click-to-highlight script. |
-| `Doors` | `doors` | Three Starlight cards on the home page. Each shows the time of the page it opens ("About 25 min"), read at build time from that page's kind line; the build fails if the page is missing, has no kind line, or its kind line has no time. |
+| `Doors` | `doors` | Three Starlight cards on the home page, right under the hero. Each shows the time of the page it opens ("About 25 min"), read at build time from that page's kind line; the build fails if the page is missing, has no kind line, or its kind line has no time. A door may carry one secondary link (the tour door: "Already have cluster access? Run the example."), which sits above the card's stretched link. |
 | `TalksList` | none | Talks and posters from `src/content/talks.yml`, newest first, on the talks page. |
 | `Acknowledgment` | none | The acknowledgment as a page section: beside a hosted download on the event pages, and on the printable cheat sheet. |
 

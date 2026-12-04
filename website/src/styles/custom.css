@@ -783,8 +783,6 @@
   .env__box { padding: var(--space-2) var(--space-3); color: var(--text); background: var(--canvas); border: var(--border-thin) solid var(--border); border-radius: var(--radius-small); font-family: var(--font-technical); font-size: var(--l-annot, 1rem); text-align: center; }
   .env__alloc { padding: var(--space-3); border: var(--border-strong) dashed var(--primary); border-radius: var(--radius-small); }
   .env__alloc-label { margin: 0 0 var(--space-2); color: var(--primary); font-size: var(--l-annot, 1rem); font-weight: var(--weight-semibold); }
-  .env__facts { margin: auto 0 0; padding: 0; list-style: none; color: var(--muted); font-size: var(--l-annot, 1rem); line-height: 1.45; }
-  .env__facts li + li { margin-block-start: var(--space-1); }
   .env__alloc-label, .env__cmd code { line-height: 1.45; }
   .hero__figure figcaption { max-inline-size: var(--measure-lede); margin-block-start: var(--space-3); color: var(--muted); font-size: var(--l-caption, var(--text-fine)); line-height: 1.5; }
   @media (max-width: 30rem) {
@@ -874,6 +872,10 @@
   .door__summary { margin: 0; font-family: var(--font-reading); font-size: var(--l-body, 1rem); line-height: 1.5; }
   .door__go { margin: var(--space-3) 0 0; font-size: var(--text-label); }
   .door__link { font-weight: var(--weight-semibold); }
+  /* A second link in a door sits above the card's stretched link, so both can be clicked; the rest of
+     its line still opens the door. */
+  .door__secondary { margin: var(--space-2) 0 0; color: var(--muted); font-size: var(--text-fine); line-height: var(--leading-fine); }
+  .door__secondary a { position: relative; z-index: 1; }
 
   /* ---------- status-label key (home, under the Tested badge) and each door's time ---------- */
   /* Neutral, like the badge: each label in the label style, then its definition in body text, one
@@ -1402,8 +1404,9 @@
   .cheat-sheet .submit-pair > * { margin: 0 0 2pt; }
   body:has(.cheat-sheet) .l2c-site-info { margin: 4pt 0 0; padding: 3pt 0 0; border-block-start: 0.5pt solid #000; }
   body:has(.cheat-sheet) .l2c-footer__funding { display: none; }
-  body:has(.cheat-sheet) .event-acknowledgment { margin: 2pt 0 0; }
-  body:has(.cheat-sheet) .event-acknowledgment :is(h2, p) { margin: 0; font-size: 8pt; line-height: 1.2; }
+  body:has(.cheat-sheet) .event-acknowledgment { max-inline-size: none; margin: 3pt 0 0; padding: 3pt 0 0; border-block-start: 0.5pt solid #000; }
+  body:has(.cheat-sheet) .event-acknowledgment h2 { display: none; }
+  body:has(.cheat-sheet) .event-acknowledgment p { margin: 0; font-size: 8pt; line-height: 1.2; }
 }
 
 

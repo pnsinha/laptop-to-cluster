@@ -2,12 +2,13 @@
 /* What was tested, read only from a test record (src/content/applicability/<id>.yml): the badge
    ("Tested" plus "Purdue Anvil · Oct 2026 · Test record") and the three rows behind it, Tested, You
    need and Depends on your center. With variant="summary" it renders the short summary the
-   evaluation guide shows instead. No page writes where or when something was tested by hand; it cites a record here. The
+   evaluation guide shows instead, and with variant="line" only the badge and its link (the home page,
+   near the routes). No page writes where or when something was tested by hand; it cites a record here. The
    status words themselves (Tested, Shim-tested, Designed, not run) are vocabulary and may appear in tables. */
 import { getEntry } from 'astro:content';
 import { badgeParts, evidenceRows, recordSummary } from '../content/evidence';
 
-interface Props { record: string; variant?: 'badge' | 'summary' }
+interface Props { record: string; variant?: 'badge' | 'summary' | 'line' }
 const { record: id, variant = 'badge' } = Astro.props;
 const entry = await getEntry('applicability', id);
 if (!entry) throw new Error(`TestedBadge: no test record ${id}`);
@@ -23,6 +24,11 @@ const summary = recordSummary(record);
     <ul class="record-summary__scope">{summary.scope.map((value) => <li>{value}</li>)}</ul>
     <p><a href={href}>Test record</a></p>
   </section></div>
+) : record.status === 'validated' && variant === 'line' ? (
+  <section class="applicability-projection applicability-projection--line not-content" data-source-id={record.id} aria-label="Tested workflow scope">
+    <p class="evidence-badge">{badge.label}</p>
+    <p class="evidence-link">{badge.context && `${badge.context} · `}<a href={href}>Test record</a></p>
+  </section>
 ) : record.status === 'validated' ? (
   <section class="applicability-projection not-content" data-source-id={record.id} aria-label="Tested workflow scope">
     <p class="evidence-badge">{badge.label}</p>

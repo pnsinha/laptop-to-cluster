@@ -42,6 +42,12 @@ describe('Tested badges', () => {
       expect(text(/<p class="evidence-badge">([\s\S]*?)<\/p>/.exec(block)![1])).toBe('Tested');
       expect(text(/<p class="evidence-link">([\s\S]*?)<\/p>/.exec(block)![1])).toBe(`${where(record)} · ${month(record.validation_date)} · Test record`);
       expect(block).toContain(`href="/applicability/${id}/"`);
+      /* The home page shows the one-line form near its routes: the badge and the link, no rows. */
+      if (block.includes('applicability-projection--line')) {
+        expect(path, 'only the home page uses the one-line badge').toBe('/');
+        expect(block).not.toContain('evidence-panel');
+        return;
+      }
       const plain = record.plain_language;
       expect(items(block, 'Tested')).toEqual(plain ? [plain.tested.text] : record.result.checks);
       expect(items(block, 'You need')).toEqual(plain ? plain.you_need.map(({ text: value }: { text: string }) => value) : record.assumptions);
