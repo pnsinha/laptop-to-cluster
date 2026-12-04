@@ -6,6 +6,7 @@
   location: "San Jose, CA"
   featured: true
   links:
+    - { label: "Slides on Zenodo", href: "https://doi.org/10.5281/zenodo.24841449" }
     - { label: "Conference program", href: "https://us-rse.org/usrse26/program/" }
 - id: sc26-research-poster
   kind: poster
