@@ -33,3 +33,5 @@ export function resolveReleaseVersion(root?: string, env?: Record<string, string
 export function workflowTagPatterns(text: string): string[];
 export function validateReleaseWorkflow(text: string, file?: string): string[];
 export function validateFrozenPublicationWorkflow(text: string, file?: string): string[];
+export const ACKNOWLEDGMENT_PAGE: string;
+export const FUNDING_LINK: string;

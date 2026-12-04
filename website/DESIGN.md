@@ -28,7 +28,7 @@ A heading keeps an anchor that predates its text with `## Text {#anchor}`. Use t
 - `PageTitle`: kind line, the h1 (`id="_top"`, the skip-link target; hyphenated words kept on one line), lede (body size, 16px; `text-wrap: balance`).
 - `Hero`: the title, tagline and actions before the figure, so reading order and the phone layout agree.
 - `ThemeSelect`: one button, named "Dark theme", with a sun or moon icon and `aria-pressed`. Before any choice the page follows the operating system and nothing is stored; a press stores `light` or `dark` under Starlight's key `starlight-theme` (cleared when the choice matches the system), so Starlight's head script applies it before paint. Hidden without JavaScript.
-- `Footer`: edit link, last updated, pager, site links, and the acknowledgment from `src/content/acknowledgment.ts`, verbatim, on every page.
+- `Footer`: edit link, last updated, a compact pager, site links, and a one-line funding note that links the full acknowledgment on the attribution page (`/about/attribution/#funding-acknowledgment`). The full statement and disclaimer, verbatim from `src/content/acknowledgment.ts`, appear on the attribution page, the cheat sheet (also in print) and the event pages.
 
 ## Components
 
@@ -42,7 +42,7 @@ A heading keeps an anchor that predates its text with `## Text {#anchor}`. Use t
 | `ConceptMap`, `Crosswalk` | title and intro; optional `record` slot | The four concepts from `src/content/concepts.ts`; the crosswalk rows from `src/content/crosswalk.ts`, with an optional click-to-highlight script. |
 | `Doors` | `doors` | Three Starlight cards on the home page. Each shows the time of the page it opens ("About 25 min"), read at build time from that page's kind line; the build fails if the page is missing, has no kind line, or its kind line has no time. |
 | `TalksList` | none | Talks and posters from `src/content/talks.yml`, newest first, on the talks page. |
-| `Acknowledgment` | none | The acknowledgment as a page section, beside a hosted download. |
+| `Acknowledgment` | none | The acknowledgment as a page section: beside a hosted download on the event pages, and on the printable cheat sheet. |
 
 Starlight's own components are used as they are: `Aside`, `LinkButton`, `Card`, `CardGrid`, `LinkCard`.
 
@@ -66,7 +66,7 @@ A `<details>` with a named `<summary>` may hide detail. It never hides a warning
 1. Build: `npm run check` (0 errors) and `npm run build`; `tests/built/routes.test.ts` pins the published routes.
 2. Workflow and evidence: `npm run validate:evidence`, `tests/unit/implementation-excerpts.test.ts`, `tests/built/tested-badge.test.ts`, `tests/unit/baseline-workflow.test.ts` and the `layered-workflow-*` tests.
 3. Links and accessibility: `tests/built/links.test.ts`, and `npm run test:accessibility:browser` (axe on every page, light and dark).
-4. Acknowledgment: `tests/built/acknowledgment.test.ts` (every page) and `tests/unit/readme-acknowledgment.test.ts`.
+4. Acknowledgment: `tests/built/acknowledgment.test.ts` (the footer note on every page; the verbatim text on the attribution page, the cheat sheet and the event pages; no partial copies) and `tests/unit/readme-acknowledgment.test.ts`.
 5. Boundary: `npm run validate:boundary`, `tests/unit/boundary*.test.ts`.
 
 Before committing: `npm run check && npm run test:unit`; for anything rendered, `npm run build && npm run test:integration:built && npm run test:accessibility:browser`.

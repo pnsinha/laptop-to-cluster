@@ -6,6 +6,7 @@ l2c:
   lede: "Author, fellowship, affiliation, funds administration, sponsorship, computing resources, and license coverage."
 ---
 import ResourceAcknowledgments from '../../../components/ResourceAcknowledgments.astro';
+import { ACKNOWLEDGMENT_TEXT } from '../../acknowledgment';
 
 <section class="layout-prose" aria-labelledby="attribution-heading">
 <h2 id="attribution-heading">Attribution, roles, and funding</h2>
@@ -18,6 +19,10 @@ import ResourceAcknowledgments from '../../../components/ResourceAcknowledgments
 </section>
 
 <article>
+
+## Funding acknowledgment {#funding-acknowledgment}
+
+<p class="acknowledgment">{ACKNOWLEDGMENT_TEXT}</p>
 
 ## Computing resources {#computing-resources}
 
@@ -39,7 +44,7 @@ The site’s fonts are self-hosted under the SIL Open Font License 1.1: Source S
 ### Which license covers what {#category-and-third-party-records}
 The [license summary](https://github.com/hpc-native/laptop-to-cluster/blob/main/README.md#license) in the repository README says which parts of the project each license covers. Releases v0.1.0 and v0.2.0 also shipped an artifact inventory and a third-party record ([v0.1.0 inventory](https://github.com/hpc-native/laptop-to-cluster/blob/v0.1.0/artifact-inventory.yml), [v0.1.0 third-party record](https://github.com/hpc-native/laptop-to-cluster/blob/v0.1.0/THIRD_PARTY.yml), [v0.2.0 inventory](https://github.com/hpc-native/laptop-to-cluster/blob/v0.2.0/artifact-inventory.yml), [v0.2.0 third-party record](https://github.com/hpc-native/laptop-to-cluster/blob/v0.2.0/THIRD_PARTY.yml)); they describe those releases only.
 
-The full funding acknowledgment appears in the footer of every page.
+Every page's footer links to the [funding acknowledgment](#funding-acknowledgment) above.
 
 </article>
 

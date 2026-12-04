@@ -962,6 +962,9 @@
   .talk__kind { margin: 0; color: var(--accent); font-size: var(--text-fine); font-weight: var(--weight-semibold); }
   .talk h3 { margin: var(--space-1) 0 var(--space-2); color: var(--primary); font-family: var(--font-display); font-size: var(--text-h3); font-weight: var(--weight-semibold); line-height: var(--leading-heading); text-wrap: balance; }
   .pagination-links .link-title { font-size: var(--text-lede); }
+  /* A compact pager: one row of plain links, no raised boxes, so the footer stays short. */
+  .pagination-links { gap: var(--space-2) var(--space-4); }
+  .pagination-links a { padding: var(--space-2) var(--space-3); box-shadow: none; }
   .talk__meta { margin: 0; color: var(--muted); }
   .talk__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
   .talk__links a { display: inline-block; padding-block: 0.25rem; }
@@ -1138,15 +1141,15 @@
   .sl-markdown-content dt[id]:not(:where(.not-content *)) strong { font-weight: var(--weight-semibold); }
 
   /* ---------- footer: Starlight's meta line and pager, then the site information block ---------- */
-  .l2c-footer { display: flex; flex-direction: column; gap: var(--space-6); }
-  .l2c-footer__meta { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-12); justify-content: space-between; margin-block-start: var(--space-12); color: var(--muted); font-size: var(--text-label); }
+  .l2c-footer { display: flex; flex-direction: column; gap: var(--space-4); }
+  .l2c-footer__meta { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-12); justify-content: space-between; margin-block-start: var(--space-6); color: var(--muted); font-size: var(--text-label); }
   .l2c-footer__meta > :only-child { margin-inline-start: auto; }
   /* A page with no edit link, no date and no pager (the home page) shows no empty rows above the site links. */
   .l2c-footer__meta:not(:has(*)), .l2c-footer .pagination-links:not(:has(a)) { display: none; }
-  .l2c-site-info { margin-block-start: var(--space-4); padding-block-start: var(--space-4); border-block-start: var(--border-thin) solid var(--rule); color: var(--muted); font-family: var(--font-body); font-size: var(--text-fine); line-height: 1.5; }
+  .l2c-site-info { margin-block-start: 0; padding-block-start: var(--space-4); border-block-start: var(--border-thin) solid var(--rule); color: var(--muted); font-family: var(--font-body); font-size: var(--text-fine); line-height: 1.5; }
   .l2c-site-info__links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; padding: 0; list-style: none; }
   .l2c-site-info__links a { display: inline-block; padding-block: 0.25rem; color: var(--primary); font-size: var(--text-label); text-decoration: underline; text-underline-offset: 0.2em; }
-  .l2c-site-info .acknowledgment { max-inline-size: var(--measure-prose); margin: var(--space-4) 0 0; }
+  .l2c-footer__funding { max-inline-size: var(--measure-prose); margin: var(--space-3) 0 0; }
   .event-acknowledgment { max-inline-size: var(--measure-prose); margin-block: var(--space-8) 0; padding-block-start: var(--space-4); border-block-start: var(--border-thin) solid var(--rule); }
 
   /* ---------- "What varies by center": stacked rows, a table from 60rem on screen ---------- */
@@ -1398,7 +1401,9 @@
   .cheat-sheet .submit-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; grid-auto-flow: column; column-gap: 0.2in; align-items: start; }
   .cheat-sheet .submit-pair > * { margin: 0 0 2pt; }
   body:has(.cheat-sheet) .l2c-site-info { margin: 4pt 0 0; padding: 3pt 0 0; border-block-start: 0.5pt solid #000; }
-  body:has(.cheat-sheet) .l2c-site-info .acknowledgment { margin: 0; font-size: 8pt; line-height: 1.2; }
+  body:has(.cheat-sheet) .l2c-footer__funding { display: none; }
+  body:has(.cheat-sheet) .event-acknowledgment { margin: 2pt 0 0; }
+  body:has(.cheat-sheet) .event-acknowledgment :is(h2, p) { margin: 0; font-size: 8pt; line-height: 1.2; }
 }
 
 

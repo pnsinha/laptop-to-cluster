@@ -14,7 +14,7 @@ Issues are triaged by affected artifact and severity. Pull requests receive the 
 
 ## Releasing
 
-A production release is a `vX.Y.Z` tag on a commit that is already on `main`. The five checks (build, workflow and evidence integrity, links and axe, the acknowledgment on every page, the boundary scan) are the whole gate; `npm run validate` in `website/` runs them.
+A production release is a `vX.Y.Z` tag on a commit that is already on `main`. The five checks (build, workflow and evidence integrity, links and axe, the acknowledgment: verbatim on the attribution page and linked from every page's footer, the boundary scan) are the whole gate; `npm run validate` in `website/` runs them.
 
 Version numbers say how big the change is. The last number changes for fixes, polish or new test records, with no new material (v0.2.0 to v0.2.1). The middle number changes when a release adds material, such as a module or a template (v0.2.1 to v0.3.0). v1.0 is the fellowship's final release, in Milestone 4.
 
