@@ -8,6 +8,8 @@ l2c:
 ---
 import { Aside } from '@astrojs/starlight/components';
 import RunStep from '../../components/RunStep.astro';
+import SchedulerComparison from '../../components/SchedulerComparison.astro';
+import { SCHEDULER_VALUES } from '../scheduler-comparisons';
 import { CURRENT_RECORD_PATH } from '../current-record';
 
 <article class="start-path" aria-label="Running the example, step by step">
@@ -148,22 +150,24 @@ Choose a folder your center's storage guide says you may write to. If the job's 
 
 ## Record your local values
 
-Write these down before you submit. The right-hand column says how to find each one. If a command prints nothing, ask your center's support.
+Write these down before you submit. If a command prints nothing, ask your center's support.
+
+First, the values the scheduler needs. Each scheduler's column says how to find the value there:
+
+<SchedulerComparison label="Scheduler values to record" taskHeading="Value" rows={SCHEDULER_VALUES} />
+
+The PBS commands for finding these values (`qstat -Q`, `qstat -Qf` and `pbsnodes -a`) and the PBS memory form come from the PBS Professional documentation and are Designed, not run: nobody has run them for this guide, and your center's PBS setup may differ. The PBS template itself is Tested on ALCF Polaris. To submit the example under PBS, see [Module 4: Submit under PBS](/guide/slurm-and-pbs-templates/#submit-under-pbs).
+
+Then the workflow's own values, which are the same under both schedulers:
 
 | Value | What it is | How to find it |
 |---|---|---|
-| Account or project | The name your center charges your jobs to (see [account](/about/glossary/#account)) | `sacctmgr show associations user=$USER format=Account,Partition`, or your center's account page. On PBS, your center's documentation says which account to use; you pass it with `qsub -A` |
-| Partition or queue | The group of nodes your job runs on (see [partition](/about/glossary/#partition)) | `sinfo -s` lists them; your center's guide says which ones you may use. On PBS, `qstat -Q` lists queues and `pbsnodes -a` lists nodes |
-| Wall time | The longest the job may run | The script asks for 10 minutes (`#SBATCH --time=00:10:00`). `scontrol show partition <name>` shows the partition's limit. On PBS, `qstat -Qf <queue>` shows the queue's limits |
-| CPUs and memory | What the job asks for on its one node | The script asks for 4 CPUs (`--cpus-per-task=4`) and sets no memory, so your partition's default applies. Add `#SBATCH --mem=` if your center requires it |
 | Apptainer module | How the compute nodes provide the runtime | `module spider apptainer`, or your center's software guide |
 | Scratch root (`BSSW_SCRATCH_ROOT`) | A private, job-scoped directory under which the job makes its `bssw-<job id>` run folder | Your center's storage guide. Set it explicitly; do not rely on the fallback to `/tmp` |
 | Image and input paths | Absolute paths to the image, the input, and the expected results | The files you prepare in the next two sections; "Submit the job" shows where they go |
 | Worker and task counts | How many workers run, and how many tasks they share | The defaults are 2 workers and 4 tasks (`WORKER_COUNT`, `TASK_COUNT`). `TASK_COUNT` must equal the number of tasks in `inputs/tasks.json` |
 | Readiness timeout | How long the gate waits for the coordinator | The default is 30 seconds (`READINESS_TIMEOUT`, 1 to 300) |
 | Tunnel or accelerator request | Needed only if you extend the example | Your center's documentation. The example uses neither |
-
-The PBS commands in this table come from the PBS Professional documentation and are Designed, not run: nobody has run them for this guide, and your center's PBS setup may differ. The PBS template itself is Tested on ALCF Polaris. To submit the example under PBS, see [Module 4: Submit under PBS](/guide/slurm-and-pbs-templates/#submit-under-pbs).
 
 ## Get the container image
 

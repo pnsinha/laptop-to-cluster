@@ -1,15 +1,15 @@
 ---
 /* One syntax cell of the "What varies by center" table: the form to write, how to find the value, and
-   a plain note. Backticks in a note mark a command, which is shown in code font. Commands get a line
-   break opportunity after each "=" and ",", so a long one wraps between its parts, not inside a word. */
+   a plain note. Backticks in a note mark a command, which is shown in code font. A command wraps only
+   between its parts (src/content/command-parts.ts), never inside a flag or a placeholder. */
+import { commandParts } from '../content/command-parts';
 import type { ClusterValue } from '../content/schema';
 
 interface Props { form: NonNullable<ClusterValue['both']> }
 const { form } = Astro.props;
 const noteParts = (form.note ?? '').split('`');
-const breakable = (command: string) => command.split(/(?<=[=,])/);
 ---
-{form.form && <code>{breakable(form.form).map((part, index) => <>{index > 0 && <wbr />}{part}</>)}</code>}
-{form.discover && <p class="vt__find">Find it: <code>{breakable(form.discover).map((part, index) => <>{index > 0 && <wbr />}{part}</>)}</code></p>}
+{form.form && <code>{commandParts(form.form).map((part, index) => <>{index > 0 && <wbr />}<span class="vt__part">{part}</span></>)}</code>}
+{form.discover && <p class="vt__find">Find it: <code>{commandParts(form.discover).map((part, index) => <>{index > 0 && <wbr />}<span class="vt__part">{part}</span></>)}</code></p>}
 {!form.discover && form.flag && <p class="vt__find">Find it: your center’s documentation.</p>}
 {form.note && <p class="vt__note">{noteParts.map((part, index) => (index % 2 === 1 ? <code>{part}</code> : part))}</p>}

@@ -58,7 +58,7 @@ describe('What varies by center table', () => {
         const header = /<th[^>]*class="vt__anvil"[^>]*>([\s\S]*?)<\/th>/.exec(block)![1];
         const system = SYSTEMS[record.environment.public_name as SystemName].where;
         expect(text(header)).toBe(`${system} From the test record`);
-        /* The header row is hidden below 60rem; a link in it would take keyboard focus out of sight. */
+        /* The header row is hidden while the table stacks; a link in it would take keyboard focus out of sight. */
         const thead = /<thead[\s\S]*?<\/thead>/.exec(block)![0];
         expect(thead).not.toMatch(/<a\b|tabindex/);
         const source = /<p class="vt__source">([\s\S]*?)<\/p>/.exec(block)![1];

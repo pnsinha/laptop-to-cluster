@@ -6,7 +6,9 @@ l2c:
   kindLine: "Module 4 · Hands-on · about 25 min"
   lede: "One example job, two schedulers: what stays the same between the Slurm and PBS versions, what changes and why, and how to submit the PBS one."
 ---
+import SchedulerComparison from '../../../components/SchedulerComparison.astro';
 import VariationTable from '../../../components/VariationTable.astro';
+import { SLURM_PBS_CROSSWALK } from '../../scheduler-comparisons';
 import { CURRENT_PBS_RECORD_ID, CURRENT_PBS_RECORD_PATH, CURRENT_RECORD_ID } from '../../current-record';
 
 <section class="module-overview" aria-labelledby="module-overview-heading">
@@ -64,20 +66,7 @@ The rest is the same as well: the checksum checks, the input check, the event re
 
 Each row shows how the example job does one thing under each scheduler. A directive is a line near the top of the script that the scheduler reads: `#SBATCH` for Slurm, `#PBS` for PBS. In both, an option on the submit command overrides the same directive in the file. The Slurm forms come from the Slurm manual pages, and the PBS forms from the PBS Professional 2022.1 guides; both are listed under Sources and scope.
 
-| Task | Slurm | PBS |
-|---|---|---|
-| Ask for one node and four CPUs | `#SBATCH --nodes=1`, `--ntasks=1` and `--cpus-per-task=4` | `#PBS -l select=1:ncpus=4`: one chunk (a set of resources taken from one host) with four CPUs |
-| Set the wall time | `#SBATCH --time=00:10:00` | `#PBS -l walltime=00:10:00` |
-| Name the account and the queue | `sbatch --account=<account> --partition=<partition>` | `qsub -A <account> -q <queue>` |
-| Pass settings to the job | `sbatch --export=ALL,NAME=value`. `ALL` is the default: your whole environment goes with the job | `qsub -v NAME=value` adds variables. `-V` sends your whole environment; by default only some of it goes with the job |
-| Read the job id | `SLURM_JOB_ID`, a number such as `1234` | `PBS_JOBID`, such as `1234.server`, or `1234[5].server` for one subjob of a job array (one submission that runs many copies of a job) |
-| Find the folder you submitted from | `SLURM_SUBMIT_DIR` | `PBS_O_WORKDIR`. The script itself starts in your home folder |
-| Get job scratch | Depends on the center. The template uses `BSSW_SCRATCH_ROOT`, then `SLURM_TMPDIR` if your center sets it, then `TMPDIR`, then `/tmp` | PBS Professional makes a temporary folder for each job, sets `TMPDIR` to it and deletes it when the job finishes. The template uses `BSSW_SCRATCH_ROOT`, then `TMPDIR`, then `/tmp` |
-| Start each service | A [job step](/about/glossary/#job-step): `srun --exclusive --nodes=1 --ntasks=1 --cpus-per-task=1`, which gives the step one CPU of its own | An ordinary background process (`apptainer exec ... &`). All the services share the job's CPUs |
-| Collect the output | `slurm-<job id>.out` in the folder you submitted from (`--output=slurm-%j.out`) | `-j oe` joins output and error into one file. When the job finishes, PBS copies `bssw-baseline.o<number>` to the folder you submitted from |
-| Check status | `squeue --me` while it waits or runs; `sacct -j <job id> --format=JobID,State,ExitCode` afterwards | `qstat <job id>` while it waits or runs; `qstat -x -f <job id>` afterwards, if your center keeps job history. A finished job shows `job_state = F` and its `Exit_status` |
-| Cancel | `scancel <job id>` | `qdel <job id>` |
-| Stop at the wall-time limit | Each task of each job step gets SIGTERM (a request to stop, which the script catches to clean up), then SIGKILL (an immediate stop that cannot be caught) after `KillWait`, a center setting that is 30 seconds by default. `--signal` can ask for a warning first; by default there is none | Every process in the job gets SIGTERM, unless the center runs its own termination script. The script keeps running and cleans up; SIGKILL follows once the queue's `kill_delay` has passed, 10 seconds by default. PBS can notice the limit a minute or two late. By default there is no warning signal |
+<SchedulerComparison label="Slurm-to-PBS crosswalk" rows={SLURM_PBS_CROSSWALK} />
 
 ## Walk through the PBS template
 
