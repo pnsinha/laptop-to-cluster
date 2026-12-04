@@ -27,7 +27,7 @@ const MARKS: Partial<Record<StepNumber, 'gate' | 'verify'>> = { 3: 'gate', 5: 'v
 ---
 <div class="not-content"><figure class="timeline" aria-labelledby="timeline-title">
   <figcaption id="timeline-title" class="timeline__title">{title ?? 'One allocation, start to finish'}</figcaption>
-  <ol class="timeline__steps">
+  <ol class="timeline__steps" role="list">
     {TIMELINE_STEPS.map(({ n, label, caption }) => (
       <li class="timeline__step" data-step={n} aria-current={n === highlight ? 'step' : undefined}><span class="timeline__num">Step {n}</span> <strong>{label}</strong> <span class="timeline__caption">{caption}</span><span class="timeline__bars" aria-hidden="true">{LANE_ORDER.map((lane) => (<span class="timeline__lane" data-lane={lane} data-span={LANES[n][lane] ?? 'none'}>{lane === 'checks' && MARKS[n] === 'gate' && <span class="timeline__mark timeline__mark--gate">◆</span>}{lane === 'checks' && MARKS[n] === 'verify' && <span class="timeline__mark timeline__mark--verify"></span>}</span>))}</span></li>
     ))}

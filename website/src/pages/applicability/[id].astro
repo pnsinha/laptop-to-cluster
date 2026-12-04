@@ -57,7 +57,7 @@ const frontmatter = {
 ---
 <StarlightPage {frontmatter} {headings}>
   {record.superseded_by && <p class="notice" role="note"><strong>Superseded:</strong> a newer test record replaces this one. See <a href={`/applicability/${record.superseded_by}/`}>{record.superseded_by}</a>.</p>}
-  <section class="applicability-record" data-source-id={record.id} aria-labelledby="tested-configuration">
+  <section class="applicability-record" data-source-id={record.id}>
     {plainRows.length > 0 && <>
       <h2 id="plain-language">What this means for you</h2>
       <dl class="evidence-rows">{plainRows.map((row) => <div class="evidence-row"><dt>{row.label}</dt><dd><ul>{row.items.map((item) => <li>{item}</li>)}</ul></dd></div>)}</dl>

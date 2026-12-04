@@ -48,7 +48,7 @@ const SEE: Record<ClusterValue['why']['href'], string> = {
 ---
 <div class="vt not-content" data-source-id={record.id} data-pbs-source-id={pbs?.id}>
   <p class="vt__source">{where} column: from the <a href={`/applicability/${record.id}/`}>test record</a>, {formatMonthYear(record.validation_date)}.{pbs && <> {pbsWhere} column: from the <a href={`/applicability/${pbs.id}/`}>PBS test record</a>, {formatMonthYear(pbs.validation_date)}.</>}</p>
-  <table role="table" aria-label="What varies by center">
+  <table aria-label="What varies by center">
     <thead role="rowgroup">
       <tr role="row">
         <th role="columnheader" scope="col">Value</th>

@@ -8,6 +8,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 const longDate = (iso: string) => new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(new Date(`${iso}T00:00:00`));
 const listed = [...talks].sort((a, b) => b.event_date.localeCompare(a.event_date) || a.id.localeCompare(b.id));
 ---
+{listed.length > 0 && (
 <ul class="talks not-content" role="list">
   {listed.map((talk) => (
     <li class="talk" id={talk.id}>
@@ -22,3 +23,4 @@ const listed = [...talks].sort((a, b) => b.event_date.localeCompare(a.event_date
     </li>
   ))}
 </ul>
+)}

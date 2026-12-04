@@ -443,6 +443,8 @@
    below Starlight's layer, so every Starlight and site rule that sets a link colour still wins. */
 @layer l2c-base {
   :where(a:any-link) { color: var(--sl-color-text-accent); }
+  /* No double-tap zoom delay on controls. */
+  :where(a, button, summary, label, input, select, textarea) { touch-action: manipulation; }
 }
 
 /* ==== starlight-theme ==== */
@@ -953,7 +955,7 @@
   .record-summary__scope { margin: var(--space-3) 0 0; padding-inline-start: 1.125rem; }
   .record-summary__scope li + li { margin-block-start: var(--space-1); }
   .record-summary > p:last-child { margin: var(--space-3) 0 0; }
-  .record-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); column-gap: var(--space-8); row-gap: 0; margin: 0; }
+  .record-grid { font-variant-numeric: tabular-nums; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); column-gap: var(--space-8); row-gap: 0; margin: 0; }
   .record-grid > div { padding-block: var(--space-3); border-block-start: var(--border-thin) solid var(--rule); }
   .record-grid dt { font-weight: var(--weight-semibold); }
   .record-grid dd { margin: var(--flow-tight) 0 0; padding: 0; }
@@ -1024,6 +1026,10 @@
   .sl-markdown-content .code-copy > pre { margin-block-start: 0; }
   .code-copy__button { min-block-size: 1.75rem; min-inline-size: 4.5rem; padding: 0 var(--space-3); color: var(--text); font-family: var(--font-body); font-size: var(--text-label); font-weight: var(--weight-regular); line-height: 1; background: var(--surface); border: var(--border-thin) solid var(--border); border-radius: var(--radius-small); cursor: pointer; }
   .code-copy__button:hover { border-color: var(--text); }
+  /* Hit areas of at least 44 by 44px for the small controls, drawn by a transparent box centred on each,
+     so every control keeps its visual size: the Copy buttons, the theme toggle and the GitHub link. */
+  .code-copy__button, .theme-toggle, .social-icons a { position: relative; }
+  .code-copy__button::after, .theme-toggle::after, .social-icons a::after { content: ""; position: absolute; inset-block-start: 50%; inset-inline-start: 50%; inline-size: max(100%, 2.75rem); block-size: max(100%, 2.75rem); translate: -50% -50%; }
   .code-copy__status { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .hash, .integrity { overflow-wrap: anywhere; word-break: break-word; }
   .astro-code { color: var(--shiki-light); background-color: var(--surface); }
