@@ -8,11 +8,7 @@ l2c:
 ---
 <section class="module-overview" aria-labelledby="module-overview-heading">
 
-## In this module {#module-overview-heading}
-
-- Decide whether your stack suits a one-allocation pattern, and list what each service needs.
-- Map each Compose construct to its cluster form, and tell the Tested rows from the Designed, not run rows.
-- Know which files of the example job you keep and which you replace to run your own services.
+## Before you start {#module-overview-heading}
 
 <h3>Prerequisites</h3>
 
