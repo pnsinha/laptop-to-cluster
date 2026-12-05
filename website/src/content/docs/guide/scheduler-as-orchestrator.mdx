@@ -29,9 +29,14 @@ On a laptop, one Compose file describes the whole stack. This simplified sketch 
 services:
   coordinator:
     build: .
-    command: python3 /opt/bssw/bin/coordinator.py --input /in/tasks.json --results /work/results.json --endpoint-file /work/endpoint.json
+    command: >-
+      python3 /opt/bssw/bin/coordinator.py --input /in/tasks.json
+      --results /work/results.json --endpoint-file /work/endpoint.json
     healthcheck:
-      test: ["CMD", "python3", "-c", "import json, urllib.request as u; e = json.load(open('/work/endpoint.json'))['endpoint']; assert json.load(u.urlopen(e + '/health', timeout=1)) == {'status': 'ready', 'schemaVersion': 1, 'taskCount': 4}"]
+      test: ["CMD", "python3", "-c", "import json, urllib.request as u;
+        e = json.load(open('/work/endpoint.json'))['endpoint'];
+        assert json.load(u.urlopen(e + '/health', timeout=1))
+        == {'status': 'ready', 'schemaVersion': 1, 'taskCount': 4}"]
       retries: 30
     volumes: [work:/work, ./inputs:/in:ro]
   worker:
@@ -51,13 +56,6 @@ volumes:
 
 A shared cluster runs no Docker daemon and gives you no administrator rights, so `docker compose up` does not work there. Instead you ask a [batch scheduler](/about/glossary/#batch-scheduler) for an [allocation](/about/glossary/#allocation): a share of one machine for a fixed time. One launch script then does inside it what Compose did on your laptop. The script moves through six steps: get the allocation, start the coordinator, pass the readiness gate, run the workers, verify the results, and clean up.
 
-Four ideas change meaning along the way:
-
-- A Compose service becomes <a class="c-step" href="/about/glossary/#job-step">a program the scheduler launches and tracks inside your allocation (job step)</a>.
-- `depends_on` plus a health check becomes <a class="c-gate" href="/about/glossary/#readiness-gate">a check that the coordinator can really serve before any worker starts (readiness gate)</a>.
-- A named volume becomes <a class="c-scratch" href="/about/glossary/#job-scoped-scratch">temporary job storage (job-scoped scratch)</a>.
-- A published port becomes <a class="c-net" href="/about/glossary/#loopback">local-only access (loopback)</a>. Reaching the service from outside the node needs a path your center approves, such as an [SSH tunnel](/about/glossary/#ssh-tunnel).
-
 Two checks guard the run, and they answer different questions. The readiness gate asks whether the coordinator can serve. It belongs to the pattern, so you keep it and change only what "ready" means for your service. Verification asks whether the application's results are correct. Only your application can say, so you replace it with your own check.
 
 <Diagrams name="readiness-sequence" />
@@ -68,12 +66,14 @@ Two checks guard the run, and they answer different questions. The readiness gat
 
 | Compose concept | On the cluster | Decision to make |
 |---|---|---|
-| service | <span class="c-step">job step</span>: a tracked program inside one allocation | Which process coordinates, and which processes are workers? |
+| service | <a class="c-step" href="/about/glossary/#job-step">job step</a>: a tracked program inside one allocation | Which process coordinates, and which processes are workers? |
 | image or build | an immutable image launched by a [rootless runtime](/about/glossary/#rootless-runtime) | Who builds and approves the image? |
-| dependency or health check | <span class="c-gate">readiness gate</span>: a bounded check for the exact right answer ([semantic readiness](/about/glossary/#semantic-readiness)) | What response proves the coordinator is ready? |
-| volume | <span class="c-scratch">job-scoped scratch</span> or an approved storage bind | Which state is temporary, and which must persist? |
-| port | <span class="c-net">loopback</span> or a center-approved access path | Who needs access, and what does policy permit? |
+| dependency or health check | <a class="c-gate" href="/about/glossary/#readiness-gate">readiness gate</a>: a bounded check for the exact right answer | What response proves the coordinator is ready? |
+| volume | <a class="c-scratch" href="/about/glossary/#job-scoped-scratch">job-scoped scratch</a> or an approved storage bind | Which state is temporary, and which must persist? |
+| port | <a class="c-net" href="/about/glossary/#loopback">loopback</a> or a center-approved access path | Who needs access, and what does policy permit? |
 | device request | a scheduler request for CPU, memory, wall time, or accelerators. For this workflow, an accelerator request is **Designed, not run**; the example asks only for CPUs and wall time on one node. | Which resources must be requested before launch? |
+
+Reaching the service from outside the node needs a path your center approves, such as an [SSH tunnel](/about/glossary/#ssh-tunnel).
 
 <Diagrams name="compose-to-hpc" />
 
