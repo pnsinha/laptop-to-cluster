@@ -248,9 +248,13 @@ If `qdel` or the wall-time limit stops the job, the script prints [BSSW-CLEANUP-
 
 ## What varies by center
 
-Check each of these with your center before you submit, under Slurm or PBS.
+The pattern is the same at every center; these values are not. The table gives each one in Slurm and PBS Professional (PBS Pro) syntax, from each scheduler's documentation, with how to find yours and why it varies. Its columns are syntax references, not test results.
 
-- **Extra resource lines.** Some centers require lines the template does not have, such as a memory request or a request for the file systems the job uses. Pass them to `qsub` as well.
+<VariationTable view="syntax" current="/guide/slurm-and-pbs-templates/" />
+
+Check these with your center as well:
+
+- **Extra resource lines.** Some centers require lines the template does not have, such as a memory request or a request for the file systems the job uses. Pass them to `sbatch` or `qsub` as well.
 - **Resource syntax.** The template uses the PBS Professional `select` form. Other members of the PBS family may write resource requests differently; your center's job-script guide shows its form.
 - **CPU and memory limits.** The job needs one CPU for the coordinator and one for each worker, so ask for at least `WORKER_COUNT` + 1: `--cpus-per-task` under Slurm, `ncpus` under PBS. A center can set PBS to end a job whose processes use more CPUs or memory than it asked for.
 - **Exclusive single-task job steps (Slurm).** Some centers restrict them. A rejected `srun` step is the symptom.
@@ -260,9 +264,11 @@ Check each of these with your center before you submit, under Slurm or PBS.
 - **Job history.** Whether `qstat -x` still shows a finished job, and for how long, is a center setting. It is off by default.
 - **Epilogue output.** Some centers add a job summary to the end of the output file. Then the completion line is the last line the script printed, not the last line of the file.
 
-The table gives each value in Slurm and PBS Pro syntax, how to find it, and what the test records say for Purdue Anvil (Slurm) and ALCF Polaris (PBS). The Slurm and PBS Pro columns are syntax references, not test results.
+### What the test records found {#what-the-test-records-found}
 
-<VariationTable record={CURRENT_RECORD_ID} pbsRecord={CURRENT_PBS_RECORD_ID} current="/guide/slurm-and-pbs-templates/" />
+The test records say this about the same values, in their own words, for Purdue Anvil (Slurm) and ALCF Polaris (PBS). A value neither record mentions is left out.
+
+<VariationTable view="records" record={CURRENT_RECORD_ID} pbsRecord={CURRENT_PBS_RECORD_ID} />
 
 ## Key points
 

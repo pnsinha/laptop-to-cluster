@@ -1,43 +1,24 @@
 ---
-/* "What varies by center": one row per value, read from src/content/cluster-values.yml. The Slurm and
-   PBS Pro columns are syntax references taken from the public scheduler documentation; they carry no
-   status, and a value that is not scheduler syntax shows once, across both. The test-record column is
-   read only from the record: a visible line above the table names the system and links the record,
-   with no status word (badges belong only on the home page, Module 2 and the milestone pages), and each
-   cell prints the record's own sentence or "Not recorded". The link sits outside the header row because
-   that row is hidden while the table stacks, where a link inside it would take keyboard focus out of sight.
-   Nothing here says where or when anything was tested by hand.
-   Each row's "Why it varies" sentence sits on a full-width line under it, tied to the row's header, so
-   the columns keep room for the commands. With `pbsRecord`, a second record column shows the PBS
-   template's test record the same way, from each row's pbs_from. */
+/* "What varies by center", as two tables read from src/content/cluster-values.yml, one row per value.
+   view="syntax": the Slurm and PBS Pro forms, taken from the public scheduler documentation, with each
+   row's "Why it varies" sentence on a full-width line under it, tied to the row's header. They carry no
+   status, and a value that is not scheduler syntax shows once, across both columns.
+   view="records": what the test records say about the same values, read only from the records: a
+   visible line above the table names each system and links its record, with no status word (badges
+   belong only on Module 2 and the milestone pages), and each cell prints the record's own sentence or
+   "Not recorded". A value neither record mentions is left out. The links sit outside the header row
+   because that row is hidden while the table stacks, where a link inside it would take keyboard focus
+   out of sight. Nothing here says where or when anything was tested by hand. */
 import { getCollection, getEntry } from 'astro:content';
 import VariationCell from './VariationCell.astro';
 import { environmentWhere, formatMonthYear, recordItem } from '../content/evidence';
 import type { ClusterValue } from '../content/schema';
 
-interface Props {
-  record: string;
-  /** The PBS template's test record, shown as a second record column. */
-  pbsRecord?: string;
-  /** The page this table sits on, so a row never links to its own page. */
-  current: string;
-}
-const { record: id, pbsRecord: pbsId, current } = Astro.props;
-const load = async (recordId: string) => {
-  const entry = await getEntry('applicability', recordId);
-  if (!entry) throw new Error(`VariationTable: no test record ${recordId}`);
-  return entry.data;
-};
-const record = await load(id);
-const pbs = pbsId ? await load(pbsId) : undefined;
-const where = environmentWhere(record);
-const pbsWhere = pbs ? environmentWhere(pbs) : '';
+type Props =
+  | { view: 'syntax'; /** The page this table sits on, so a row never links to its own page. */ current: string }
+  | { view: 'records'; /** The Slurm template's test record. */ record: string; /** The PBS template's test record. */ pbsRecord: string };
+const props = Astro.props;
 const rows = (await getCollection('clusterValues')).map(({ data }) => data).sort((a, b) => a.order - b.order);
-const itemsFrom = (source: typeof record, refs: string[]) => refs.map((ref) => {
-  const value = recordItem(source, ref);
-  if (value === undefined) throw new Error(`VariationTable: record ${source.id} has no ${ref}`);
-  return value;
-});
 /* Each "Why it varies" link names the section it opens. */
 const SEE: Record<ClusterValue['why']['href'], string> = {
   '/start/#record-your-local-values': 'Record your local values',
@@ -45,53 +26,86 @@ const SEE: Record<ClusterValue['why']['href'], string> = {
   '/guide/slurm-and-pbs-templates/#what-varies-by-center': 'Module 4: what varies by center',
   '/adoption/evaluate/#assumptions-about-your-center': 'Evaluate: assumptions about your center',
 };
+const load = async (recordId: string) => {
+  const entry = await getEntry('applicability', recordId);
+  if (!entry) throw new Error(`VariationTable: no test record ${recordId}`);
+  return entry.data;
+};
+const records = props.view === 'records' ? { slurm: await load(props.record), pbs: await load(props.pbsRecord) } : undefined;
+const itemsFrom = (source: NonNullable<typeof records>['slurm'], refs: string[]) => refs.map((ref) => {
+  const value = recordItem(source, ref);
+  if (value === undefined) throw new Error(`VariationTable: record ${source.id} has no ${ref}`);
+  return value;
+});
+const where = records ? environmentWhere(records.slurm) : '';
+const pbsWhere = records ? environmentWhere(records.pbs) : '';
+const found = records ? rows.filter((row) => row.anvil_from.length || row.pbs_from.length) : [];
 ---
-<div class="vt not-content" data-source-id={record.id} data-pbs-source-id={pbs?.id}>
-  <p class="vt__source">{where} column: from the <a href={`/applicability/${record.id}/`}>test record</a>, {formatMonthYear(record.validation_date)}.{pbs && <> {pbsWhere} column: from the <a href={`/applicability/${pbs.id}/`}>PBS test record</a>, {formatMonthYear(pbs.validation_date)}.</>}</p>
-  <table aria-label="What varies by center">
-    <thead role="rowgroup">
-      <tr role="row">
-        <th role="columnheader" scope="col">Value</th>
-        <th role="columnheader" scope="col">Slurm <span class="vt__kind">Generic syntax reference</span></th>
-        <th role="columnheader" scope="col">PBS Pro <span class="vt__kind">Generic syntax reference</span></th>
-        <th role="columnheader" scope="col" class="vt__anvil">{where} <span class="vt__kind">From the test record</span></th>
-        {pbs && <th role="columnheader" scope="col" class="vt__pbs">{pbsWhere} <span class="vt__kind">From the PBS test record</span></th>}
-      </tr>
-    </thead>
-    <tbody role="rowgroup">
-      {rows.map((row) => {
-        const anvil = itemsFrom(record, row.anvil_from);
-        const pbsItems = pbs ? itemsFrom(pbs, row.pbs_from) : [];
-        const header = `vt-${row.id}`;
-        return (
-          <>
-            <tr role="row" data-row={row.id}>
-              <th role="rowheader" scope="row" id={header}>{row.label}</th>
-              {row.both ? (
-                <td role="cell" colspan="2" data-label="Slurm and PBS Pro (syntax)" class="vt__both"><VariationCell form={row.both} /></td>
-              ) : (
-                <>
-                  <td role="cell" data-label="Slurm (syntax)"><VariationCell form={row.slurm!} /></td>
-                  <td role="cell" data-label="PBS Pro (syntax)"><VariationCell form={row.pbs!} /></td>
-                </>
-              )}
-              <td role="cell" data-label={`${where} (test record)`} class="vt__anvil">
-                {anvil.length ? anvil.map((value) => <p>{value}</p>) : <p class="vt__none">Not recorded</p>}
-              </td>
-              {pbs && (
-                <td role="cell" data-label={`${pbsWhere} (PBS test record)`} class="vt__pbs">
-                  {pbsItems.length ? pbsItems.map((value) => <p>{value}</p>) : <p class="vt__none">Not recorded</p>}
+{props.view === 'syntax' ? (
+  <div class="vt vt--syntax not-content">
+    <table aria-label="What varies by center: Slurm and PBS Pro syntax">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col">Value</th>
+          <th role="columnheader" scope="col">Slurm</th>
+          <th role="columnheader" scope="col">PBS Pro</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {rows.map((row) => {
+          const header = `vt-${row.id}`;
+          return (
+            <>
+              <tr role="row" data-row={row.id}>
+                <th role="rowheader" scope="row" id={header}>{row.label}</th>
+                {row.both ? (
+                  <td role="cell" colspan="2" data-label="Slurm and PBS Pro" class="vt__both"><VariationCell form={row.both} /></td>
+                ) : (
+                  <>
+                    <td role="cell" data-label="Slurm"><VariationCell form={row.slurm!} /></td>
+                    <td role="cell" data-label="PBS Pro"><VariationCell form={row.pbs!} /></td>
+                  </>
+                )}
+              </tr>
+              <tr role="row" class="vt__why" data-why={row.id}>
+                <td role="cell" colspan="3" headers={header}>
+                  <p class="vt__why-text"><strong>Why it varies:</strong> {row.why.text}{!row.why.href.startsWith(props.current) && <> See <a href={row.why.href}>{SEE[row.why.href]}</a>.</>}</p>
                 </td>
-              )}
-            </tr>
-            <tr role="row" class="vt__why" data-why={row.id}>
-              <td role="cell" colspan={pbs ? 5 : 4} headers={header}>
-                <p class="vt__why-text"><strong>Why it varies:</strong> {row.why.text}{!row.why.href.startsWith(current) && <> See <a href={row.why.href}>{SEE[row.why.href]}</a>.</>}</p>
+              </tr>
+            </>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+) : (
+  <div class="vt vt--records not-content" data-source-id={records!.slurm.id} data-pbs-source-id={records!.pbs.id}>
+    <p class="vt__source">{where} column: from the <a href={`/applicability/${records!.slurm.id}/`}>test record</a>, {formatMonthYear(records!.slurm.validation_date)}. {pbsWhere} column: from the <a href={`/applicability/${records!.pbs.id}/`}>PBS test record</a>, {formatMonthYear(records!.pbs.validation_date)}.</p>
+    <table aria-label="What varies by center: what the test records found">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col">Value</th>
+          <th role="columnheader" scope="col" class="vt__anvil">{where} <span class="vt__kind">From the test record</span></th>
+          <th role="columnheader" scope="col" class="vt__pbs">{pbsWhere} <span class="vt__kind">From the PBS test record</span></th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {found.map((row) => {
+          const slurmItems = itemsFrom(records!.slurm, row.anvil_from);
+          const pbsItems = itemsFrom(records!.pbs, row.pbs_from);
+          return (
+            <tr role="row" data-row={row.id}>
+              <th role="rowheader" scope="row">{row.label}</th>
+              <td role="cell" data-label={`${where} (test record)`} class="vt__anvil">
+                {slurmItems.length ? slurmItems.map((value) => <p>{value}</p>) : <p class="vt__none">Not recorded</p>}
+              </td>
+              <td role="cell" data-label={`${pbsWhere} (PBS test record)`} class="vt__pbs">
+                {pbsItems.length ? pbsItems.map((value) => <p>{value}</p>) : <p class="vt__none">Not recorded</p>}
               </td>
             </tr>
-          </>
-        );
-      })}
-    </tbody>
-  </table>
-</div>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+)}
