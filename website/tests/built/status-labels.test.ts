@@ -6,7 +6,7 @@ import { pages } from './dist';
    definition from src/content/status-labels.ts, word for word, in the visible text of its main
    element. A colon may sit between the label and the definition. A page joins the check by adding
    its path to PAGES. */
-const PAGES = ['/', '/guide/tour/', '/about/cheat-sheet/', '/adoption/evaluate/', '/about/glossary/', '/guide/compose-to-hpc-translation/'];
+const PAGES = ['/guide/tour/', '/about/cheat-sheet/', '/adoption/evaluate/', '/about/glossary/', '/guide/compose-to-hpc-translation/'];
 
 /* Visible text: a tag that starts a block reads as a space, an inline tag (strong, a, code) as
    nothing, so "<strong>Tested</strong>: it ran" reads "Tested: it ran". Entities are decoded. */
@@ -38,13 +38,7 @@ describe('status labels', () => {
     });
   }
 
-  it('have a key on the home page that is the three definitions and nothing else, outside every disclosure', () => {
-    const home = html('/')!;
-    const key = /<ul class="status-key[^"]*"[^>]*>([\s\S]*?)<\/ul>/.exec(home);
-    expect(key, 'the status-label key').not.toBeNull();
-    expect(visible(key![1])).toBe(STATUS_LABELS.map(({ label, definition }) => `${label}: ${definition}`).join(' '));
-    expect([...key![1].matchAll(/<li><strong>([^<]+)<\/strong>/g)].map((match) => match[1])).toEqual(STATUS_LABELS.map(({ label }) => label));
-    const before = home.slice(0, key!.index);
-    expect(before.split('<details').length, 'the key sits inside a disclosure').toBe(before.split('</details>').length);
+  it('have no key on the home page', () => {
+    expect(html('/')!).not.toMatch(/class="status-key/);
   });
 });

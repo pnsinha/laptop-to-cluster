@@ -30,7 +30,6 @@ import { LinkButton } from '@astrojs/starlight/components';
 import ConceptMap from '../../components/ConceptMap.astro';
 import Crosswalk from '../../components/Crosswalk.astro';
 import Doors from '../../components/Doors.astro';
-import StatusLabelKey from '../../components/StatusLabelKey.astro';
 import { CURRENT_RECORD_PATH } from '../current-record';
 
 <section class="home-doors" aria-labelledby="doors-title">
@@ -48,7 +47,6 @@ import { CURRENT_RECORD_PATH } from '../current-record';
 
 <ConceptMap title="The big idea">A scheduler (Slurm, at most centers) decides where and when your stack runs. Inside one <a href="/about/glossary/#allocation">allocation</a>, four familiar Compose ideas change meaning. Each keeps the same color and shape on every page of this site.</ConceptMap>
 
-<StatusLabelKey />
 
 <Crosswalk><a slot="record" href={CURRENT_RECORD_PATH}>Test record</a></Crosswalk>
 

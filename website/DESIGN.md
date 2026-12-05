@@ -7,7 +7,7 @@ The site is a plain [Starlight](https://starlight.astro.build) site. Starlight o
 | Concern | Where |
 | --- | --- |
 | Pages, one file each; the URL is the file path | `src/content/docs/**/*.md(x)` |
-| Home page (splash template: a two-sentence hero with one action and a smaller figure; the three doors right under it; the status labels further down; the talk and poster links at the end of "Ready to start?"; no Tested badge, author credit or facts line, since Parm's decision of Dec 4) | `src/content/docs/index.mdx` |
+| Home page (splash template: a two-sentence hero with one action and a smaller figure; the three doors right under it; the talk and poster links at the end of "Ready to start?"; no Tested badge, status-label key, author credit or facts line, since Parm's decisions of Dec 4) | `src/content/docs/index.mdx` |
 | Test record pages, one per record | `src/pages/applicability/[id].astro`, from `src/content/applicability/*.yml` |
 | Feed, URL manifest | `src/pages/feed.xml.ts` (items in `src/content/feed.yml`), `src/pages/url-manifest.json.ts` |
 | The current test record (id and page path), read by the Tested badges, the "Test record" links and the sidebar; pages citing a specific record keep its id | `src/content/current-record.ts` |
@@ -35,7 +35,6 @@ A heading keeps an anchor that predates its text with `## Text {#anchor}`. Use t
 | Component | Takes | Notes |
 | --- | --- | --- |
 | `TestedBadge` | `record` id, `variant` (`badge` or `summary`) | The only source of tested claims: "Tested" plus "Purdue Anvil · Oct 2026 · Test record" and the rows Tested, You need, Depends on your center, all read from the record (`src/content/evidence.ts`). Module 2 and the milestone pages carry it; the home page does not. |
-| `StatusLabelKey` | none | On the home page, after The big idea: the three status labels, each with its definition, from `src/content/status-labels.ts` ("Tested: it ran on a named cluster. …"). Vocabulary only, no system or date, outside every disclosure. |
 | `ImplementationReference` | heading and intro as children | The six excerpts from `src/content/implementation.ts`. Title (h3), source link and annotation stay visible; the code sits in a closed `<details>`, "Show the code (N lines)" plus a visually hidden ": title". The build fails if a `baseline.sbatch` excerpt is not the script's own lines. Ordinary Markdown code blocks stay visible. |
 | `Timeline` | `highlight` (step 1 to 6) | The six steps of one allocation, from `src/content/timeline.ts`. |
 | `Diagrams` | `name` | Inline SVG, text 14px in a 720-unit viewBox. |
