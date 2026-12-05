@@ -47,29 +47,30 @@ Then confirm these assumptions before you run the example:
 - **Storage:** a center-approved private, [job-scoped](/about/glossary/#job-scoped-scratch) path with room for the image, the run files, and the results.
 - **Runtime and image:** Apptainer is available on the compute nodes, and you can build or obtain the image (see "Get the container image").
 
-On a PBS cluster, follow this page through [Check the input](#check-the-input), then [submit under PBS](/guide/slurm-and-pbs-templates/#submit-under-pbs). The PBS template is Tested on ALCF Polaris ([test record](/applicability/m2-baseline-polaris-2026-12/)).
+On a PBS cluster, skip the quick start, which is for Slurm: follow the steps from [Get the code](#get-the-code) through [Check the input](#check-the-input), then [submit under PBS](/guide/slurm-and-pbs-templates/#submit-under-pbs). The PBS template is Tested on ALCF Polaris ([test record](/applicability/m2-baseline-polaris-2026-12/)).
 
 New to this guide? The [five-minute tour](/guide/tour/) says who it is for and what you need before you run anything. This page stays focused on running the example.
 
-## Quick start {#quick-start}
+## Quick start (Slurm) {#quick-start}
 
 <RunStep>
 
 <Fragment slot="before">
 
-You know your account, partition and a private scratch root (see [Record your local values](#record-your-local-values)), and your login node can build images with Apptainer. Replace `<account>`, `<partition>` and `<path>` with your values, leaving out `--account` or `--partition` if your center sets a default.
+For a Slurm cluster where you already know your values: an account and partition, a private scratch root folder that already exists ([Record your local values](#record-your-local-values) and [Check the prerequisites](#check-the-prerequisites) cover both), and a login node that can build images with Apptainer. Replace `<account>`, `<partition>` and `<path>` with your values, leaving out `--account` or `--partition` if your center sets a default.
 
 </Fragment>
 
-Four commands: get the code, build the image, check the input, submit the job.
+One command in four steps: get the code, build the image, check the input, submit the job. It stops at the first step that fails.
 
 <CommandLabel>On a login node</CommandLabel>
 
 ```sh
-git clone --branch @release https://github.com/hpc-native/laptop-to-cluster.git && cd laptop-to-cluster/workflows/baseline-slurm-apptainer
-container/acquire.sh
-(cd inputs && sha256sum -c tasks.json.sha256)
-sbatch --account=<account> --partition=<partition> \
+git clone --branch @release https://github.com/hpc-native/laptop-to-cluster.git &&
+  cd laptop-to-cluster/workflows/baseline-slurm-apptainer &&
+  container/acquire.sh &&
+  (cd inputs && sha256sum -c tasks.json.sha256) &&
+  sbatch --account=<account> --partition=<partition> \
   --export=ALL,BSSW_SCRATCH_ROOT=<path>,\
 IMAGE_PATH=$PWD/container/baseline.sif,\
 INPUT_PATH=$PWD/inputs/tasks.json,\
@@ -86,7 +87,7 @@ EXPECTED_PATH=$PWD/expected/results.json \
 
 <Fragment slot="fails">
 
-Take the steps below one at a time, starting with [Get the code](#get-the-code). Each says what success looks like and what to do if it fails.
+The command stops at the step that failed and says why. Continue from that step below, in the `laptop-to-cluster` folder if the clone worked: each step says what success looks like and what to do if it fails. If the image build fails, see [Get the container image](#get-the-container-image).
 
 </Fragment>
 
@@ -457,7 +458,8 @@ The example workflow has two published test records, each saying what ran, where
 <summary>Review source roles and citations</summary>
 <ul>
 <li data-authority="project-decision"><strong>Project decision:</strong> Prerequisite and adaptation sequence for the single-node baseline. <cite>Milestone 1 bounded workflow</cite></li>
-<li data-authority="project-decision"><strong>Why the October 2026 test applies to this release:</strong> the Slurm job in this release is identical to the tested v0.1.0 revision: <code>slurm/baseline.sbatch</code> and the files in <code>bin/</code>, <code>container/</code>, <code>inputs/</code> and <code>expected/</code> are unchanged. The PBS template <code>pbs/baseline.pbs</code> (Tested on ALCF Polaris), two PBS entries in <code>diagnostics.json</code> and an updated README came in v0.3.0; v0.3.1 changes no file in the workflow folder. On the Apptainer used for the <a href="/applicability/m2-baseline-anvil-2026-10/">October 2026 test</a>, this script could not build the image without extra privileges, and the test used the earlier build with the same digest. <cite>Release notes, v0.3.0 and v0.3.1</cite></li>
+<li data-authority="project-decision"><strong>Why the October 2026 test applies to this release:</strong> the Slurm job in this release is identical to the tested v0.1.0 revision: <code>slurm/baseline.sbatch</code> and the files in <code>bin/</code>, <code>container/</code>, <code>inputs/</code> and <code>expected/</code> are unchanged. The PBS template <code>pbs/baseline.pbs</code> (Tested on ALCF Polaris), two PBS entries in <code>diagnostics.json</code> and an updated README came in v0.3.0; v0.3.1 changes no file in the workflow folder. <cite>Release notes, v0.3.0 and v0.3.1</cite></li>
+<li data-authority="project-decision"><strong>Why the October 2026 test used an earlier image build:</strong> on the Apptainer used for the <a href="/applicability/m2-baseline-anvil-2026-10/">October 2026 test</a>, <code>container/acquire.sh</code> could not build the image without extra privileges, and the test used the earlier build with the same digest. <cite>Test record, Purdue Anvil, October 2026</cite></li>
 <li data-authority="official-docs"><strong>Slurm documentation:</strong> the job id <code>sbatch</code> prints, checking and cancelling jobs, the partition summary <code>sinfo -s</code> prints, and a shell in a job with <code>srun --pty</code>. <cite><a href="https://slurm.schedmd.com/sbatch.html">sbatch</a>, <a href="https://slurm.schedmd.com/squeue.html">squeue</a>, <a href="https://slurm.schedmd.com/sacct.html">sacct</a>, <a href="https://slurm.schedmd.com/scancel.html">scancel</a>, <a href="https://slurm.schedmd.com/sinfo.html">sinfo</a> and <a href="https://slurm.schedmd.com/srun.html">srun</a> manual pages</cite></li>
 </ul>
 <p>Documentation read on 2026-12-02 (sinfo and squeue on 2026-12-03). Project-adopted practices and project decisions are not BSSw Fellowship Program requirements.</p>

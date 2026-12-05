@@ -1,12 +1,13 @@
 ---
 /* One fact about a talk or poster, read from src/content/talks.yml, so a page never restates a
    title, venue, date or link by hand. `field`: "title", "venue", "location", "date" (2026-10-20),
-   "long-date" (October 20, 2026), "month" (October 2026), or "link": the entry's link whose label is
+   "long-date" (October 20, 2026), "day" (Tuesday, October 20, 2026), "month" (October 2026), or
+   "link": the entry's link whose label is
    `label`, around the slot's text, or around the DOI when the link is a doi.org address and the slot
    is empty. A missing entry, field or link fails the build. */
 import { getEntry } from 'astro:content';
 
-interface Props { id: string; field: 'title' | 'venue' | 'location' | 'date' | 'long-date' | 'month' | 'link'; label?: string }
+interface Props { id: string; field: 'title' | 'venue' | 'location' | 'date' | 'long-date' | 'day' | 'month' | 'link'; label?: string }
 const { id, field, label } = Astro.props;
 const entry = await getEntry('talks', id);
 if (!entry) throw new Error(`TalkFact: talks.yml has no entry ${id}`);
@@ -24,6 +25,7 @@ const value = {
   location: talk.location ?? '',
   date: talk.event_date,
   'long-date': format({ dateStyle: 'long' }),
+  day: format({ dateStyle: 'full' }),
   month: format({ month: 'long', year: 'numeric' }),
   link: '',
 }[field];

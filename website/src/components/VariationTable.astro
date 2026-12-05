@@ -47,8 +47,8 @@ const found = records ? rows.filter((row) => row.anvil_from.length || row.pbs_fr
       <thead role="rowgroup">
         <tr role="row">
           <th role="columnheader" scope="col">Value</th>
-          <th role="columnheader" scope="col">Slurm</th>
-          <th role="columnheader" scope="col">PBS Pro</th>
+          <th role="columnheader" scope="col">Slurm <span class="vt__kind">Generic syntax reference</span></th>
+          <th role="columnheader" scope="col">PBS Pro <span class="vt__kind">Generic syntax reference</span></th>
         </tr>
       </thead>
       <tbody role="rowgroup">
@@ -59,11 +59,11 @@ const found = records ? rows.filter((row) => row.anvil_from.length || row.pbs_fr
               <tr role="row" data-row={row.id}>
                 <th role="rowheader" scope="row" id={header}>{row.label}</th>
                 {row.both ? (
-                  <td role="cell" colspan="2" data-label="Slurm and PBS Pro" class="vt__both"><VariationCell form={row.both} /></td>
+                  <td role="cell" colspan="2" data-label="Slurm and PBS Pro (syntax)" class="vt__both"><VariationCell form={row.both} /></td>
                 ) : (
                   <>
-                    <td role="cell" data-label="Slurm"><VariationCell form={row.slurm!} /></td>
-                    <td role="cell" data-label="PBS Pro"><VariationCell form={row.pbs!} /></td>
+                    <td role="cell" data-label="Slurm (syntax)"><VariationCell form={row.slurm!} /></td>
+                    <td role="cell" data-label="PBS Pro (syntax)"><VariationCell form={row.pbs!} /></td>
                   </>
                 )}
               </tr>

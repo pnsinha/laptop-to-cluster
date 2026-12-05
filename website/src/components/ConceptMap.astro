@@ -11,11 +11,11 @@ const { title } = Astro.props;
   <h2 id="big-idea-title">{title}</h2>
   <p class="concepts__intro"><slot /></p>
   <ol class="concepts__rows" role="list">
-    {CONCEPTS.map(({ key, label, was, note }, index) => (
+    {CONCEPTS.map(({ key, label, was, note, article }, index) => (
       <li class="concept" data-concept={key}>
         <p class="concept__n" aria-hidden="true">{String(index + 1).padStart(2, '0')}</p>
         <div class="concept__to">
-          <p class="concept__map"><span class="concept__was">{was}</span> <span class="concept__becomes">becomes</span> <span class={`concept__term c-${key}`}>{label}</span></p>
+          <p class="concept__map"><span class="concept__was">{was}</span> <span class="concept__becomes">becomes</span> {article && <>{article} </>}<span class={`concept__term c-${key}`}>{label.toLowerCase()}</span></p>
           <p class="concept__note" set:html={note} />
         </div>
       </li>

@@ -2,7 +2,8 @@
 # the public Slurm and PBS Pro documentation; a value that is not scheduler syntax has one form under
 # `both`. Test-record cells are never written here: anvil_from points at items in the Slurm test record
 # (Purdue Anvil) and pbs_from at items in the PBS one (ALCF Polaris), and the page prints the record's
-# own words. A row with no pointer shows "Not recorded". script says how
+# own words. A row with no pointer for one record shows "Not recorded" in that record's column, and a
+# value neither record mentions is left out of the test-record table. script says how
 # the unchanged slurm/baseline.sbatch and pbs/baseline.pbs treat the value; the unit test checks it
 # against both scripts. In a note, backticks mark a command.
 - id: account

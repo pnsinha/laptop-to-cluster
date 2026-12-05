@@ -12,13 +12,15 @@ const talk = (id: string) => talks.find((entry) => entry.id === id)!;
 const source = (path: string) => readFileSync(new URL(`../../src/content/docs/${path}`, import.meta.url), 'utf8');
 const main = (path: string) => /<main\b[\s\S]*<\/main>/.exec(pages.find((page) => page.path === path)!.html)![0];
 const external = (entry: Talk) => entry.links.map(({ href }) => href).filter((href) => href.startsWith('https://'));
+/* A date as the pages write it: 2026-11-17, November 17, 2026. */
+const dates = (entry: Talk) => [entry.event_date, new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${entry.event_date}T00:00:00Z`))];
 
 describe('talk facts', () => {
   it('are not written into the Milestone 2 or SC26 page sources', () => {
     for (const path of ['milestones/2.mdx', 'events/sc26-2026.mdx']) {
       const page = source(path);
       for (const entry of talks) {
-        expect(page, `${path} ${entry.id}`).not.toContain(entry.event_date);
+        for (const date of dates(entry)) expect(page, `${path} ${entry.id}`).not.toContain(date);
         for (const href of external(entry)) expect(page, `${path} ${href}`).not.toContain(href);
       }
       expect(page, path).not.toContain(talk('sc26-research-poster').title);
@@ -37,6 +39,7 @@ describe('talk facts', () => {
     const page = main('/events/sc26-2026/');
     expect(text(page)).toContain(`Poster: ${poster.title}`);
     expect(text(page)).toContain(`Venue: ${poster.venue}, ${poster.location}, November 2026. Presented November 17, 2026.`);
+    expect(text(page)).toContain(`Posters Display, Tuesday, November 17, 2026, ${poster.location}`);
     for (const href of external(poster)) expect(page).toContain(`href="${href}"`);
   });
 });

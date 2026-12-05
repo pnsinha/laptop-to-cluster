@@ -53,6 +53,10 @@ describe('What varies by center tables', () => {
         expect(text(why), row.id).toContain(text(`Why it varies: ${row.why.text}`));
       }
     });
+    it('labels its scheduler columns, headers and stacked cells alike, as syntax references', () => {
+      expect(text(block).match(/Generic syntax reference/g)).toHaveLength(2);
+      for (const label of ['Slurm (syntax)', 'PBS Pro (syntax)', 'Slurm and PBS Pro (syntax)']) expect(block).toContain(`data-label="${label}"`);
+    });
     it('carries no evidence badge, no status word and no test-record cell', () => {
       expect(block).not.toContain('evidence-badge');
       expect(text(block)).not.toMatch(STATUS);
