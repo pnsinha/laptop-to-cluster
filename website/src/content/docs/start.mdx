@@ -44,7 +44,7 @@ Then confirm these assumptions before you run the example:
 
 - **Account and access:** you have Slurm access, an account, and permission to request one node with four CPUs for 10 minutes.
 - **Security and network:** the workers reach the coordinator over [loopback](/about/glossary/#loopback), inside one node. The job needs no root access, privileged daemon or inbound public port. If you are not sure your center allows loopback connections on compute nodes, ask its support.
-- **Storage:** a center-approved private, [job-scoped](/about/glossary/#job-scoped-scratch) path with room for the image, the run files, and the results.
+- **Storage:** a center-approved private folder that outlives the job, with room for the image, the run files and the results. The job makes its own [job-scoped](/about/glossary/#job-scoped-scratch) run folder inside it.
 - **Runtime and image:** Apptainer is available on the compute nodes, and you can build or obtain the image (see "Get the container image").
 
 On a PBS cluster, skip the quick start, which is for Slurm: follow the steps from [Get the code](#get-the-code) through [Check the input](#check-the-input), then [submit under PBS](/guide/slurm-and-pbs-templates/#submit-under-pbs). The PBS template is Tested on ALCF Polaris ([test record](/applicability/m2-baseline-polaris-2026-12/)).
@@ -57,7 +57,7 @@ New to this guide? The [five-minute tour](/guide/tour/) says who it is for and w
 
 <Fragment slot="before">
 
-For a Slurm cluster where you already know your values: an account and partition, a private scratch root folder that already exists ([Record your local values](#record-your-local-values) and [Check the prerequisites](#check-the-prerequisites) cover both), and a login node that can build images with Apptainer. Replace `<account>`, `<partition>` and `<path>` with your values, leaving out `--account` or `--partition` if your center sets a default.
+For a Slurm cluster where you already know your values: an account and partition, a private scratch root folder that already exists ([Record your local values](#record-your-local-values) and [Check the prerequisites](#check-the-prerequisites) cover both), and a login node that can build images with Apptainer and `python3`. Replace `<account>`, `<partition>` and `<path>` with your values, leaving out `--account` or `--partition` if your center sets a default.
 
 </Fragment>
 
@@ -227,7 +227,7 @@ Choose a folder your center's storage guide says you may write to. If the job's 
 
 <Fragment slot="before">
 
-Run it where your center allows image builds: the script needs Apptainer and network access to the registry.
+Run it where your center allows image builds: the script needs Apptainer, `python3` and network access to the registry.
 
 </Fragment>
 
