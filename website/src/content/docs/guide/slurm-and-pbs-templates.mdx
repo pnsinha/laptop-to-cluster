@@ -40,7 +40,7 @@ The example job from [Module 2](/guide/baseline-single-node-pattern/) is a launc
 
 Two scripts keep that contract. `slurm/baseline.sbatch` is for Slurm. `pbs/baseline.pbs` is for PBS, a family of [batch schedulers](/about/glossary/#batch-scheduler) that includes PBS Professional (PBS Pro) and OpenPBS. Only the lines that talk to the scheduler differ.
 
-**Status.** The Slurm template is Tested: it ran on Purdue Anvil in October 2026, and the [test record](/applicability/m2-baseline-anvil-2026-10/) says what ran and what it checked. The PBS template is Tested: it ran on ALCF Polaris in December 2026, and its [test record](/applicability/m2-baseline-polaris-2026-12/) says the same. [What was tested](#what-was-tested) gives the details.
+<span id="what-was-tested"></span>**Status.** The Slurm template is Tested on Purdue Anvil ([test record](/applicability/m2-baseline-anvil-2026-10/)), and the PBS template is Tested on ALCF Polaris ([test record](/applicability/m2-baseline-polaris-2026-12/)). [What was tested where](/adoption/evaluate/#not-tested) covers the rest, and the [glossary](/about/glossary/#evidence-vocabulary) defines the labels.
 
 ## What stays the same
 
@@ -265,16 +265,6 @@ Check each of these with your center before you submit, under Slurm or PBS.
 The table gives each value in Slurm and PBS Pro syntax, how to find it, and what the test records say for Purdue Anvil (Slurm) and ALCF Polaris (PBS). The Slurm and PBS Pro columns are syntax references, not test results.
 
 <VariationTable record={CURRENT_RECORD_ID} pbsRecord={CURRENT_PBS_RECORD_ID} current="/guide/slurm-and-pbs-templates/" />
-
-## What was tested {#what-was-tested}
-
-Pages on this site use three labels; the [glossary](/about/glossary/#evidence-vocabulary) defines them.
-
-- **The Slurm template is Tested.** It ran on Purdue Anvil in October 2026, unchanged since release v0.1.0. The [test record](/applicability/m2-baseline-anvil-2026-10/) gives the versions, the checks, and a second run made to fail on purpose at the readiness gate.
-- **The PBS template is Tested.** It ran on one ALCF Polaris node in the debug queue in December 2026, under PBS Professional 2026.1 and Apptainer 1.4.1. The [test record](/applicability/m2-baseline-polaris-2026-12/) gives the versions, the checks, and a second run made to fail on purpose at the readiness gate.
-- **Polaris did not build the image.** In December 2026 its compute nodes refused Apptainer `--fakeroot` builds, so the run used the image tested on Purdue Anvil, run without extra privileges. [Get the container image](/start/#get-the-container-image) covers building it elsewhere.
-- **The PBS template's other failure paths are Shim-tested.** Its logic ran off-cluster against a fake PBS job environment, a fake Apptainer and fake helper tools, with no `srun` or `scontrol` on the path, in the eight scenarios of the Slurm test fixture plus a missing and a malformed `PBS_JOBID` and an unknown workflow folder. These runs never start a container or a PBS server.
-- **The wall-time stop is Designed, not run** on a cluster. **The forced stop is Shim-tested**; on a cluster it is Designed, not run.
 
 ## Key points
 
