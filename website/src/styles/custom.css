@@ -973,6 +973,13 @@
   .pagination-links .link-title { font-size: var(--text-lede); }
   /* A compact pager: one row of plain links, no raised boxes, so the footer stays short. */
   .pagination-links { gap: var(--space-2) var(--space-4); }
+  /* Once the panel has room the pager keeps two columns, Previous on the left and Next on the right,
+     so a lone card (the tour has no Previous) takes half the width, as a pair does. */
+  @container (min-width: 36rem) {
+    .pagination-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pagination-links > [rel="prev"] { grid-column: 1; }
+    .pagination-links > [rel="next"] { grid-column: 2; }
+  }
   .pagination-links a { padding: var(--space-2) var(--space-3); box-shadow: none; }
   .talk__meta { margin: 0; color: var(--muted); }
   .talk__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: var(--space-3) 0 0; padding: 0; list-style: none; }

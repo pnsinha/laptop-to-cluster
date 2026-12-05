@@ -7,20 +7,19 @@
 import EditLink from '@astrojs/starlight/components/EditLink.astro';
 import LastUpdated from '@astrojs/starlight/components/LastUpdated.astro';
 import Pagination from '@astrojs/starlight/components/Pagination.astro';
-import { REPOSITORY_URL } from '../../content/repository.mjs';
 import { currentRelease } from '../../../plugins/release-refs.mjs';
 
 const release = currentRelease();
 /* Starlight's pager, only when the page has a previous or a next page (the home page and the test records have neither). */
 const { pagination } = Astro.locals.starlightRoute;
 const hasPager = Boolean(pagination.prev || pagination.next);
-/* Release notes are a section of the milestone page they belong to, with the release's id. */
+/* Release notes are a section of the milestone page they belong to, with the release's id. The
+   GitHub repository is not repeated here: the header links it on every page (and the menu on a phone). */
 const links = [
   { label: `Release ${release}`, href: `/milestones/2/#release-${release.replaceAll('.', '-')}` },
   { label: 'Report a problem', href: '/about/support/' },
   { label: 'Accessibility', href: '/about/accessibility/' },
   { label: 'Attribution and licenses', href: '/about/attribution/' },
-  { label: 'GitHub repository (external)', href: REPOSITORY_URL, external: true },
 ];
 ---
 <footer class="l2c-footer not-content">
@@ -28,7 +27,7 @@ const links = [
   <div class="l2c-site-info">
     <nav aria-label="Site information">
       <ul class="l2c-site-info__links">
-        {links.map((link) => <li><a href={link.href} rel={link.external ? 'external' : undefined}>{link.label}</a></li>)}
+        {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
       </ul>
     </nav>
     <div class="l2c-footer__line">
