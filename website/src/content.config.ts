@@ -7,7 +7,8 @@ import { applicabilityRecordSchema, clusterValueSchema, talkSchema } from './con
 
 /* Every page is a Starlight docs entry under src/content/docs/. Besides Starlight's own fields, a
    page may set a kind line above its title ("Module 4 · Hands-on · about 25 min") and a one-sentence
-   lede below it; the PageTitle override shows both. */
+   lede below it; the PageTitle override shows both, and shows the description when a page sets no
+   lede. Set a lede only when it should differ from the description. */
 const pageChromeSchema = z.object({
   l2c: z.object({
     kindLine: z.string().optional(),

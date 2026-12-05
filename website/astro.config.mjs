@@ -66,10 +66,9 @@ export default defineConfig({
       routeMiddleware: './src/route-middleware.ts',
       /* Groups follow the reading order: the learning path first, then what center staff need to
          decide (the evaluation guide and the test records), then what a reader needs mid-task, then
-         the milestones, then the project record. The pager follows this order; Troubleshooting sets
-         its own Previous so the learner's path runs from Evaluate and adopt, not from a test record. */
+         the project record, which holds the milestones. The pager follows this order; Troubleshooting
+         sets its own Previous so the learner's path runs from Evaluate and adopt, not from a test record. */
       sidebar: [
-        { label: 'Guide', link: '/resources/' },
         { label: 'Learning path', items: [
           /* Numbered as the pages call themselves ("Module 4"), so a reader sent to a module can find it; the pager shows the same labels. */
           'guide/tour',
@@ -90,12 +89,10 @@ export default defineConfig({
           { label: 'Cheat sheet', slug: 'about/cheat-sheet' },
           'about/glossary',
         ] },
-        { label: 'Milestones', items: [
-          { label: 'Milestone 1', slug: 'milestones/1' },
-          { label: 'Milestone 2', slug: 'milestones/2' },
-        ] },
         { label: 'Project', collapsed: true, items: [
           { label: 'About the project', slug: 'about/project' },
+          { label: 'Milestone 1', slug: 'milestones/1' },
+          { label: 'Milestone 2', slug: 'milestones/2' },
           { label: 'Talks & papers', slug: 'about/talks-and-papers' },
           { label: 'Attribution and licenses', slug: 'about/attribution' },
           { label: 'Accessibility', slug: 'about/accessibility' },

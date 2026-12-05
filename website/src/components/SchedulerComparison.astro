@@ -1,0 +1,70 @@
+---
+/* Slurm and PBS, task by task: one row per task, with the Slurm and PBS forms side by side when the
+   comparison has room, and the task over two labelled parts when it does not. A container query sets
+   the layout, so it follows the comparison's own width, not the window's. A command wraps only after a
+   space, "=" or ",", never inside a flag or a placeholder, so nothing scrolls sideways; a wrapped line
+   hangs under its first line. The narrow layout sets display: block on the table itself, and some
+   browsers (WebKit) then stop exposing it as a table, so the table, its rows and its cells carry
+   explicit roles; its column headers are read out in both layouts. In the task, the note and the
+   text under the task, `backticks` mark code and [text](href) marks a link
+   (src/content/scheduler-comparisons.ts). */
+import { commandParts } from '../content/command-parts';
+import type { SchedulerCell, SchedulerRow } from '../content/scheduler-comparisons';
+
+interface Props {
+  /** The table's accessible name. */
+  label: string;
+  rows: readonly SchedulerRow[];
+  /** The first column's heading. */
+  taskHeading?: string;
+}
+const { label, rows, taskHeading = 'Task' } = Astro.props;
+
+type Piece = { kind: 'text' | 'code'; text: string } | { kind: 'link'; text: string; href: string };
+const pieces = (text: string): Piece[] => {
+  const found: Piece[] = [];
+  const pattern = /`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
+  let last = 0;
+  for (const match of text.matchAll(pattern)) {
+    if (match.index > last) found.push({ kind: 'text', text: text.slice(last, match.index) });
+    found.push(match[1] !== undefined ? { kind: 'code', text: match[1] } : { kind: 'link', text: match[2], href: match[3] });
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) found.push({ kind: 'text', text: text.slice(last) });
+  return found;
+};
+const lines = (cell: SchedulerCell) => (cell.code === undefined ? [] : typeof cell.code === 'string' ? [cell.code] : [...cell.code]);
+const cells = (row: SchedulerRow) => [
+  { label: 'Slurm', cell: row.slurm },
+  { label: 'PBS', cell: row.pbs },
+];
+---
+<div class="sc not-content">
+  <table role="table" aria-label={label}>
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader" scope="col">{taskHeading}</th>
+        <th role="columnheader" scope="col">Slurm</th>
+        <th role="columnheader" scope="col">PBS</th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {rows.map((row) => (
+        <tr role="row">
+          <th role="rowheader" scope="row">
+            {pieces(row.task).map((piece) => (piece.kind === 'code' ? <code>{commandParts(piece.text).map((part, index) => <>{index > 0 && <wbr />}<span class="sc__part">{part}</span></>)}</code> : piece.kind === 'link' ? <a href={piece.href}>{piece.text}</a> : piece.text))}
+            {row.about && <span class="sc__about">{pieces(row.about).map((piece) => (piece.kind === 'code' ? <code>{commandParts(piece.text).map((part, index) => <>{index > 0 && <wbr />}<span class="sc__part">{part}</span></>)}</code> : piece.kind === 'link' ? <a href={piece.href}>{piece.text}</a> : piece.text))}</span>}
+          </th>
+          {cells(row).map(({ label: scheduler, cell }) => (
+            <td role="cell" data-label={scheduler}>
+              {lines(cell).length > 0 && (
+                <code class="sc__code">{lines(cell).map((line) => <span class="sc__line">{commandParts(line).map((part, index) => <>{index > 0 && <wbr />}<span class="sc__part">{part}</span></>)}</span>)}</code>
+              )}
+              {cell.note && <p class="sc__note">{pieces(cell.note).map((piece) => (piece.kind === 'code' ? <code>{commandParts(piece.text).map((part, index) => <>{index > 0 && <wbr />}<span class="sc__part">{part}</span></>)}</code> : piece.kind === 'link' ? <a href={piece.href}>{piece.text}</a> : piece.text))}</p>}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

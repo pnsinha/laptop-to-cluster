@@ -22,9 +22,8 @@ export const MODULE_2_PATH = '/guide/baseline-single-node-pattern/';
 export const recordPaths: readonly string[] = recordPages.map(({ path }) => path);
 
 export const accessibilityPages: readonly AccessibilityPageFixture[] = [
-  { path: '/', distRoute: '', kind: 'home', criticalOutsideDisclosure: ['Tested workflow scope'] },
-  { path: '/resources/', distRoute: 'resources', kind: 'resources' },
-  { path: '/start/', distRoute: 'start', kind: 'start', criticalOutsideDisclosure: ['Confirm these assumptions before you run anything', 'match the ID or symptom you see', 'report a workflow defect'] },
+  { path: '/', distRoute: '', kind: 'home', criticalOutsideDisclosure: ['Talk and poster links'] },
+  { path: '/start/', distRoute: 'start', kind: 'start', criticalOutsideDisclosure: ['confirm these assumptions before you run the example', 'match the ID or symptom you see', 'report a workflow defect'] },
   { path: '/guide/tour/', distRoute: 'guide/tour', kind: 'conceptual module' },
   { path: '/guide/scheduler-as-orchestrator/', distRoute: 'guide/scheduler-as-orchestrator', kind: 'conceptual module' },
   { path: MODULE_2_PATH, distRoute: 'guide/baseline-single-node-pattern', kind: 'runnable module', criticalOutsideDisclosure: ['Prerequisites', 'Tested workflow scope'] },
@@ -41,7 +40,7 @@ export const accessibilityPages: readonly AccessibilityPageFixture[] = [
   { path: '/about/project/', distRoute: 'about/project', kind: 'project' },
   { path: '/about/talks-and-papers/', distRoute: 'about/talks-and-papers', kind: 'talks' },
   { path: '/events/iguide-forum-2026/', distRoute: 'events/iguide-forum-2026', kind: 'event' },
-  { path: '/404', distRoute: '404', kind: 'not-found', criticalOutsideDisclosure: ['Home', 'Guide'] },
+  { path: '/404', distRoute: '404', kind: 'not-found', criticalOutsideDisclosure: ['Home', 'The five-minute tour'] },
 ] as const;
 
-export const requiredKinds = ['home', 'resources', 'start', 'conceptual module', 'runnable module', 'adoption', 'diagnostics index', 'applicability', 'milestone', 'attribution-and-licenses', 'accessibility', 'support', 'talks', 'glossary', 'project', 'event', 'not-found'] as const;
+export const requiredKinds = ['home', 'start', 'conceptual module', 'runnable module', 'adoption', 'diagnostics index', 'applicability', 'milestone', 'attribution-and-licenses', 'accessibility', 'support', 'talks', 'glossary', 'project', 'event', 'not-found'] as const;

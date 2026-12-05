@@ -1,38 +1,44 @@
 ---
-/* The page footer: Starlight's edit link, last updated and previous/next links, then the site
-   information links and the funding acknowledgment, all inside one footer element. The
-   acknowledgment is verbatim text from acknowledgment.ts; a built-site test checks it on every page.
+/* The page footer: Starlight's previous/next links, then the site information: the site links, and
+   one line with the funding note at its start and Starlight's edit link and last-updated date at its
+   end. The note links the full acknowledgment, which appears verbatim on the attribution page (from
+   acknowledgment.ts); a built-site test and the publication check hold both, and the link comes from
+   FUNDING_LINK, the address the publication check looks for.
    It also loads the Copy buttons for code blocks, since it is on every page. */
 import EditLink from '@astrojs/starlight/components/EditLink.astro';
 import LastUpdated from '@astrojs/starlight/components/LastUpdated.astro';
 import Pagination from '@astrojs/starlight/components/Pagination.astro';
-import { ACKNOWLEDGMENT_TEXT } from '../../content/acknowledgment';
-import { REPOSITORY_URL } from '../../content/repository.mjs';
 import { currentRelease } from '../../../plugins/release-refs.mjs';
+import { FUNDING_LINK } from '../../../scripts/publication.mjs';
 
 const release = currentRelease();
-/* Release notes are a section of the milestone page they belong to, with the release's id. */
+/* Starlight's pager, only when the page has a previous or a next page (the home page and the test records have neither). */
+const { pagination } = Astro.locals.starlightRoute;
+const hasPager = Boolean(pagination.prev || pagination.next);
+/* Release notes are a section of the milestone page they belong to, with the release's id. The
+   GitHub repository is not repeated here: the header links it on every page (and the menu on a phone). */
 const links = [
   { label: `Release ${release}`, href: `/milestones/2/#release-${release.replaceAll('.', '-')}` },
   { label: 'Report a problem', href: '/about/support/' },
   { label: 'Accessibility', href: '/about/accessibility/' },
   { label: 'Attribution and licenses', href: '/about/attribution/' },
-  { label: 'GitHub repository (external)', href: REPOSITORY_URL, external: true },
 ];
 ---
 <footer class="l2c-footer not-content">
-  <div class="l2c-footer__meta">
-    <EditLink />
-    <LastUpdated />
-  </div>
-  <Pagination />
+  {hasPager && <Pagination />}
   <div class="l2c-site-info">
     <nav aria-label="Site information">
       <ul class="l2c-site-info__links">
-        {links.map((link) => <li><a href={link.href} rel={link.external ? 'external' : undefined}>{link.label}</a></li>)}
+        {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
       </ul>
     </nav>
-    <p class="acknowledgment">{ACKNOWLEDGMENT_TEXT}</p>
+    <div class="l2c-footer__line">
+      <p class="l2c-footer__funding">This work was supported by a <a href={FUNDING_LINK}>Better Scientific Software Fellowship</a>.</p>
+      <div class="l2c-footer__meta">
+        <EditLink />
+        <LastUpdated />
+      </div>
+    </div>
   </div>
 </footer>
 <script>

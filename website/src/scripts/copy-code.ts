@@ -3,7 +3,9 @@
    sits in a bar above the block, outside the box that scrolls sideways, so it never scrolls away.
    It copies the block's text without a trailing newline, so the last pasted line waits for Enter.
    One shared status line tells screen readers what happened. Blocks inside .not-content
-   (the home-page crosswalk and the figures) have their own controls and get no button. */
+   (the home-page crosswalk and the figures) have their own controls and get no button. A block with
+   a CommandLabel just before it ("On a login node") takes that label into its bar, so the bar becomes
+   the block's header strip. */
 const blocks = [...document.querySelectorAll<HTMLPreElement>('.sl-markdown-content pre')].filter((pre) => !pre.closest('.not-content'));
 if (blocks.length && navigator.clipboard?.writeText) {
   const status = document.createElement('p');
@@ -15,8 +17,13 @@ if (blocks.length && navigator.clipboard?.writeText) {
     const wrap = document.createElement('div');
     wrap.className = 'code-copy';
     wrap.innerHTML = '<div class="code-copy__bar"><button type="button" class="code-copy__button">Copy</button></div>';
+    const label = pre.previousElementSibling?.classList.contains('command-label') ? pre.previousElementSibling : null;
     pre.before(wrap);
     wrap.append(pre);
+    if (label) {
+      wrap.classList.add('code-copy--labelled');
+      wrap.querySelector('.code-copy__bar')!.prepend(label);
+    }
     const button = wrap.querySelector('button')!;
     button.addEventListener('click', async () => {
       const text = (pre.querySelector('code') ?? pre).textContent!.replace(/\n+$/, '');

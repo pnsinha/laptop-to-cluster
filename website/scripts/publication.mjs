@@ -280,13 +280,30 @@ export const PDF_ACK_EXEMPT = Object.freeze({
 });
 const RETIRED_PHRASE = 'Scientific Computing Research';
 
+/* Where the full text lives, and the link every footer carries to it. */
+export const ACKNOWLEDGMENT_PAGE = '/about/attribution/';
+export const FUNDING_LINK = '/about/attribution/#funding-acknowledgment';
+
 export function validateAcknowledgments(dist, builtPages, { pdfToText = defaultPdfToText, strict = process.env.CI === 'true' } = {}) {
   const errors = [];
+  if (!builtPages.some(({ source }) => source === ACKNOWLEDGMENT_PAGE)) {
+    errors.push(diagnostic(ACKNOWLEDGMENT_PAGE, 'page', 'ACK-VERBATIM', 'the attribution page, which carries the full acknowledgment, is missing'));
+  }
   for (const { source, html } of builtPages) {
     const footer = html.match(/<footer\b[^>]*\bclass="[^"]*\bl2c-footer\b[^"]*"[\s\S]*?<\/footer>/)?.[0] ?? '';
-    const paragraphs = [...footer.matchAll(/<p class="acknowledgment">([\s\S]*?)<\/p>/g)];
-    if (paragraphs.length !== 1 || acknowledgmentHash(paragraphs[0][1]) !== ACKNOWLEDGMENT_SHA256) {
-      errors.push(diagnostic(source, 'footer', 'ACK-VERBATIM', 'the footer needs exactly one acknowledgment paragraph that matches the approved text'));
+    // Every footer: exactly one funding line, and it links the full acknowledgment.
+    const funding = [...footer.matchAll(/<p class="l2c-footer__funding">([\s\S]*?)<\/p>/g)];
+    if (funding.length !== 1 || !funding[0][1].includes(`href="${FUNDING_LINK}"`)) {
+      errors.push(diagnostic(source, 'footer', 'ACK-LINK', `the footer needs exactly one funding line that links ${FUNDING_LINK}`));
+    }
+    // Any page: an acknowledgment paragraph is the approved text, never a partial copy.
+    const paragraphs = [...html.matchAll(/<p class="acknowledgment">([\s\S]*?)<\/p>/g)];
+    if (paragraphs.some((paragraph) => acknowledgmentHash(paragraph[1]) !== ACKNOWLEDGMENT_SHA256)) {
+      errors.push(diagnostic(source, 'page', 'ACK-VERBATIM', 'an acknowledgment paragraph must match the approved text'));
+    }
+    // The attribution page: exactly one, under the heading the footer links to.
+    if (source === ACKNOWLEDGMENT_PAGE && (paragraphs.length !== 1 || !html.includes('id="funding-acknowledgment"'))) {
+      errors.push(diagnostic(source, 'page', 'ACK-VERBATIM', 'the attribution page needs exactly one acknowledgment paragraph under its Funding acknowledgment heading'));
     }
     const events = [...html.matchAll(/<section class="event-acknowledgment"[^>]*>([\s\S]*?)<\/section>/g)];
     const wrongEvent = events.some((event) => {
@@ -309,11 +326,11 @@ function validateHostedPdfAcknowledgments(dist, builtPages, pdfToText, strict) {
   const errors = [];
   const pdfs = filesUnder(dist).filter((candidate) => /\.pdf$/i.test(candidate));
   if (!pdfs.length) return errors;
-  // The approved text, taken from a built footer that already matched its recorded hash.
-  const approved = builtPages.map(({ html }) => html.match(/<footer\b[^>]*\bclass="[^"]*\bl2c-footer\b[^"]*"[\s\S]*?<\/footer>/)?.[0] ?? '')
-    .flatMap((footer) => [...footer.matchAll(/<p class="acknowledgment">([\s\S]*?)<\/p>/g)])
+  // The approved text, taken from a built acknowledgment paragraph that already matched its recorded hash.
+  const approved = builtPages.flatMap(({ html }) => [...html.matchAll(/<p class="acknowledgment">([\s\S]*?)<\/p>/g)])
     .map((match) => normalizeSpace(stripTags(match[1])))
     .find((text) => sha256(text) === ACKNOWLEDGMENT_SHA256);
+  if (!approved) errors.push(diagnostic('dist', 'pdf', 'ACK-VERBATIM', 'no built page carries the approved acknowledgment, so hosted PDFs cannot be checked against it'));
   for (const file of pdfs) {
     const path = relative(dist, file).replaceAll('\\', '/');
     const text = pdfToText(file);
@@ -399,7 +416,7 @@ export function validateBudgets(dist, builtPages) {
 /* FRAGMENT-LINK. Fragment ids that other pages and published links rely on, keyed by route. */
 export const REQUIRED_FRAGMENTS = Object.freeze({
   '/': ['big-idea', 'doors', 'crosswalk'],
-  '/milestones/2/': ['release-v0-3-1', 'release-v0-3-0', 'release-v0-2-1', 'release-v0-2-0'],
+  '/milestones/2/': ['release-v0-4-0', 'release-v0-3-2', 'release-v0-3-1', 'release-v0-3-0', 'release-v0-2-1', 'release-v0-2-0'],
   '/adoption/evaluate/': ['not-tested', 'when-not'],
   '/about/attribution/': ['licenses'],
   '/about/glossary/': ['allocation', 'job-step', 'readiness-gate', 'verification', 'job-scoped-scratch', 'loopback', 'ssh-tunnel', 'coordinator', 'worker', 'batch-scheduler'],

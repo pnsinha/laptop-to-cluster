@@ -5,7 +5,7 @@ import { pages, text } from './dist';
    Modules 1 to 5) ends with Key points, then Check your work, Continue learning and Sources and
    scope, in that order. Run the example is a hands-on page whose check is one of its own steps, so
    it ends with the last two. Each reference page ends with Related pages. The other pages (home,
-   the guide index, test records, milestones, events, talks, 404) have shapes of their own and are
+   test records, milestones, events, talks, 404) have shapes of their own and are
    left out on purpose. Section ids stay fixed: anchors.json pins them. */
 const MODULES = [
   '/guide/tour/',

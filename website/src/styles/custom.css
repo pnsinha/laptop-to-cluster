@@ -37,7 +37,8 @@
   --font-technical: "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, "Cascadia Mono", Consolas, "Noto Sans Mono", "DejaVu Sans Mono", "Liberation Mono", "Droid Sans Mono", monospace;
   --font-marks: "L2C Marks", "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", sans-serif; /* four glyphs only (U+25A0 U+25B2 U+25C6 U+25CF), one face so they match in size */
   /* Type sizes: one even ramp, 16 / 18 / 20 / 24 / 32 px at desktop (cqi falls back to the viewport when no container is set) */
-  --text-fine: 0.875rem; /* 14px: captions, eyebrows, footer; the floor for essential text */
+  --text-fine: 0.875rem; /* 14px: captions, eyebrows; the floor for essential text */
+  --text-footer: 0.8125rem; /* 13px: the footer's site links, funding note and date only, the one exception to the 14px floor (Parm, Dec 4, 2026) */
   --text-label: 0.9375rem; /* 15px: interface labels, one step below the 16px body: nav, buttons, controls, breadcrumbs, table headers, pager labels, skip link */
   --text-ui: var(--text-label); /* UI sans chrome resolves to the label size (15px); running sans text uses --text-base (16px) */
   --text-code: 0.9375rem; /* 15px: code blocks */
@@ -145,6 +146,10 @@
   --c-net: #166534;
   --c-net-bg: #e3f4e8;
 }
+
+/* Content pages: the narrower prose measure takes the reading width too, so no block is narrower than
+   the column (the home page keeps 40rem for its own short blocks). Unlayered, beside the tokens. */
+:root:not([data-has-hero]) { --measure-prose: var(--measure-reading); }
 
 :root[data-theme="light"] {
   color-scheme: light;
@@ -443,6 +448,8 @@
    below Starlight's layer, so every Starlight and site rule that sets a link colour still wins. */
 @layer l2c-base {
   :where(a:any-link) { color: var(--sl-color-text-accent); }
+  /* No double-tap zoom delay on controls. */
+  :where(a, button, summary, label, input, select, textarea) { touch-action: manipulation; }
 }
 
 /* ==== starlight-theme ==== */
@@ -455,6 +462,8 @@
 @layer l2c-theme {
   :root,
   ::backdrop {
+    /* No padding under main: the footer's last panel ends the page (see the footer block). */
+    --sl-main-pad: 0;
     /* Ink and surfaces */
     --sl-color-white: var(--primary);
     --sl-color-gray-1: var(--text);
@@ -517,25 +526,15 @@
     --sl-text-h5: var(--text-base);
     --sl-line-height: 1.6;
     --sl-line-height-headings: var(--leading-heading);
-    /* Reading column: 42rem of 16px serif stays under 95 characters a line */
-    --sl-content-width: 42rem;
+    /* One column for everything on a content page: prose, code, tables, step boxes and figures share
+       the 44rem reading measure (Parm, Dec 4, 2026). Measured over every page (Dec 1): 4% of lines over
+       95 characters at 44rem, 19% at 46rem. */
+    --sl-content-width: 44rem;
   }
   /* Pages with a hero (the home page) use the full frame, sidebar or not */
   [data-has-hero] {
     --sl-content-width: 72rem;
   }
-  /* On a desktop window the content frame is 52rem, so code, tables, figures and the troubleshooting
-     ledger get the room, while running prose keeps a reading measure: paragraphs, lists, quotes,
-     asides and headings stop at 44rem. Measured over every page at 1800px (Dec 1, 2026): 77
-     characters a line on average, 4% of lines over 95. Zero specificity in this layer, so any
-     component's own width wins. */
-  @media (min-width: 72rem) {
-    :root:not([data-has-hero]) { --sl-content-width: 52rem; }
-    :where(.sl-markdown-content) :where(p, ul, ol, dl, blockquote, h2, h3, h4, h5, h6, .starlight-aside, details):not(:where(.not-content, .not-content *, td *, th *, li *, figure *, .diagnostic-entry, .diagnostic-entry *)) {
-      max-inline-size: var(--measure-reading);
-    }
-  }
-
   /* Headings in the display serif, running prose in the reading serif, interface in the sans */
   h1,
   .hero h1,
@@ -660,7 +659,7 @@
     line-height: var(--leading-fine);
   }
   @media (min-width: 50rem) {
-    .hero { padding-block: clamp(2rem, 1rem + 4vmin, 4rem) var(--space-6); }
+    .hero { padding-block: clamp(1.5rem, 0.5rem + 2.5vmin, 2rem) var(--space-4); }
   }
   @container (min-width: 55.25rem) {
     .hero {
@@ -730,9 +729,11 @@
   :where([data-has-hero]) .sl-markdown-content > * + * { margin-block-start: var(--space-12); }
   .kicker { margin: 0; color: var(--accent); font-family: var(--font-body); font-size: var(--text-fine); font-weight: var(--weight-semibold); line-height: var(--leading-fine); }
   .site-facts { margin: 0; color: var(--muted); font-family: var(--font-body); font-size: var(--text-fine); line-height: var(--leading-fine); }
-  .home-doors > h2, .concepts > h2, .crosswalk > h2, .home-close > h2 { max-inline-size: var(--measure-prose); color: var(--primary); font-family: var(--font-display); font-size: var(--l-h2); font-weight: var(--weight-semibold); line-height: 1.2; text-wrap: balance; }
+  .home-doors > h2, .concepts > h2, .crosswalk > h2 { max-inline-size: var(--measure-prose); color: var(--primary); font-family: var(--font-display); font-size: var(--l-h2); font-weight: var(--weight-semibold); line-height: 1.2; text-wrap: balance; }
   .record-context { max-inline-size: var(--measure-prose); font-size: var(--text-fine); }
   .release-notes { margin-block-start: var(--flow-section); }
+  /* Milestone 2: every release's notes in one disclosure; a footer link to a release opens it (OPEN_FRAGMENT_TARGET). */
+  .release-history > .release-notes:first-of-type { margin-block-start: var(--flow-body); }
   .reading-section > * + *, .module-overview > * + * { margin-block-start: var(--flow-body); }
   :where(.reading-section, .module-overview) > :is(h2, h3) + :is(p, ul, ol) { margin-block-start: var(--flow-tight); }
   .layout-data { max-inline-size: 100%; }
@@ -783,8 +784,6 @@
   .env__box { padding: var(--space-2) var(--space-3); color: var(--text); background: var(--canvas); border: var(--border-thin) solid var(--border); border-radius: var(--radius-small); font-family: var(--font-technical); font-size: var(--l-annot, 1rem); text-align: center; }
   .env__alloc { padding: var(--space-3); border: var(--border-strong) dashed var(--primary); border-radius: var(--radius-small); }
   .env__alloc-label { margin: 0 0 var(--space-2); color: var(--primary); font-size: var(--l-annot, 1rem); font-weight: var(--weight-semibold); }
-  .env__facts { margin: auto 0 0; padding: 0; list-style: none; color: var(--muted); font-size: var(--l-annot, 1rem); line-height: 1.45; }
-  .env__facts li + li { margin-block-start: var(--space-1); }
   .env__alloc-label, .env__cmd code { line-height: 1.45; }
   .hero__figure figcaption { max-inline-size: var(--measure-lede); margin-block-start: var(--space-3); color: var(--muted); font-size: var(--l-caption, var(--text-fine)); line-height: 1.5; }
   @media (max-width: 30rem) {
@@ -792,18 +791,20 @@
   }
 
   /* ---------- home: concept rows ---------- */
+  .concepts { container-type: inline-size; }
   .concepts > h2 { margin-block-end: var(--space-4); }
   .concepts__intro { max-inline-size: var(--measure-prose); font-family: var(--font-reading); font-size: var(--l-body); line-height: 1.5; }
-  .concepts__rows { margin-block-start: var(--space-8); margin-inline: 0; padding: 0; list-style: none; border-block-start: var(--border-thin) solid var(--rule); }
-  .concept { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-8); padding-block: var(--space-5); border-block-end: var(--border-thin) solid var(--rule); }
-  .concept__n { margin: 0; color: var(--muted); font-family: var(--font-technical); font-variant-numeric: tabular-nums; }
-  .concept__side { display: block; margin-block-end: var(--space-1); color: var(--muted); font-family: var(--font-body); font-weight: var(--weight-semibold); }
-  .concept__side, .concept__n { font-size: var(--l-caption); line-height: 1.5; }
-  .concept__was { margin: 0; color: var(--text); font-family: var(--font-display); font-size: var(--l-term); line-height: 1.25; }
-  .concept__term { display: inline-block; font-family: var(--font-display); font-size: var(--l-term); font-weight: var(--weight-semibold); line-height: 1.25; }
-  .concept__note { max-inline-size: 60ch; margin: var(--space-2) 0 0; font-family: var(--font-reading); font-size: var(--l-body); line-height: 1.5; }
-  @media (min-width: 52rem) {
-    .concept { grid-template-columns: 3rem minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+  .concepts__rows { margin-block-start: var(--space-6); margin-inline: 0; padding: 0; list-style: none; border-block-start: var(--border-thin) solid var(--rule); }
+  .concept { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: var(--space-3); align-items: start; padding-block: var(--space-3); border-block-end: var(--border-thin) solid var(--rule); }
+  .concept__n { margin: 0; color: var(--muted); font-family: var(--font-technical); font-size: var(--l-caption); font-variant-numeric: tabular-nums; line-height: 1.9; }
+  .concept__map { margin: 0; font-family: var(--font-display); font-size: var(--l-term); line-height: 1.35; }
+  .concept__was { color: var(--text); }
+  .concept__becomes { color: var(--muted); font-family: var(--font-body); font-size: var(--l-caption); }
+  .concept__term { display: inline-block; font-weight: var(--weight-semibold); }
+  .concept__note { max-inline-size: 60ch; margin: var(--space-1) 0 0; font-family: var(--font-reading); font-size: var(--l-body); line-height: 1.5; }
+  /* Two columns of two when the section has room: the four ideas read in about half the height. */
+  @container (min-width: 52rem) {
+    .concepts__rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); }
   }
 
   /* ---------- six-step timeline: an ordered list; the bars are borders ---------- */
@@ -869,18 +870,28 @@
   @container (max-width: 53.99rem) {
     .doors .card-grid { grid-template-columns: minmax(0, 1fr); }
   }
+  /* Three across, the cards share rows (subgrid): each door's audience line, name, time, summary, link
+     and the tour door's extra line sit in the same rows as the others', so the links line up however
+     long each summary is. The rows carry no gap; the items keep their own margins. */
+  @media (min-width: 64rem) {
+    @container (min-width: 54rem) {
+      .doors .card-grid { row-gap: 0; }
+      .doors .card { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; }
+      .doors .card > .title { margin-block-end: clamp(0.5rem, calc(0.125rem + 1vw), 1rem); }
+      .doors .card > .body, .doors .door { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; }
+    }
+  }
   .door > * + * { margin-block-start: var(--space-2); }
   .door__title { margin: 0; font-family: var(--font-display); font-size: var(--l-term, 1.25rem); font-weight: var(--weight-semibold); line-height: 1.25; }
   .door__summary { margin: 0; font-family: var(--font-reading); font-size: var(--l-body, 1rem); line-height: 1.5; }
   .door__go { margin: var(--space-3) 0 0; font-size: var(--text-label); }
   .door__link { font-weight: var(--weight-semibold); }
+  /* A second link in a door sits above the card's stretched link, so both can be clicked; the rest of
+     its line still opens the door. */
+  .door__secondary { margin: var(--space-2) 0 0; color: var(--muted); font-size: var(--text-fine); line-height: var(--leading-fine); }
+  .door__secondary a { position: relative; z-index: 1; }
 
-  /* ---------- status-label key (home, under the Tested badge) and each door's time ---------- */
-  /* Neutral, like the badge: each label in the label style, then its definition in body text, one
-     line per label at desktop. Below it, the same space as below the badge. */
-  .status-key { max-inline-size: var(--measure-reading); margin: 0 0 var(--space-6); padding: 0; list-style: none; color: var(--text); font-family: var(--font-body); font-size: var(--text-base); line-height: var(--leading-reading); }
-  .status-key li + li { margin-block-start: var(--space-2); }
-  .status-key strong { font-size: var(--text-label); font-weight: var(--weight-semibold); }
+  /* ---------- each door's time ---------- */
   /* The door's time, from its page's kind line, set like that kind line. */
   .door__time { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--text-fine); line-height: var(--leading-fine); }
 
@@ -920,9 +931,6 @@
   }
 
   /* ---------- home bottom: closing actions, author credit ---------- */
-  .home-close > p { max-inline-size: var(--measure-prose); }
-  .home-close__actions { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); align-items: center; margin-block-start: var(--space-4); }
-  .home-credit { max-inline-size: var(--measure-prose); margin: 0; padding-block-start: var(--space-6); border-block-start: var(--border-thin) solid var(--rule); color: var(--muted); font-size: var(--text-label); line-height: 1.5; }
 
   /* ---------- evidence: badge, panel, record summary ---------- */
   .applicability-projection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); max-inline-size: var(--measure-prose); margin-block: var(--space-6); }
@@ -933,7 +941,7 @@
   .evidence-link a { font-size: var(--text-label); }
   .applicability-projection--escalated .evidence-link { color: var(--text); }
   .evidence-panel { flex-basis: 100%; }
-  .evidence-panel > summary { min-block-size: 2rem; padding-block: 0.25rem; cursor: pointer; color: var(--primary); font-weight: var(--weight-semibold); text-decoration: underline; text-underline-offset: 0.2em; }
+  .evidence-panel > summary, .release-history > summary { min-block-size: 2rem; padding-block: 0.25rem; cursor: pointer; color: var(--primary); font-weight: var(--weight-semibold); text-decoration: underline; text-underline-offset: 0.2em; }
   .evidence-rows { display: grid; gap: var(--space-4); max-inline-size: var(--measure-prose); margin: 0; padding: var(--space-4) var(--space-5); background: var(--raised); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); }
   .evidence-panel > .evidence-rows { margin-block-start: var(--space-3); }
   .evidence-row { display: grid; gap: var(--space-1) var(--space-5); }
@@ -949,10 +957,14 @@
   .record-summary__scope { margin: var(--space-3) 0 0; padding-inline-start: 1.125rem; }
   .record-summary__scope li + li { margin-block-start: var(--space-1); }
   .record-summary > p:last-child { margin: var(--space-3) 0 0; }
-  .record-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); column-gap: var(--space-8); row-gap: 0; margin: 0; }
-  .record-grid > div { padding-block: var(--space-3); border-block-start: var(--border-thin) solid var(--rule); }
-  .record-grid dt { font-weight: var(--weight-semibold); }
-  .record-grid dd { margin: var(--flow-tight) 0 0; padding: 0; }
+  /* A test record's configuration: one framed two-column table, a field per row. */
+  .record-table { margin-block: var(--space-4) var(--space-6); }
+  .record-table th[scope="row"] { inline-size: 12rem; }
+  .table-overflow.record-table :is(th, td) { padding-block: var(--space-2); }
+  .table-overflow.record-table td code { white-space: normal; }
+  @media (max-width: 40rem) {
+    .record-table th[scope="row"] { inline-size: 40%; }
+  }
   .provenance-note { color: var(--muted); font-size: var(--text-label); }
 
   /* ---------- talks ---------- */
@@ -962,6 +974,16 @@
   .talk__kind { margin: 0; color: var(--accent); font-size: var(--text-fine); font-weight: var(--weight-semibold); }
   .talk h3 { margin: var(--space-1) 0 var(--space-2); color: var(--primary); font-family: var(--font-display); font-size: var(--text-h3); font-weight: var(--weight-semibold); line-height: var(--leading-heading); text-wrap: balance; }
   .pagination-links .link-title { font-size: var(--text-lede); }
+  /* A compact pager: one row of plain links, no raised boxes, so the footer stays short. */
+  .pagination-links { gap: var(--space-2) var(--space-4); }
+  /* Once the panel has room the pager keeps two columns, Previous on the left and Next on the right,
+     so a lone card (the tour has no Previous) takes half the width, as a pair does. */
+  @container (min-width: 36rem) {
+    .pagination-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pagination-links > [rel="prev"] { grid-column: 1; }
+    .pagination-links > [rel="next"] { grid-column: 2; }
+  }
+  .pagination-links a { padding: var(--space-2) var(--space-3); box-shadow: none; }
   .talk__meta { margin: 0; color: var(--muted); }
   .talk__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
   .talk__links a { display: inline-block; padding-block: 0.25rem; }
@@ -973,24 +995,60 @@
   .external-label { color: var(--muted); font-size: var(--text-fine); }
 
   /* ---------- tables ---------- */
-  .table-overflow { position: relative; max-inline-size: 100%; margin-block: var(--space-6); overflow-x: auto; overscroll-behavior-inline: contain; container-type: scroll-state; }
+  /* Tables sit in a framed box: a hairline border with the small radius, a tinted header band, a
+     divider between rows and room in every cell (the same look for the Slurm/PBS comparison and the
+     "What varies by center" tables below). */
+  .table-overflow { position: relative; max-inline-size: 100%; margin-block: var(--space-6); overflow-x: auto; overscroll-behavior-inline: contain; container-type: scroll-state; background: var(--raised); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); }
   .table-overflow:focus-visible { outline-offset: var(--space-1); }
-  .table-overflow__instruction { position: sticky; inset-inline-start: 0; inline-size: fit-content; max-inline-size: var(--measure-prose); margin: 0; padding: var(--space-2) var(--space-3) var(--space-2) 0; color: var(--muted); font-size: var(--text-fine); border-block-end: var(--border-thin) solid var(--rule); }
+  .table-overflow__instruction { position: sticky; inset-inline-start: 0; inline-size: fit-content; max-inline-size: var(--measure-prose); margin: 0; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); color: var(--muted); font-size: var(--text-fine); border-block-end: var(--border-thin) solid var(--rule); }
   .table-overflow > table { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .table-overflow caption { padding-block: var(--space-3); padding-inline: 0; color: var(--primary); font-family: var(--font-display); font-size: 1.125rem; font-weight: var(--weight-semibold); text-align: start; }
-  .table-overflow :is(th, td) { padding: var(--space-2) var(--space-4); text-align: start; vertical-align: top; border: 0; }
-  .table-overflow th { color: var(--muted); font-size: var(--text-label); font-weight: var(--weight-semibold); background: none; }
+  .table-overflow :is(th, td) { padding: var(--space-3) var(--space-4); text-align: start; vertical-align: top; border: 0; }
+  .table-overflow th { color: var(--text); font-size: var(--text-label); font-weight: var(--weight-semibold); background: none; }
+  .table-overflow td { font-size: var(--text-label); }
+  .table-overflow thead th { padding-block: var(--space-2); background: var(--surface); }
   .table-overflow thead th, .table-overflow table:not(:has(thead)) tr:first-child > * { border-block-end: var(--border-thin) solid var(--rule); }
-  .table-overflow :is(th, td):first-child { padding-inline-start: 0; }
-  .table-overflow :is(th, td):last-child { padding-inline-end: 0.25rem; }
   .table-overflow tbody tr + tr > * { border-block-start: var(--border-thin) solid var(--rule); }
   .table-overflow tbody tr:nth-child(2n) { background: none; }
   .table-overflow td code { overflow-wrap: anywhere; }
   .table-overflow td:first-child code { white-space: nowrap; overflow-wrap: normal; }
 
+  /* ---------- RunStep: one step of a hands-on page (Run the example) ---------- */
+  /* The parts always come in one order: what to check first, the command, what success looks like,
+     what to check if it fails. Each part is named in the label style. The success and failure parts
+     carry a status rule at the inline start, and their label names them, so colour is never the only
+     cue. The grid gap spaces the parts, so Starlight's sibling margins are cleared inside a step. */
+  .run-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); container-type: inline-size; }
+  .run-step > *, .run-step__part > :first-child, .run-step__label + * { margin-block-start: 0; }
+  .run-step__part > :last-child { margin-block-end: 0; }
+  .sl-markdown-content .run-step + .run-step { margin-block-start: var(--space-8); }
+  .run-step__title, .run-step__label { margin: 0; font-family: var(--font-body); font-size: var(--text-label); font-weight: var(--weight-semibold); line-height: 1.4; }
+  .run-step__title { color: var(--text); }
+  .run-step__label { margin-block-end: var(--space-2); color: var(--muted); }
+  /* "Success looks like" and "If it fails" share one box: side by side once the step is 36rem wide,
+     one above the other below that. Each label is in its status colour, and says what it is. */
+  .run-step__outcome { display: grid; grid-template-columns: minmax(0, 1fr); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); }
+  .run-step__outcome > .run-step__part { margin: 0; padding: var(--space-2) var(--space-4); }
+  .run-step__outcome > .run-step__part + .run-step__part { border-block-start: var(--border-thin) solid var(--rule); }
+  .run-step__part--success > .run-step__label { color: var(--success); }
+  .run-step__part--fails > .run-step__label { color: var(--warning); }
+  @container (min-width: 36rem) {
+    .run-step__outcome:not(.run-step__outcome--stacked) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .run-step__outcome:not(.run-step__outcome--stacked) > .run-step__part + .run-step__part { border-block-start: 0; border-inline-start: var(--border-thin) solid var(--rule); }
+  }
+  /* Where to run a command: a small line above it, which the Copy script turns into the block's
+     header strip, the label at its start and the Copy button at its end. */
+  .command-label { margin: 0; color: var(--muted); font-family: var(--font-body); font-size: var(--text-fine); font-weight: var(--weight-semibold); line-height: 1.4; }
+  .sl-markdown-content .command-label + pre { margin-block-start: var(--space-1); }
+  .code-copy__bar > * { margin: 0; }
+  .code-copy--labelled .code-copy__bar { align-items: center; justify-content: space-between; gap: var(--space-3); margin: 0; padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); background: var(--raised); border: var(--border-thin) solid var(--rule); border-block-end: 0; border-start-start-radius: var(--radius-small); border-start-end-radius: var(--radius-small); }
+  .sl-markdown-content .code-copy--labelled > pre { border-start-start-radius: 0; border-start-end-radius: 0; }
+
   /* ---------- code: always on the surface; Shiki picks light or dark per theme ---------- */
   code, pre, .technical-figure { font-family: var(--font-technical); }
   :not(pre) > code { padding: 0.0625em 0.25em; color: var(--text); background: var(--surface); border-radius: 0.25rem; overflow-wrap: anywhere; word-break: break-word; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  /* Inline code never breaks at a hyphen (plugins/code-line-breaks.mjs marks it): a short code stays on one line, a long one wraps only between its parts. */
+  .code-nobr { white-space: nowrap; }
   pre, .technical-figure { color: var(--text); background: var(--surface); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); font-size: var(--text-code); font-variant-numeric: tabular-nums; line-height: var(--leading-code); }
   pre { max-inline-size: 100%; padding: var(--space-4); overflow-x: auto; overscroll-behavior-inline: contain; tab-size: 2; }
   .technical-figure { max-inline-size: 100%; padding: var(--space-4); }
@@ -1001,6 +1059,10 @@
   .sl-markdown-content .code-copy > pre { margin-block-start: 0; }
   .code-copy__button { min-block-size: 1.75rem; min-inline-size: 4.5rem; padding: 0 var(--space-3); color: var(--text); font-family: var(--font-body); font-size: var(--text-label); font-weight: var(--weight-regular); line-height: 1; background: var(--surface); border: var(--border-thin) solid var(--border); border-radius: var(--radius-small); cursor: pointer; }
   .code-copy__button:hover { border-color: var(--text); }
+  /* Hit areas of at least 44 by 44px for the small controls, drawn by a transparent box centred on each,
+     so every control keeps its visual size: the Copy buttons, the theme toggle and the GitHub link. */
+  .code-copy__button, .theme-toggle, .social-icons a { position: relative; }
+  .code-copy__button::after, .theme-toggle::after, .social-icons a::after { content: ""; position: absolute; inset-block-start: 50%; inset-inline-start: 50%; inline-size: max(100%, 2.75rem); block-size: max(100%, 2.75rem); translate: -50% -50%; }
   .code-copy__status { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .hash, .integrity { overflow-wrap: anywhere; word-break: break-word; }
   .astro-code { color: var(--shiki-light); background-color: var(--surface); }
@@ -1137,30 +1199,37 @@
   .sl-markdown-content dt[id]:not(:where(.not-content *)),
   .sl-markdown-content dt[id]:not(:where(.not-content *)) strong { font-weight: var(--weight-semibold); }
 
-  /* ---------- footer: Starlight's meta line and pager, then the site information block ---------- */
-  .l2c-footer { display: flex; flex-direction: column; gap: var(--space-6); }
-  .l2c-footer__meta { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-12); justify-content: space-between; margin-block-start: var(--space-12); color: var(--muted); font-size: var(--text-label); }
-  .l2c-footer__meta > :only-child { margin-inline-start: auto; }
-  /* A page with no edit link, no date and no pager (the home page) shows no empty rows above the site links. */
-  .l2c-footer__meta:not(:has(*)), .l2c-footer .pagination-links:not(:has(a)) { display: none; }
-  .l2c-site-info { margin-block-start: var(--space-4); padding-block-start: var(--space-4); border-block-start: var(--border-thin) solid var(--rule); color: var(--muted); font-family: var(--font-body); font-size: var(--text-fine); line-height: 1.5; }
+  /* ---------- footer: the pager, then the site information block ---------- */
+  /* Under the rule: the site links, then one line with the funding note at its start and the edit link
+     and last-updated date at its end; on a narrow screen the date wraps under the note. */
+  .l2c-footer { display: flex; flex-direction: column; gap: var(--space-4); }
+  .l2c-footer__line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-6); margin-block-start: var(--space-2); }
+  .l2c-footer__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); }
+  .l2c-footer__meta > * { margin: 0; font-size: inherit; }
+  /* No empty slot when a page has no edit link and no date. The footer writes no pager without links. */
+  .l2c-footer__meta:not(:has(*)) { display: none; }
+  /* The page ends a short way below the footer: Starlight's main padding (--sl-main-pad, 3vh at the
+     bottom) is set to none in the theme mapping, and the last panel keeps a small padding. */
+  .main-pane .content-panel:last-child { padding-block-end: var(--space-4); }
+  .l2c-site-info { margin-block-start: 0; padding-block-start: var(--space-4); border-block-start: var(--border-thin) solid var(--rule); color: var(--muted); font-family: var(--font-body); font-size: var(--text-footer); line-height: 1.5; }
   .l2c-site-info__links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; padding: 0; list-style: none; }
-  .l2c-site-info__links a { display: inline-block; padding-block: 0.25rem; color: var(--primary); font-size: var(--text-label); text-decoration: underline; text-underline-offset: 0.2em; }
-  .l2c-site-info .acknowledgment { max-inline-size: var(--measure-prose); margin: var(--space-4) 0 0; }
+  .l2c-site-info__links a { display: inline-block; padding-block: 0.25rem; color: var(--primary); font-size: var(--text-footer); text-decoration: underline; text-underline-offset: 0.2em; }
+  .l2c-footer__funding { max-inline-size: var(--measure-prose); margin: 0; }
   .event-acknowledgment { max-inline-size: var(--measure-prose); margin-block: var(--space-8) 0; padding-block-start: var(--space-4); border-block-start: var(--border-thin) solid var(--rule); }
 
-  /* ---------- "What varies by center": stacked rows, a table from 60rem on screen ---------- */
-  .vt { margin-block: var(--space-6); }
-  .vt table { inline-size: 100%; border-collapse: collapse; }
+  /* ---------- "What varies by center": two tables (syntax, test records), stacked rows below 36rem ---------- */
+  .vt { margin-block: var(--space-6); container: vt / inline-size; }
+  .vt table { inline-size: 100%; border-collapse: separate; border-spacing: 0; background: var(--raised); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); }
   .vt thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .vt :is(tr, th, td) { display: block; text-align: start; }
-  .vt tbody tr { padding-block: var(--space-4); border-block-start: var(--border-thin) solid var(--rule); }
-  .vt tbody tr:last-child { border-block-end: var(--border-thin) solid var(--rule); }
+  .vt tbody tr { padding: var(--space-4) var(--space-4) var(--space-4); border-block-start: var(--border-thin) solid var(--rule); }
+  .vt tbody tr:first-child { border-block-start: 0; }
   .vt tbody th { padding: 0 0 var(--space-2); font-size: var(--text-label); font-weight: var(--weight-semibold); }
   .vt td { padding: var(--space-2) 0; font-size: var(--text-label); line-height: 1.5; }
   .vt td::before { content: attr(data-label); display: block; color: var(--muted); font-size: var(--text-fine); font-weight: var(--weight-semibold); }
   .vt td p { margin: 0; }
-  .vt td code { overflow-wrap: break-word; }
+  .vt td code { overflow-wrap: normal; word-break: normal; }
+  .vt__part, .vt__note code { white-space: nowrap; } /* a command wraps only between its parts; a note's code never wraps */
   .vt tbody tr[data-row] { padding-block-end: 0; }
   .vt tbody tr.vt__why { padding-block: 0 var(--space-4); border-block-start: 0; }
   .vt tr.vt__why td::before { content: none; }
@@ -1170,20 +1239,61 @@
   .vt__none { color: var(--muted); }
   .vt__kind { display: block; color: var(--muted); font-size: var(--text-fine); font-weight: var(--weight-regular); }
   .vt__source { margin: 0 0 var(--space-3); color: var(--muted); font-size: var(--text-label); }
-  @media screen and (min-width: 60rem) {
+  /* A table once the table itself is 36rem wide: three columns, whose commands wrap only between
+     their parts (never inside a flag), fit the reading column there; narrower than that, each row stacks. */
+  @container vt (min-width: 36rem) {
     .vt thead { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; white-space: normal; }
     .vt table { display: table; }
     .vt thead { display: table-header-group; }
     .vt tbody { display: table-row-group; }
     .vt tr { display: table-row; }
-    .vt :is(th, td) { display: table-cell; padding: var(--space-2) var(--space-3); vertical-align: top; }
-    .vt thead th { padding-block: var(--space-2); color: var(--muted); font-size: var(--text-label); font-weight: var(--weight-semibold); border-block-end: var(--border-thin) solid var(--rule); }
+    .vt :is(th, td), .vt tbody th { display: table-cell; padding: var(--space-2) var(--space-3); vertical-align: top; }
+    .vt thead th { padding-block: var(--space-2); color: var(--text); background: var(--surface); font-size: var(--text-label); font-weight: var(--weight-semibold); border-block-end: var(--border-thin) solid var(--rule); }
+    .vt thead th:first-child { border-start-start-radius: var(--radius-small); }
+    .vt thead th:last-child { border-start-end-radius: var(--radius-small); }
+    .vt thead th:first-child { inline-size: 20%; }
     .vt tbody tr { padding: 0; border-block-start: 0; border-block-end: 0; }
     .vt tbody tr + tr > * { border-block-start: var(--border-thin) solid var(--rule); }
-    .vt tbody tr.vt__why > * { border-block-start: 0; padding-block-start: 0; padding-inline-start: 0; }
+    .vt tbody tr.vt__why > * { border-block-start: 0; padding-block-start: 0; }
     .vt tbody tr:last-child { border-block-end: 0; }
-    .vt tbody th { padding-inline-start: 0; }
     .vt td::before { display: none; }
+  }
+
+  /* ---------- SchedulerComparison: Slurm and PBS, task by task ---------- */
+  /* Narrow: each task over its Slurm and PBS parts, each part named above it. Wide (its own width,
+     by container query): a task | Slurm | PBS table. Commands sit in a code box and wrap only at the
+     <wbr> breaks the component writes, so a flag or a placeholder is never split; wrapped lines hang
+     under the first. Inline code in the text never breaks either. */
+  .sc { margin-block: var(--space-6); container-type: inline-size; }
+  .sc :is(table, tbody, tr, th, td) { display: block; text-align: start; }
+  .sc table { inline-size: 100%; border-collapse: separate; border-spacing: 0; background: var(--raised); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); }
+  .sc thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sc tbody tr { padding: var(--space-3) var(--space-4) var(--space-4); border-block-start: var(--border-thin) solid var(--rule); }
+  .sc tbody tr:first-child { border-block-start: 0; }
+  .sc tbody th { padding: 0; font-family: var(--font-body); font-size: var(--text-label); font-weight: var(--weight-semibold); line-height: 1.4; }
+  .sc td { padding: var(--space-3) 0 0; font-size: var(--text-label); line-height: 1.5; }
+  .sc td::before { content: attr(data-label); display: block; margin-block-end: var(--space-1); color: var(--muted); font-size: var(--text-fine); font-weight: var(--weight-semibold); }
+  .sc__about { display: block; margin-block-start: var(--space-1); color: var(--muted); font-weight: var(--weight-regular); }
+  .sc__code { display: block; padding: var(--space-2) var(--space-3); color: var(--text); background: var(--surface); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); font-size: var(--text-code); line-height: 1.5; }
+  .sc__line { display: block; padding-inline-start: 2ch; text-indent: -2ch; }
+  .sc__part { white-space: nowrap; }
+  .sc__note { margin: 0; }
+  .sc__code + .sc__note { margin-block-start: var(--space-2); }
+  /* Code in the text breaks only between its parts, like the commands, so a bracket never sits alone. */
+  .sc :is(.sc__about, .sc__note, th) code { overflow-wrap: normal; word-break: normal; }
+  @container (min-width: 40rem) {
+    .sc table { display: table; table-layout: fixed; }
+    .sc thead { position: static; display: table-header-group; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; white-space: normal; }
+    .sc tbody { display: table-row-group; }
+    .sc tr { display: table-row; }
+    .sc :is(th, td), .sc tbody th { display: table-cell; padding: var(--space-3) var(--space-4); vertical-align: top; }
+    .sc thead th { padding-block: var(--space-2); color: var(--text); background: var(--surface); font-size: var(--text-label); font-weight: var(--weight-semibold); border-block-end: var(--border-thin) solid var(--rule); }
+    .sc thead th:first-child { border-start-start-radius: var(--radius-small); }
+    .sc thead th:last-child { border-start-end-radius: var(--radius-small); }
+    .sc thead th:first-child { inline-size: 26%; }
+    .sc tbody tr { padding: 0; border-block: 0; }
+    .sc tbody tr + tr > * { border-block-start: var(--border-thin) solid var(--rule); }
+    .sc td::before { content: none; }
   }
 
   /* ---------- responsive ---------- */
@@ -1214,23 +1324,20 @@
 }
 
 @layer l2c-utilities {
-  /* Wide figures take the main pane on content pages (container units measure the panel's content
-     box, inside its padding) and centre themselves around the reading column. */
-  .sl-markdown-content :is(.timeline, .implementation-reference, .diagram, .technical-figure, .vt):not(:where(.not-content .not-content *)) {
-    --l2c-wide: min(100cqw, 72rem);
+  /* One kind of block is wider than the reading column: a diagram, drawn at 45rem, so its frame grows
+     no wider than the drawing and its padding. It centres on the column and takes no more than the
+     panel's width (container units measure the panel's content box). */
+  .sl-markdown-content .diagram:not(:where(.not-content .not-content *)) {
+    --l2c-wide: min(100cqw, calc(45rem + 2 * var(--space-4) + 2 * var(--border-thin)));
     inline-size: var(--l2c-wide);
     max-inline-size: none;
     margin-inline: calc((100% - var(--l2c-wide)) / 2);
-  }
-  /* A diagram is drawn at 45rem, so its frame grows no wider than the drawing and its padding. */
-  .sl-markdown-content .diagram:not(:where(.not-content .not-content *)) {
-    --l2c-wide: min(100cqw, calc(45rem + 2 * var(--space-4) + 2 * var(--border-thin)));
   }
   /* Below 72rem Starlight puts the reading column at the left of the panel, not in its middle, so
      a figure centred on the column would start off the screen or under the sidebar. There it starts
      at the column's edge and takes the room to its right. */
   @media (max-width: 71.99rem) {
-    .sl-markdown-content :is(.timeline, .implementation-reference, .diagram, .technical-figure, .vt):not(:where(.not-content .not-content *)) {
+    .sl-markdown-content .diagram:not(:where(.not-content .not-content *)) {
       margin-inline: 0 calc(100% - var(--l2c-wide));
     }
   }
@@ -1258,7 +1365,8 @@
     .diagram-svg { inline-size: 100%; }
     /* Paper cannot scroll, so code wraps and a height-capped excerpt prints whole. */
     pre, pre code, .source-excerpt pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
-    .code-copy__bar { display: none; }
+    .code-copy__button { display: none; }
+    .code-copy__bar:not(:has(.command-label)) { display: none; }
     .source-excerpt pre { max-block-size: none; overflow: visible; }
     .table-overflow { overflow: visible; }
     .timeline, .door, .notice, .record-summary, .evidence-rows, .crosswalk__pane, .hero__figure, .concept { break-inside: avoid; }
@@ -1389,16 +1497,20 @@
   .cheat-sheet tr { break-inside: avoid; }
   .cheat-sheet th, .cheat-sheet td { padding: 0.5pt 2pt; font-size: 8pt; line-height: 1.15; vertical-align: top; border-block-end: 0.5pt solid #000; }
   .cheat-sheet th:first-child, .cheat-sheet td:first-child { white-space: nowrap; }
-  .cheat-sheet th:last-child, .cheat-sheet td:last-child { inline-size: 1%; white-space: nowrap; }
   .cheat-sheet code, .cheat-sheet pre { font-size: 8pt; }
   .cheat-sheet :not(pre) > code { padding: 0; border: 0; background: none; }
+  /* The one-page sheet needs every line it can get: printed code may wrap at its hyphens again. */
+  .cheat-sheet .code-nobr { white-space: normal; }
   .cheat-sheet pre { margin: 0 0 2pt; padding: 0 3pt; line-height: 1.2; white-space: pre-wrap; break-inside: avoid; }
   .cheat-sheet .cheat-sheet__screen-only { display: none; }
   /* The Slurm and PBS commands print side by side: each column is its paragraph, then its block. */
   .cheat-sheet .submit-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; grid-auto-flow: column; column-gap: 0.2in; align-items: start; }
   .cheat-sheet .submit-pair > * { margin: 0 0 2pt; }
   body:has(.cheat-sheet) .l2c-site-info { margin: 4pt 0 0; padding: 3pt 0 0; border-block-start: 0.5pt solid #000; }
-  body:has(.cheat-sheet) .l2c-site-info .acknowledgment { margin: 0; font-size: 8pt; line-height: 1.2; }
+  body:has(.cheat-sheet) .l2c-footer__funding { display: none; }
+  body:has(.cheat-sheet) .event-acknowledgment { max-inline-size: none; margin: 3pt 0 0; padding: 3pt 0 0; border-block-start: 0.5pt solid #000; }
+  body:has(.cheat-sheet) .event-acknowledgment h2 { display: none; }
+  body:has(.cheat-sheet) .event-acknowledgment p { margin: 0; font-size: 8pt; line-height: 1.2; }
 }
 
 

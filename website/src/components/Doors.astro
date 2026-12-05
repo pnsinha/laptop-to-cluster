@@ -10,7 +10,7 @@ import { getCollection } from 'astro:content';
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
 type DoorId = 'understand' | 'translate' | 'evaluate';
-interface Door { id: DoorId; eyebrow: string; title: string; summary: string; href: string; linkText: string }
+interface Door { id: DoorId; eyebrow: string; title: string; summary: string; href: string; linkText: string; secondary?: { lead: string; text: string; href: string } }
 interface Props { doors: Door[] }
 
 const { doors } = Astro.props;
@@ -34,13 +34,14 @@ const times = new Map(doors.map(({ id, href }) => {
 ---
 <div class="doors not-content" id="doors">
   <CardGrid>
-    {doors.map(({ id, eyebrow, title, summary, href, linkText }) => (
+    {doors.map(({ id, eyebrow, title, summary, href, linkText, secondary }) => (
       <Card title={escape(eyebrow)} icon={ICONS[id]}>
         <div class="door" id={`door-${id}`}>
           <h3 class="door__title">{title}</h3>
           <p class="door__time">{times.get(id)}</p>
           <p class="door__summary">{summary}</p>
           <p class="door__go"><a class="door__link" href={href}>{linkText}</a></p>
+          {secondary && <p class="door__secondary">{secondary.lead} <a href={secondary.href}>{secondary.text}</a>.</p>}
         </div>
       </Card>
     ))}

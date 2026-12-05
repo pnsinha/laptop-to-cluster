@@ -1,11 +1,10 @@
 ---
 title: "Evaluate and adopt"
 description: "What the pattern assumes, where it was tested, and when a service your center already runs is the better choice."
-lastUpdated: 2026-12-03
-next: false
+lastUpdated: 2026-12-04
+next: { link: '/diagnostics/', label: 'Troubleshooting' }
 l2c:
   kindLine: "Adoption guide · about 5 min"
-  lede: "What the pattern assumes, where it was tested, and when a service your center already runs is the better choice."
 ---
 import TestedBadge from '../../../components/TestedBadge.astro';
 import { CURRENT_PBS_RECORD_PATH, CURRENT_RECORD_ID } from '../../current-record';
@@ -26,9 +25,12 @@ Choose something else when any of this is true.
 - **You are running a multi-tenant service**, with a shared entry point and per-tenant routing.
 - **Live data must persist beyond the allocation.** Job-scoped scratch is unsuitable for durable results.
 - **You need operations**: monitoring, backups, high availability or rolling upgrades.
-- **Single components must recover on their own**, as in multi-day pipelines. A tool built for recovering components, such as a workflow engine, Ray on Slurm or SkyPilot, is a better fit.
+- **Single components must recover on their own**, as in multi-day pipelines. A tool that restarts failed components on its own, such as a workflow engine, is a better fit.
 - **Your stack needs multi-node coupling.** The pattern covers one node.
 - **Your center already offers a platform for this**, such as a managed service, Kubernetes or an Open OnDemand app. Use it.
+- <span id="limits"></span>**Your services need longer than the readiness limit.** Each readiness wait, and each example worker's run, is capped by `READINESS_TIMEOUT`: 30 seconds by default, at most 300. A service that needs longer does not fit the example as written.
+- **Anything sensitive must stay private on a shared node**, and you cannot request whole nodes or add authentication. The coordinator has none, and on a node shared with other jobs, loopback is not private.
+- **Your inputs would carry credentials.** Never put credentials in the inputs.
 
 ## Decision grid: results or uptime
 
@@ -47,7 +49,7 @@ A guide, not a rule. Find the row that matches what your stack is for, and the c
 | Exclusive single-task job steps are allowed (Slurm only) | Each service gets its own `srun --exclusive` step. | Ask your center, or submit a short two-step test job and read the scheduler's reply. |
 | Apptainer on the compute nodes | The services run in an Apptainer image. | In a short job on a compute node, run `apptainer --version`. [Run the example](/start/#check-the-prerequisites) shows an interactive job for this. |
 | Loopback connections work on a compute node | The coordinator listens on 127.0.0.1, and the workers connect to it there. | Ask your center whether compute-node loopback connections are permitted on your partition. |
-| A private, writable, job-scoped scratch path | The script keeps all job state in one owner-only folder. | Ask your center which path is job-scoped, then set `BSSW_SCRATCH_ROOT` to it. |
+| A private, writable scratch path that outlives the job | The script keeps all job state in one owner-only folder inside it. | Ask your center which private path outlives the job, then set `BSSW_SCRATCH_ROOT` to it. |
 | `sha256sum` on the compute nodes | The script checks the image and the input against recorded checksums. | Run `command -v sha256sum` in a job on a compute node. |
 | The image and input are regular files with recorded SHA-256 values | The script refuses to run when a checksum does not match. | Run `sha256sum -c` on the input's record, as [Run the example](/start/) shows. |
 
@@ -55,11 +57,7 @@ The values you set differ from center to center. The [What varies by center tabl
 
 ## What was tested where {#not-tested}
 
-Three labels describe every claim on this site.
-
-- **Tested**: it ran on a named cluster. The test record says which cluster and when.
-- **Shim-tested**: it ran off-cluster, against test fixtures or local Docker, never on a cluster.
-- **Designed, not run**: it follows the same pattern, but nobody has run it yet.
+Three labels describe every claim on this site: **Tested**, **Shim-tested** and **Designed, not run**. The [glossary](/about/glossary/#evidence-vocabulary) defines them.
 
 **Tested.** The summary below is generated from the test record, so it always names the cluster, versions and date of the current record.
 
@@ -67,7 +65,7 @@ Three labels describe every claim on this site.
 
 The PBS template is Tested too: it ran on ALCF Polaris in December 2026, with the image tested on Purdue Anvil. Its <a href={CURRENT_PBS_RECORD_PATH}>test record</a> says what ran and what it checked.
 
-**Shim-tested (off-cluster only).** The workflow's logic runs against fake scheduler, runtime, clock and file-system boundaries, in eight scenarios: success, invalid input, early coordinator exit, worker failure, checksum mismatch, verification failure, cleanup failure (the command for the polite stop fails, and the forced stop ends the step) and readiness timeout. The PBS template runs the same eight scenarios against a fake PBS job environment, plus a missing and a malformed `PBS_JOBID` and an unknown workflow folder ([Module 4](/guide/slurm-and-pbs-templates/#what-was-tested)). These runs never start a container, so they are not cluster evidence.
+**Shim-tested (off-cluster only).** The workflow's logic runs against fake scheduler, runtime, clock and file-system boundaries, in eight scenarios: success, invalid input, early coordinator exit, worker failure, checksum mismatch, verification failure, cleanup failure (the command for the polite stop fails, and the forced stop ends the step) and readiness timeout. The PBS template runs the same eight scenarios against a fake PBS job environment, plus a missing and a malformed `PBS_JOBID` and an unknown workflow folder. These runs never start a container, so they are not cluster evidence. The PBS template's cluster evidence is its <a href={CURRENT_PBS_RECORD_PATH}>test record</a> on ALCF Polaris.
 
 **Designed, not run.** None of the following has been run:
 
@@ -80,24 +78,11 @@ The PBS template is Tested too: it ran on ALCF Polaris in December 2026, with th
 - The wall-time signal, and the forced stop on a cluster.
 - The Compose file shown on the home page, which is simplified for display.
 
-## Limits
-
-- One node, loopback only, inert and bounded inputs, nothing kept beyond the allocation, and no production support.
-- Nothing supervises or restarts a service that dies.
-- Readiness waits 30 seconds by default (`READINESS_TIMEOUT`); you can raise it to at most 300 seconds, so a service that loads more slowly than that needs a new bound.
-- The coordinator has no authentication. On a node shared with other jobs, loopback is not private: request whole nodes, or add authentication, for anything sensitive.
-- Never put credentials in the inputs.
-
 ## Draft adoption checklist
 
-This is a draft: v1.0 arrives with the final release, and the full checklist with it. Until then, confirm each of these before you commit time.
+This is a draft: v1.0 arrives with the final release, and the full checklist with it. Until then, check each row of [Assumptions about your center](#assumptions-about-your-center), then confirm these before you commit time.
 
-- Your stack produces results, and a whole-stack restart is acceptable.
-- Your scheduler allows exclusive single-task job steps (Slurm only).
-- Apptainer is available on the compute nodes.
-- Compute-node loopback connections are permitted.
-- A private, job-scoped scratch path exists, and you know how long it lasts.
-- Job-scoped scratch outlives the job long enough for users to copy results out.
+- The private scratch path lasts long enough after each job for users to copy their results out, and you know how long that is.
 - Someone owns building and approving the image.
 - For anything sensitive, you have chosen between whole-node requests and added authentication.
 

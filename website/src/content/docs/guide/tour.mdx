@@ -1,21 +1,16 @@
 ---
 title: "The five-minute tour"
 description: "Why docker compose up stops working on a shared cluster, what you do instead in six steps, and whether this guide is for you."
-lastUpdated: 2026-12-03
+lastUpdated: 2026-12-04
 prev: false
 l2c:
   kindLine: "Module 0 · Reading · about 5 min"
-  lede: "Why docker compose up stops working on a shared cluster, what you do instead in six steps, and whether this guide is for you."
 ---
-import Timeline from '../../../components/Timeline.astro';
-
 <section class="module-overview" aria-labelledby="module-overview-heading">
 
-## In this module {#module-overview-heading}
+## Before you start {#module-overview-heading}
 
-- Explain in two sentences why docker compose up does not work on a shared cluster.
-- Name the six steps of the cluster approach and the four ideas that change meaning.
-- Decide whether this guide fits your role, and what you need before you run the example.
+To read this tour you need no cluster account and nothing installed. [What you need](#what-you-need) lists the basics this guide assumes.
 
 </section>
 
@@ -50,9 +45,7 @@ It teaches only as much Slurm, PBS and Apptainer as the example needs. It does n
 
 You ask the scheduler (the program, usually Slurm, that shares out the cluster; see [batch scheduler](/about/glossary/#batch-scheduler)) for a fixed share of one machine for a fixed time. That share is your [allocation](/about/glossary/#allocation). When it is granted, one script starts each service inside it, checks that they work, runs the job and cleans up. Everything stops when the allocation ends.
 
-The figure shows the script's six steps, in order.
-
-<Timeline />
+<span id="timeline-title"></span>The script has six steps, in order: get an allocation, start the coordinator, pass the readiness gate, run the workers, verify the results, and clean up. [Module 2](/guide/baseline-single-node-pattern/#how-the-baseline-works) shows them on a timeline.
 
 ## The six steps in detail
 
@@ -63,7 +56,7 @@ The steps below describe the example script, in plain terms with the technical t
 
 ### 1. Get an allocation
 
-Before the script runs, you submit it to the scheduler and wait your turn. Once it starts, it first checks that the container image and the input file match their recorded checksums. Then it makes a private folder for this job: temporary job storage ([job-scoped scratch](/about/glossary/#job-scoped-scratch)). The script refuses to reuse a folder that already exists.
+Before the script runs, you submit it to the scheduler and wait your turn. Once it starts, it checks that the image and input are the expected files, then makes a private folder for this job: temporary job storage ([job-scoped scratch](/about/glossary/#job-scoped-scratch)).
 
 ### 2. Start coordinator
 
@@ -71,7 +64,7 @@ The coordinator is the one service that hands out tasks and collects results. Th
 
 ### 3. Readiness gate
 
-Before any worker starts, the script waits, for up to 30 seconds by default, for the coordinator to give the exact answer a healthy coordinator gives. An open port is not enough. If the answer never comes, the job stops with a named error and no worker ever starts. This check is the [readiness gate](/about/glossary/#readiness-gate); [Troubleshooting](/diagnostics/) lists the named errors.
+Before any worker starts, the script waits a limited time for the coordinator to answer a health check with the exact expected reply. An open port is not enough. If the answer never comes, the job stops with a named error and no worker ever starts. This check is the [readiness gate](/about/glossary/#readiness-gate); [Troubleshooting](/diagnostics/) lists the named errors.
 
 ### 4. Run workers
 
@@ -83,7 +76,7 @@ With the coordinator still running, a separate check compares every result with 
 
 ### 6. Clean up
 
-At the very start, the script registers a cleanup step that runs last, however the job ends: a normal finish, a failure or the scheduler's time limit. It asks every program still running to stop, and then forces any that do not after a short grace period (the forced stop is Shim-tested and the time-limit path is Designed, not run). The job folder is not deleted. When your center clears it depends on the center, so copy out what you want to keep.
+At the very start, the script registers a cleanup step that runs when the script exits: after a normal finish, a failure or a time-limit stop, but not if the scheduler kills the job outright. It asks every program still running to stop, and then forces any that do not after a short grace period. The forced stop is Shim-tested, and cleanup at the time limit is Designed, not run. The script does not delete the job folder; your center decides when it is cleared, so copy out what you want to keep.
 
 </details>
 
@@ -96,23 +89,21 @@ Four Compose ideas change meaning on a cluster. Each keeps the same color and sh
 | a service | a program the scheduler launches and tracks inside your allocation | <a class="c-step" href="/about/glossary/#job-step">job step</a> |
 | `healthcheck` and `depends_on` | a check that the coordinator can really serve before any worker starts | <a class="c-gate" href="/about/glossary/#readiness-gate">readiness gate</a> |
 | a named volume | temporary job storage | <a class="c-scratch" href="/about/glossary/#job-scoped-scratch">job-scoped scratch</a> |
-| a published port | local-only access, which services use by default | <a class="c-net" href="/about/glossary/#loopback">loopback</a> |
+| a published port | local-only access, where the example's coordinator listens | <a class="c-net" href="/about/glossary/#loopback">loopback</a> |
 
 Reaching a service from beyond its node needs access your center approves, such as an [SSH tunnel](/about/glossary/#ssh-tunnel) where it allows one.
 
 ## Did this really run?
 
-Pages on this site use three labels, and each means one thing.
-
-- **Tested**: it ran on a named cluster. The test record says which cluster and when.
-- **Shim-tested**: it ran off-cluster, against test fixtures or local Docker, never on a cluster.
-- **Designed, not run**: it follows the same pattern, but nobody has run it yet.
+Pages on this site use three labels, **Tested**, **Shim-tested** and **Designed, not run**, and each means one thing; the [glossary](/about/glossary/#evidence-vocabulary) defines them.
 
 The example workflow is Tested with Slurm on Purdue Anvil and with PBS on ALCF Polaris. The badge on [Module 2](/guide/baseline-single-node-pattern/) opens the Slurm test record. Anything beyond those two records, such as other centers or GPUs, is Shim-tested or Designed, not run. [What was tested where](/adoption/evaluate/#not-tested) lists all three.
 
 <span id="next-step"></span>
 
 ## How to progress {#how-to-progress}
+
+<span id="resource-understand"></span><span id="resource-translate"></span><span id="resource-evaluate"></span>
 
 Read this tour first. Then follow the path in order, or jump to the page that matches your goal.
 
@@ -121,9 +112,10 @@ Read this tour first. Then follow the path in order, or jump to the page that ma
 - [Module 2: Baseline pattern](/guide/baseline-single-node-pattern/) walks through the baseline workflow.
 - [Module 3: Translate a Compose file](/guide/compose-to-hpc-translation/) adapts it to your stack.
 - [Module 4: Slurm and PBS launch templates](/guide/slurm-and-pbs-templates/) shows the same job written for Slurm and for PBS. Read it if your cluster uses PBS.
-- [Module 5: Apptainer and Charliecloud](/guide/apptainer-and-charliecloud/) runs the same image under both runtimes. Read it to compare them, or if your center offers Charliecloud.
+- [Module 5: Apptainer and Charliecloud](/guide/apptainer-and-charliecloud/) shows how the same image starts under each runtime; Charliecloud with this workflow is Designed, not run. Read it to compare them, or if your center offers Charliecloud.
 - [Evaluate and adopt](/adoption/evaluate/) helps you decide whether the pattern fits your center.
 - [The one-page cheat sheet](/about/cheat-sheet/), to print and keep beside your terminal.
+- <span id="resource-project"></span>[About the project](/about/project/) leads to the milestones, talks and papers behind this guide.
 
 <span id="the-gate-is-not-the-verifier"></span>
 
@@ -131,7 +123,7 @@ Read this tour first. Then follow the path in order, or jump to the page that ma
 
 - A cluster scheduler, not Docker, decides what runs. You ask for an allocation, and a script starts your services inside it.
 - The script has six steps: allocation, coordinator, readiness gate, workers, verification and clean up.
-- The readiness gate proves the coordinator can serve. Verification decides whether the results are right: replace the example check with your own, because a clean exit is rarely proof of success.
+- The readiness gate proves the coordinator can serve. Verification decides whether the results are right: replace the example check with your own, because a clean exit rarely proves that your application's output is correct.
 - Services use local-only access (loopback) by default. Reaching them from beyond the node needs access your center approves. Your center may clear the job folder, so copy results out promptly.
 
 </article>

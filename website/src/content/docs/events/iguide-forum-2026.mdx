@@ -1,9 +1,7 @@
 ---
 title: "I-GUIDE Forum 2026: Geospatial AI on HPC"
 description: "Poster #23 and companion material for Geospatial AI on HPC: Infrastructure Contracts for Reproducible Containerized Workflows."
-lastUpdated: 2026-11-29
-l2c:
-  lede: "Poster #23 and companion material for Geospatial AI on HPC: Infrastructure Contracts for Reproducible Containerized Workflows."
+lastUpdated: 2026-12-04
 ---
 import Acknowledgment from '../../../components/Acknowledgment.astro';
 
@@ -50,15 +48,16 @@ optional logs.
 
 - [Module 1: Scheduler as orchestrator](/guide/scheduler-as-orchestrator/) is where the runtime
   contract comes from. The scheduler, not a container daemon, owns the orchestration boundary.
-- [Module 2: Baseline Single-Node Pattern](/guide/baseline-single-node-pattern/) is the pattern
+- [Module 2: Baseline pattern](/guide/baseline-single-node-pattern/) is the pattern
   the poster's local-worker path generalizes.
 - [Run the example](/start/) runs the baseline single-node workflow end to end.
 - [Troubleshooting](/diagnostics/) covers the failures that show up first: readiness timeouts,
   Apptainer, Slurm, and storage.
 
-The poster's central move, mapping Compose services to scheduler jobs, `depends_on` to
-readiness checks, `volumes` to job-scoped scratch, and `ports` to loopback plus a tunnel, is
-summarized on the [home page](/).
+On a cluster, each Compose service becomes a job step (under PBS, a background process) inside
+one allocation, `depends_on` becomes a readiness gate, `volumes` becomes job-scoped scratch, and
+`ports` becomes loopback, plus a tunnel where your center allows one. The [home page](/) shows
+the mapping.
 
 ## Citation and contact
 

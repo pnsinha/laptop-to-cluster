@@ -1,0 +1,33 @@
+---
+/* One fact about a talk or poster, read from src/content/talks.yml, so a page never restates a
+   title, venue, date or link by hand. `field`: "title", "venue", "location", "date" (2026-10-20),
+   "long-date" (October 20, 2026), "day" (Tuesday, October 20, 2026), "month" (October 2026), or
+   "link": the entry's link whose label is
+   `label`, around the slot's text, or around the DOI when the link is a doi.org address and the slot
+   is empty. A missing entry, field or link fails the build. */
+import { getEntry } from 'astro:content';
+
+interface Props { id: string; field: 'title' | 'venue' | 'location' | 'date' | 'long-date' | 'day' | 'month' | 'link'; label?: string }
+const { id, field, label } = Astro.props;
+const entry = await getEntry('talks', id);
+if (!entry) throw new Error(`TalkFact: talks.yml has no entry ${id}`);
+const talk = entry.data;
+const at = new Date(`${talk.event_date}T00:00:00Z`);
+const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(at);
+const link = field === 'link' ? talk.links.find((candidate) => candidate.label === label) : undefined;
+if (field === 'link' && !link) throw new Error(`TalkFact: ${id} has no link labelled ${label}`);
+if (field === 'location' && !talk.location) throw new Error(`TalkFact: ${id} has no location`);
+const slotted = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
+const doi = link && /^https:\/\/doi\.org\//.test(link.href) ? link.href.replace('https://doi.org/', '') : undefined;
+const value = {
+  title: talk.title,
+  venue: talk.venue,
+  location: talk.location ?? '',
+  date: talk.event_date,
+  'long-date': format({ dateStyle: 'long' }),
+  day: format({ dateStyle: 'full' }),
+  month: format({ month: 'long', year: 'numeric' }),
+  link: '',
+}[field];
+---
+{link ? <a href={link.href}>{slotted ? <Fragment set:html={slotted} /> : (doi ?? link.label)}</a> : value}

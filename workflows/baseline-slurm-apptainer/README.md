@@ -48,9 +48,9 @@ Run both from the repository root. The checksum sidecar names a bare
 `tasks.json`, so check it from the `inputs` directory. Slurm runs a spooled copy
 of the batch script, so the script cannot find the workflow directory from its
 own location; the `--export` list gives it absolute paths instead. Replace
-`<path>` with a private, job-scoped directory that your center names.
+`<path>` with a private directory that your center names and that outlives the job.
 
-Defaults expect four tasks, two workers, a 30-second readiness deadline, and the
+Defaults expect four tasks, two workers, a 30-second limit on each readiness wait, and the
 acquired image beside its checksum. The launcher records Slurm, Apptainer, image,
 and input versions/digests in private job storage. Successful output is beneath
 `<path>/bssw-${SLURM_JOB_ID}`. If you leave `BSSW_SCRATCH_ROOT` out, the launcher
@@ -244,8 +244,8 @@ trust a run there:
 - [ ] **Job-scoped scratch.** Confirm whether the allocation exports
   `$SLURM_TMPDIR`. Anvil provides `$SCRATCH` but not `$SLURM_SCRATCH`; if
   `$SLURM_TMPDIR` is also absent, set `BSSW_SCRATCH_ROOT` explicitly to a
-  private, job-scoped path. A silent fallback to `/tmp` on a shared node must
-  not be accepted.
+  private path that outlives the job. A silent fallback to `/tmp` on a shared
+  node must not be accepted.
 - [ ] **Single-image build.** `container/acquire.sh` runs `apptainer build`
   from `Apptainer.def`. Confirm it builds unprivileged (no `--fakeroot` needed,
   since `%post` installs nothing) and that the resulting `baseline.sif` loads

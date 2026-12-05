@@ -1,9 +1,7 @@
 ---
-title: "Support, issue reporting, and recovery"
-description: "Public defect channels, reproducibility fields, channel fallback, and unavailable-artifact recovery scope."
-lastUpdated: 2026-12-03
-l2c:
-  lede: "Public defect channels, reproducibility fields, channel fallback, and unavailable-artifact recovery scope."
+title: "Support and issue reporting"
+description: "Where to report a problem, what to include, and what to do if GitHub is unavailable."
+lastUpdated: 2026-12-04
 ---
 <article>
 
@@ -14,7 +12,7 @@ Sanitize every log before you post it publicly: remove user names, account or pr
 - [Accessibility barrier](https://github.com/hpc-native/laptop-to-cluster/issues/new?template=accessibility.yml)
 - [Portability observation](https://github.com/hpc-native/laptop-to-cluster/issues/new?template=portability.yml)
 
-## Include a sanitized technical checklist
+## What to include {#include-a-sanitized-technical-checklist}
 - HPC center, scheduler, and container runtime, including relevant versions
 - Commands and sanitized configuration used
 - Expected result and observed result

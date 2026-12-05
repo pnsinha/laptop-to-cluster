@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "current": {
+    "release": "v0.3.1",
+    "sourceCommit": "32e688f36ae76d6f52af4f0d8e186d8c6375df9e",
+    "artifactSha256": "845cdec99f26bb5680462cfc46a2b669039ff53e86fe5c1638c69499dfcbfcc8",
+    "artifactFileManifestSha256": "d8ca62bfa08416616f51edc7b5e892798e53aa66946996c5dfdc47fa2dc46714",
+    "cloudflareDeploymentId": "3033ff0d-442f-433d-b9ba-a3821dab6c03",
+    "pagesDevFallbackUrl": "https://3033ff0d.laptop-to-cluster.pages.dev"
+  },
+  "previous": {
     "release": "v0.3.0",
     "sourceCommit": "725d53adb949a9aa0e48a62494b3a017dcca4c27",
     "artifactSha256": "3e875b8f6da1cabc4a100be082cc89a05c2a7909e144e331cb6160df6d71a557",
     "artifactFileManifestSha256": "9fdd5307924f8c8ef8d5f05e060300d239a6f2d910c8b26ff2ae248b80eca9f0",
     "cloudflareDeploymentId": "cdb7d0f3-dc55-424b-8b6c-fc913fb3c8c1",
     "pagesDevFallbackUrl": "https://cdb7d0f3.laptop-to-cluster.pages.dev"
-  },
-  "previous": {
-    "release": "v0.2.1",
-    "sourceCommit": "7f90b29342eeaceb08c3d610614f73bf5afd66c3",
-    "artifactSha256": "0c84524352069586731b4b0a4c09302a0c3b3b742dcacbd60450b39de9003294",
-    "artifactFileManifestSha256": "c18629b172e47c097fea48a76554d28238537464c6101765d4b7bb19748aa8d0",
-    "cloudflareDeploymentId": "f5a8b53e-bbe4-45cd-98af-ce6bf898b0eb",
-    "pagesDevFallbackUrl": "https://f5a8b53e.laptop-to-cluster.pages.dev"
   }
 }

@@ -1,18 +1,13 @@
 ---
 title: "Translate a Compose file"
 description: "See what each part of your Compose file becomes on a cluster, then edit the example job to run your own services."
-lastUpdated: 2026-12-03
+lastUpdated: 2026-12-04
 l2c:
   kindLine: "Module 3 · Reading · about 25 min"
-  lede: "See what each part of your Compose file becomes on a cluster, then edit the example job to run your own services."
 ---
 <section class="module-overview" aria-labelledby="module-overview-heading">
 
-## In this module {#module-overview-heading}
-
-- Decide whether your stack suits a one-allocation pattern, and list what each service needs.
-- Map each Compose construct to its cluster form, and tell the Tested rows from the Designed, not run rows.
-- Know which files of the example job you keep and which you replace to run your own services.
+## Before you start {#module-overview-heading}
 
 <h3>Prerequisites</h3>
 
@@ -23,7 +18,7 @@ l2c:
 
 <article class="module-content">
 
-You have a Docker Compose file and a shared cluster. This page takes you from one to the other in six steps, numbered 0 to 5. You can read it without a cluster account. If "allocation" or "job step" is new to you, take the [five-minute tour](/guide/tour/) first.
+You have a Docker Compose file and a shared cluster. This page takes you from one to the other in Steps 0 to 5. You can read it without a cluster account.
 
 The method: keep the example job's orchestration (the allocation, the readiness gate and the cleanup), and replace its placeholder services and its result check with yours. The example job is the baseline workflow in this project's repository, [pinned to a release on GitHub](https://github.com/hpc-native/laptop-to-cluster/tree/@release/workflows/baseline-slurm-apptainer).
 
@@ -57,6 +52,8 @@ Then flag anything that has no direct cluster equivalent.
 
 For each construct in your Compose file, find its cluster form. The terms [job step](/about/glossary/#job-step), [readiness gate](/about/glossary/#readiness-gate), [job-scoped scratch](/about/glossary/#job-scoped-scratch) and [loopback](/about/glossary/#loopback) are defined in the glossary.
 
+Where a row says Tested without naming a system, it ran on Purdue Anvil under Slurm ([test record](/applicability/m2-baseline-anvil-2026-10/)).
+
 | Compose construct | Cluster form | Status |
 |---|---|---|
 | `docker compose up` and `down` | One `sbatch` submission. The script is the composition. | [Tested](/adoption/evaluate/#not-tested) |
@@ -68,20 +65,14 @@ For each construct in your Compose file, find its cluster form. The terms [job s
 | `ports`, for services that talk to each other | Loopback on a port the coordinator picks, with its address written to a file | [Tested](/adoption/evaluate/#not-tested) |
 | `ports`, to reach a service from your laptop | An SSH tunnel, where your center allows one | Designed, not run |
 | `build:` | A prebuilt image, checked against a recorded checksum before use | [Tested](/adoption/evaluate/#not-tested) |
-| cleanup on `down` | A cleanup step, registered at the start, that runs on any exit and stops every job step | [Tested](/adoption/evaluate/#not-tested) |
+| cleanup on `down` | A cleanup step, registered at the start, that runs when the script exits, pass or fail, and stops every job step | [Tested](/adoption/evaluate/#not-tested) |
 | stopping a stuck service by force | A short grace period, then a forced stop | Shim-tested; Designed, not run on a cluster |
 | the scheduler's time-limit signal | The script catches the signal and runs the same cleanup | Designed, not run |
 | a GPU device request | A scheduler GPU request plus the runtime's GPU flag | Designed, not run |
 | the same pattern on a PBS-family scheduler | `pbs/baseline.pbs`: each service is an ordinary background process inside the allocation, not a job step ([Module 4](/guide/slurm-and-pbs-templates/)) | Tested on ALCF Polaris |
 | the same pattern with Charliecloud instead of Apptainer | A `ch-run` launch line ([Module 5](/guide/apptainer-and-charliecloud/)) | Designed, not run |
 
-The status column uses the site's three labels:
-
-- **Tested**: it ran on a named cluster. The test record says which cluster and when.
-- **Shim-tested**: it ran off-cluster, against test fixtures or local Docker, never on a cluster.
-- **Designed, not run**: it follows the same pattern, but nobody has run it yet.
-
-[What was tested where](/adoption/evaluate/#not-tested) names the clusters and links the full test records.
+The status column uses the site's three labels, which the [glossary](/about/glossary/#evidence-vocabulary) defines. [What was tested where](/adoption/evaluate/#not-tested) names the clusters and links the full test records.
 
 ## Step 3: Fill in the template
 
@@ -91,7 +82,7 @@ Open the [example job](https://github.com/hpc-native/laptop-to-cluster/tree/@rel
 
 - The allocation request structure and the private job folder setup.
 - The readiness gate: the bounded wait, the exact-answer check and the stop-with-a-named-error behavior.
-- The cleanup step that runs on any exit.
+- The cleanup step that runs when the script exits.
 
 **Replace or edit**
 
@@ -104,17 +95,19 @@ Open the [example job](https://github.com/hpc-native/laptop-to-cluster/tree/@rel
 | `bin/common.py` | Edit it if your tasks differ. It checks the example's task format (an id and a payload with a message and a repeat count), so another shape is rejected as invalid input. |
 | `bin/verify.py` | Replace with your own definition of correct. Checking that every result is right belongs to your application, not to the pattern. |
 | `bin/validate_input.py` and `inputs/` | Replace with your inputs and their checksum record. |
-| `expected/` | Replace or delete. Only the example's verifier reads it. |
+| `expected/` | Replace it. The job checks for the file at the start and the example's verifier reads it, so delete it only after you remove both from the script. |
 | `container/Apptainer.def` and `container/image-lock.json` | Replace with your image and its pinned base. |
 | `container/acquire.sh`, `diagnostics.json` and `README.md` | Leave unchanged. |
 
-**Settings.** The job takes 14 adapter variables, set with `sbatch --export` or a wrapper your center owns. The [package README](https://github.com/hpc-native/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/README.md) lists the defaults and limits: `WORKER_COUNT`, `TASK_COUNT`, `READINESS_TIMEOUT`, `CLEANUP_TIMEOUT`, `IMAGE_PATH`, `IMAGE_SHA256_FILE`, `INPUT_PATH`, `INPUT_SHA256_FILE`, `EXPECTED_PATH`, `BSSW_SCRATCH_ROOT`, `BSSW_APPTAINER_CMD`, `BSSW_SRUN_CMD`, `BSSW_SLURM_VERSION_CMD` and `BSSW_SHA256_CMD`.
+**Settings.** The Slurm job takes 14 adapter variables, set with `sbatch --export` or a wrapper your center owns; the PBS template swaps two of them for its own ([Module 4](/guide/slurm-and-pbs-templates/#what-stays-the-same)). The [package README](https://github.com/hpc-native/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/README.md) lists the defaults and limits: `WORKER_COUNT`, `TASK_COUNT`, `READINESS_TIMEOUT`, `CLEANUP_TIMEOUT`, `IMAGE_PATH`, `IMAGE_SHA256_FILE`, `INPUT_PATH`, `INPUT_SHA256_FILE`, `EXPECTED_PATH`, `BSSW_SCRATCH_ROOT`, `BSSW_APPTAINER_CMD`, `BSSW_SRUN_CMD`, `BSSW_SLURM_VERSION_CMD` and `BSSW_SHA256_CMD`.
 
-Set `BSSW_SCRATCH_ROOT` explicitly, to a private job-scoped path your center names. Without it the script falls back to the scheduler's temporary directory and then to `/tmp`, and on a shared node that fallback is not private. Check that the allocation has enough CPUs for the workers you ask for: the example gives each step one CPU, so raise the CPU request along with `WORKER_COUNT`.
+Set `BSSW_SCRATCH_ROOT` explicitly, to a private path your center names that outlives the job. Without it the script falls back to the scheduler's temporary directory and then to `/tmp`, and on a shared node that fallback is not private. Check that the allocation has at least `WORKER_COUNT` + 1 CPUs, one for the coordinator and one per worker: under Slurm each step gets one CPU of its own, and under PBS they share `ncpus`. Raise the CPU request along with `WORKER_COUNT`.
+
+<span id="what-varies-by-center"></span>Account, partition, limits and the other values a job needs differ from center to center. [Module 4: What varies by center](/guide/slurm-and-pbs-templates/#what-varies-by-center) lists each one, and [Record your local values](/start/#record-your-local-values) on Run the example says how to find yours.
 
 ## Step 4: Run it
 
-[Run the example](/start/) walks through checking your center, fetching the image and submitting the job. In short, check the input against its checksum record, then submit with absolute paths. Start from the root of the repository you cloned in [Get the code](/start/#get-the-code). The checksum record names a bare `tasks.json`, so the check runs inside the `inputs` folder. Slurm runs a copy of the batch script from its own spool folder, so the script cannot find the workflow folder by itself; the `--export` list gives it absolute paths. Replace `<account>` and `<partition>` with your center's values, leaving out either if your center sets a default, and `<path>` with the private scratch path you chose in Step 3. A line that ends in `,\` continues the `--export` list, so the next line starts with no spaces.
+[Run the example](/start/) walks through [checking your center](/start/#check-the-prerequisites), [getting the image](/start/#get-the-container-image) and submitting the job. In short, check the input against its checksum record, then submit with absolute paths. Start from the root of the repository you cloned in [Get the code](/start/#get-the-code). Replace `<account>` and `<partition>` with your center's values, leaving out either if your center sets a default, and `<path>` with the private scratch path you chose in Step 3. A line that ends in `,\` continues the `--export` list, so the next line starts with no spaces.
 
 ```bash
 cd workflows/baseline-slurm-apptainer
@@ -129,16 +122,11 @@ EXPECTED_PATH=$WF/expected/results.json \
   slurm/baseline.sbatch
 ```
 
-When the job finishes, its output file, `slurm-<job ID>.out` in `workflows/baseline-slurm-apptainer/`, reports that the workflow completed; it does not print a path. The result is in the job’s private folder, `<path>/bssw-<job ID>`, under the scratch root you set. If you leave `BSSW_SCRATCH_ROOT` out, the script falls back to `${SLURM_TMPDIR}/bssw-<job ID>` when `SLURM_TMPDIR` exists, otherwise to `${TMPDIR:-/tmp}/bssw-<job ID>`, as the package README states.
+When the job finishes, its output file, `slurm-<job ID>.out` in `workflows/baseline-slurm-apptainer/`, reports that the workflow completed; it does not print a path. The result is in the job’s private folder, `<path>/bssw-<job ID>`, under the scratch root you set.
 
 ## Step 5: Verify the result
 
-A zero exit code is not success. Success has two parts, both in the job's private folder.
-
-- `result.json` exists and contains `"status": "success"`. Only a full pass of your verification check writes it. (`results.json`, with an s, holds intermediate worker output and is not a success claim.)
-- `events.jsonl` shows the readiness gate passing before any worker started.
-
-If either is missing, start with [Troubleshooting](/diagnostics/). Each failure the script reports has a named ID there.
+A zero exit code is not success. Run the four checks in [Check that it worked](/start/#check-that-it-worked) on Run the example. With your own verification check in place, `result.json` says `"status": "success"` only when your results pass it. If a check fails, start with [Troubleshooting](/diagnostics/).
 
 ## Common mistakes
 
@@ -147,18 +135,6 @@ If either is missing, start with [Troubleshooting](/diagnostics/). Each failure 
 - **Assuming your center sets a scratch variable.** Names differ between centers. Set `BSSW_SCRATCH_ROOT` explicitly.
 - **Accepting the temporary-directory fallback.** On a shared node it is not private to your job.
 - **Treating a clean exit as a correct result.** Only your verification check can say the results are right.
-
-## What varies by center
-
-The structure stays the same. These values change from center to center.
-
-- Account, partition and wall-time limits, and the scheduler's command names.
-- How the container runtime is loaded, and whether single-task job steps are allowed.
-- Which path is private, job-scoped scratch, and how long it lasts.
-- Whether compute-node loopback is allowed, and what access beyond the node your center approves.
-- GPU request syntax and driver locations.
-
-Record your local values before you adapt anything. [Run the example](/start/) lists them.
 
 ## What this guide claims across schedulers and runtimes {#portability-boundaries}
 

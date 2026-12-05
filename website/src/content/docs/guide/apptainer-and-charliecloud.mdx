@@ -1,19 +1,14 @@
 ---
 title: "Apptainer and Charliecloud"
 description: "The same OCI image under two rootless container runtimes: how Apptainer and Charliecloud build and run it, and where they differ."
-lastUpdated: 2026-12-03
+lastUpdated: 2026-12-04
 l2c:
   kindLine: "Module 5 · Reading · about 20 min"
-  lede: "The same OCI image under two rootless container runtimes: how Apptainer and Charliecloud build and run it, and where they differ."
 ---
 
 <section class="module-overview" aria-labelledby="module-overview-heading">
 
-## In this module {#module-overview-heading}
-
-- Explain how one OCI image becomes a SIF file for Apptainer, and a SquashFS file or a directory for Charliecloud.
-- Map each part of the guide's launch line to its Charliecloud form, and say where the two runtimes behave differently.
-- List what a center must allow for each runtime, and what this guide has and has not tested.
+## Before you start {#module-overview-heading}
 
 <h3>Prerequisites</h3>
 
@@ -30,7 +25,7 @@ A container image is a packed file system plus a little metadata, such as defaul
 
 Inside the job, little changes. The services, the readiness gate, the job folder and the result check stay as they are. What changes is the launch line: the command that starts each service in its container, and the options that command needs.
 
-**Status.** This guide has tested Apptainer only: the example job starts every service with `apptainer exec`, and its test records, with Slurm on [Purdue Anvil](/applicability/m2-baseline-anvil-2026-10/) and with PBS on [ALCF Polaris](/applicability/m2-baseline-polaris-2026-12/), say what ran. Charliecloud with this workflow is Designed, not run. The runtime behavior on this page comes from the Apptainer 1.5 and Charliecloud 0.45.2 documentation, listed under Sources and scope.
+<span id="what-was-tested"></span>**Status.** Apptainer is Tested: the example job starts every service with `apptainer exec`, and its test records, with Slurm on [Purdue Anvil](/applicability/m2-baseline-anvil-2026-10/) and with PBS on [ALCF Polaris](/applicability/m2-baseline-polaris-2026-12/), say what ran. Charliecloud with this workflow is Designed, not run, and so are GPUs under either runtime. [What was tested where](/adoption/evaluate/#not-tested) covers the rest, and the [glossary](/about/glossary/#evidence-vocabulary) defines the labels.
 
 **In short.** To try Charliecloud with the same image: build or convert the image with `ch-image` and `ch-convert`, add an empty `/work` folder to it, start each service with `ch-run --unset-env='*' --set-env --bind <job folder>:/work <image> -- <command>`, and keep each service in the foreground. This is Designed, not run. First ask your center the four questions under [What a center must allow](#what-a-center-must-allow).
 
@@ -80,7 +75,7 @@ Each part does the same job in both lines, but not always in the same way.
 | Part of the line | Apptainer | Charliecloud |
 |---|---|---|
 | Run a command in the image | `apptainer exec <image> <command>` | `ch-run <image> -- <command>`. The `--` ends `ch-run`'s own options; its documentation recommends always writing it. |
-| Clean the environment | By default, most host variables pass into the container. `--cleanenv` stops that and keeps a minimal set, such as `HOME`, `LANG` and `PATH`. The image's own variables still apply. | By default, `ch-run` passes the host environment through, except that it sets `HOME` to `/root` (or to `/` if the image has no `/root`), appends `/bin` to `PATH`, unsets `TMPDIR` and sets `CH_RUNNING`. `--unset-env='*'` removes every variable, even `HOME` and `PATH`. `--set-env` with no value then applies the image's own variables. Changes run in command-line order, so `--unset-env` comes first. Quote the `*` so the shell leaves it alone. |
+| Clean the environment | By default, most host variables pass into the container. `--cleanenv` stops that and keeps a minimal set, such as `HOME`, `LANG` and `PATH`. The image's own variables still apply. | By default, `ch-run` passes the host environment through, with small changes such as a new `HOME`. `--unset-env='*'` removes every variable, even `HOME` and `PATH`; `--set-env` with no value then applies the image's own variables. The two options apply in command-line order, so write `--unset-env` first, and quote the `*` so the shell leaves it alone. |
 | Bind the job folder | `--bind <job folder>:/work`. In most cases Apptainer creates a missing destination such as `/work` itself. | `--bind <job folder>:/work`. In a read-only image, which is the default, the destination must already exist. Make `/work` when you build the image, use one of the folders `/mnt/0` to `/mnt/9` that most images have for this, or add `-W` (`--write-fake`), which needs unprivileged [overlayfs](/about/glossary/#overlay) in the kernel. |
 | Temporary files | The host's `/tmp` and `/var/tmp` are bound in by default. `--contain` gives the container empty in-memory ones instead. | The host's `/tmp`, or `$TMPDIR` if it is set, is bound at `/tmp` by default, and `TMPDIR` is unset inside. `-t` (`--private-tmp`) mounts a new, empty `/tmp`. The documentation's own example, `--bind /foo:/tmp/foo`, fails because `/tmp` is shared with the host, unless you add `-t` or `TMPDIR` points elsewhere. |
 | GPUs | `--nv` makes the GPU device files available, binds the host's NVIDIA libraries into `/.singularity.d/libs` and adds that folder to `LD_LIBRARY_PATH`, a list of folders searched for shared libraries before the system's usual ones. Libraries of the same name inside the image still come first, unless you set `PREPEND_LD_LIBRARY_PATH=/.singularity.d/libs` in the container. | The host's `/dev` is always bound, so the device files are there, but the libraries are not. Bring them in with resource files your center provides through CDI, the Container Device Interface (`ch-run --cdi`, from version 0.40), with `ch-fromhost --nvidia` into a directory image, or with your own `--bind` options. |
@@ -108,7 +103,7 @@ Ask your center's support these four questions before you try either runtime:
 - **Unprivileged user namespaces.** Apptainer needs them whenever its setuid-root part is not installed, and its default installation does not include that part. Charliecloud always needs them. Some Linux distributions keep them off until an administrator turns them on.
 - **Mounting images without root.** Without its setuid part, Apptainer mounts SIF files with FUSE; its documentation recommends kernel 4.18 or later for that. `ch-run` mounts SquashFS files itself only if it was built with SquashFUSE: `ch-run --feature=squash` exits with success if so. Otherwise, convert the image to a directory with `ch-convert`.
 - **Overlays.** Apptainer creates missing bind destinations with an [overlay](/about/glossary/#overlay). It uses the kernel's overlayfs, recommended from kernel 5.11, and falls back to fuse-overlayfs. Charliecloud's `-W` needs unprivileged overlayfs. `ch-run --feature=overlayfs` reports only what `ch-run`'s configure step found when it was built. To test a compute node, run `ch-run -W <image> -- true` there.
-- **Building images.** Apptainer's fullest fakeroot mode, for builds that need to act as root inside the container, needs `/etc/subuid` and `/etc/subgid` entries and the `newuidmap` and `newgidmap` helpers, setuid programs that set up those extra ids; without them it tries other methods. `ch-image` needs none of these. Some centers do not allow image builds on the cluster at all, so build elsewhere and copy the image in. [Run the example](/start/#get-the-container-image) describes what happened with this guide's own build script.
+- **Building images.** Apptainer's fullest fakeroot mode, for builds that need to act as root inside the container, needs `/etc/subuid` and `/etc/subgid` entries and the `newuidmap` and `newgidmap` helpers, setuid programs that set up those extra ids; without them it tries other methods. `ch-image` needs none of these. Some centers do not allow image builds on the cluster at all, so build elsewhere and copy the image in. [Run the example](/start/#get-the-container-image) says what to do when your center refuses a build.
 - **GPUs.** Apptainer's `--nv` needs the NVIDIA driver and matching libraries on the host, in the system's library search path. Charliecloud's `--cdi` needs CDI resource files (by default in `/etc/cdi` or `/var/run/cdi`), a `ch-run` built with JSON support (`ch-run --feature=json`), and unprivileged overlayfs, because `--cdi` turns on `--write-fake`. `ch-fromhost --nvidia` needs `nvidia-container-cli` on the host.
 
 </details>
@@ -117,24 +112,15 @@ Ask your center's support these four questions before you try either runtime:
 
 Both runtimes change from one version to the next, so check what your center has with `apptainer --version` or `ch-run --version`.
 
-- **Apptainer.** This page follows the Apptainer 1.5 user and admin guides. The test record names the Apptainer version that ran on Purdue Anvil.
+- **Apptainer.** This page follows the Apptainer 1.5 user and admin guides. The test records name the Apptainer versions that ran on Purdue Anvil and ALCF Polaris.
 - **Charliecloud.** This page follows the current documentation, version 0.45.2, and the project supports only its current release. Some options are recent: `--cdi` first appears in the 0.40 documentation and is absent from 0.39's. Read the documentation for your version at [charliecloud.io](https://charliecloud.io/).
-
-## What was tested {#what-was-tested}
-
-Pages on this site use three labels; the [glossary](/about/glossary/#evidence-vocabulary) defines them.
-
-- **Apptainer is Tested** on Purdue Anvil, with the Slurm example job. The [test record](/applicability/m2-baseline-anvil-2026-10/) gives the versions and the checks.
-- **Charliecloud with this workflow is Designed, not run.** It has no test record. The launch line and the recipe sketch on this page are designs.
-- **GPUs are Designed, not run** for this workflow, under either runtime.
-- **The field notes below are not test evidence** for this workflow.
 
 ## Field notes (not test evidence) {#field-notes}
 
 <details class="field-notes">
 <summary>Field notes from Purdue Anvil (November 2026, outside this guide’s test records)</summary>
 
-These four observations come from work outside this guide's workflow and its test records. They are not evidence that this workflow runs under Charliecloud. Each is paired with the documented behavior that explains it. The dynamic loader is the part of the system that finds a program's shared libraries when it starts. A program's RUNPATH is a list of library folders written into the program when it was built, and the loader searches `LD_LIBRARY_PATH` before it.
+These four observations come from work outside this guide's workflow. They are not evidence that this workflow runs under Charliecloud. Each is paired with the documented behavior that explains it. The dynamic loader is the part of the system that finds a program's shared libraries when it starts. A program's RUNPATH is a list of library folders written into the program when it was built, and the loader searches `LD_LIBRARY_PATH` before it.
 
 1. **Observed:** with Charliecloud 0.38, binding a path under `/tmp` needed `-t` (private `/tmp`). **Documented:** see Temporary files in [the launch-line table](#the-launch-line-mapped).
 2. **Observed:** Charliecloud GPU binaries needed the host GPU libraries bound in, and `LD_LIBRARY_PATH` set for those binaries only. **Documented:** the default binds of `ch-run` include no host libraries; `--cdi` first appears in the 0.40 documentation, and the FAQ shows host libraries brought in with `-b`. Because the loader searches `LD_LIBRARY_PATH` before each program's own RUNPATH and the system folders, setting it for every program changes which libraries all of them load.

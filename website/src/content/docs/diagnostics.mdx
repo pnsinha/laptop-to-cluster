@@ -4,7 +4,7 @@ description: "Find a failed run by the BSSW- ID it prints, its exit status or wh
 editUrl: false
 tableOfContents: false
 prev: { link: '/adoption/evaluate/', label: 'Evaluate and adopt' }
-lastUpdated: 2026-12-03
+lastUpdated: 2026-12-04
 l2c:
   kindLine: "Troubleshooting"
   lede: "When a run fails, the job’s output names an ID that starts with BSSW-. Find that ID or the job’s exit status below, or start from the symptom you see."
@@ -71,7 +71,7 @@ If `srun` works in an interactive job but not in a batch job, ask your center's 
 ### Signal {#bssw-preq-pbs--signal}
 The job prints `BSSW-PREQ-PBS` and exits with code 64.
 
-`PBS_JOBID` is missing or is not a PBS job id such as `1234.server` or `1234[5].server`, so the script cannot confirm that PBS (OpenPBS or PBS Professional) started it. This applies to the PBS template only. This failure path is Shim-tested: it has not happened on a cluster.
+`PBS_JOBID` is missing or is not a PBS job id such as `1234.server` or `1234[5].server`, so the script cannot confirm that PBS (OpenPBS or PBS Professional) started it. This applies to the PBS template only. This failure path is Shim-tested.
 
 ### Likely causes {#bssw-preq-pbs--likely-causes}
 The script was run directly on a login node instead of through `qsub`, or the center's PBS variant uses a job id form the template does not accept.
@@ -370,7 +370,7 @@ Report sanitized coordinator logs through [support](/about/support/).
 ### Signal {#bssw-ready-timeout--signal}
 The job prints `BSSW-READY-TIMEOUT` and exits with code 75. The coordinator did not show that it was ready in time, so the job stopped it before any worker started.
 
-The job waits up to `READINESS_TIMEOUT` seconds (30 by default) for the coordinator to write its address. Then it waits up to the same time again for the coordinator to answer a health check over [loopback](/about/glossary/#loopback): the answer must say `ready` and give the job's task count. If either wait runs out, the run stops here. Running out of the first wait is Tested on [Purdue Anvil](/applicability/m2-baseline-anvil-2026-10/) and [ALCF Polaris](/applicability/m2-baseline-polaris-2026-12/). Running out of the second wait is Shim-tested: it has not happened on a cluster.
+The job waits up to `READINESS_TIMEOUT` seconds (30 by default) for the coordinator to write its address. Then it waits up to the same time again for the coordinator to answer a health check over [loopback](/about/glossary/#loopback): the answer must say `ready` and give the job's task count. If either wait runs out, the run stops here. Running out of the first wait is Tested on [Purdue Anvil](/applicability/m2-baseline-anvil-2026-10/) and [ALCF Polaris](/applicability/m2-baseline-polaris-2026-12/). Running out of the second wait is Shim-tested.
 
 ### Likely causes {#bssw-ready-timeout--likely-causes}
 `READINESS_TIMEOUT` is shorter than the time the coordinator needs to start on your node. Or the health check cannot reach the coordinator, because your center does not allow loopback connections on compute nodes. Or the coordinator started but is stuck and does not answer.
@@ -402,12 +402,13 @@ If your center allows loopback and the coordinator still never answers, report t
 The job prints `BSSW-WORKER-EXIT` and exits with code 76. At least one worker ended with an error: a job step under Slurm, or a background process under PBS.
 
 ### Likely causes {#bssw-worker-exit--likely-causes}
-The job does not have enough CPUs for the number of workers, your center restricts exclusive single-task job steps (Slurm), or the worker could not reach the coordinator.
+The job does not have enough CPUs for the number of workers, your center restricts exclusive single-task job steps (Slurm), the worker could not reach the coordinator, or a worker ran longer than `READINESS_TIMEOUT`, which also limits each worker's run.
 
 ### Recovery steps {#bssw-worker-exit--recovery-steps}
 1. Open the worker logs in the run folder's `logs/` directory. Each worker has its own log.
-2. Each worker step uses one CPU. Compare `WORKER_COUNT` with the job's `--cpus-per-task`, and lower the count or raise the CPUs. Under PBS the workers share the job's CPUs; make `ncpus` in `-l select` at least `WORKER_COUNT` + 1.
+2. The coordinator and each worker run as a step with one CPU of its own, so the job needs at least `WORKER_COUNT` + 1 CPUs. Make `--cpus-per-task` at least that, or lower the count. Under PBS the workers share the job's CPUs; make `ncpus` in `-l select` at least `WORKER_COUNT` + 1.
 3. If `srun` rejects the step (Slurm only), ask your center whether exclusive single-task steps are allowed.
+4. If a worker log ends with `worker exceeded bounded wait`, the workers did not finish within `READINESS_TIMEOUT`: raise it (1 to 300) in your `--export` list, or your `qsub -v` list, and submit again.
 
 **Warning:** Do not remove the exclusive option from the step launcher to make it run.
 
@@ -457,9 +458,9 @@ Report the sanitized verification log through [support](/about/support/).
 
 <p class="diagnostic-link"><a href="#bssw-cleanup-signal">Link to BSSW-CLEANUP-SIGNAL</a></p>
 ### Signal {#bssw-cleanup-signal--signal}
-The job prints `BSSW-CLEANUP-SIGNAL` and exits with code 78. The job received a termination signal (terminate, interrupt, or hang-up; a PBS job starts with hang-up ignored, so under PBS only terminate and interrupt apply) before it finished. No success file is left behind. If the stop came during the input check, the readiness probe or verification, the ID is written to that step’s log in the run folder’s `logs/` folder, not to the job output; `logs/diagnostic.log` records it in every case once the run folder exists.
+The job prints `BSSW-CLEANUP-SIGNAL` and exits with code 78. The job received a termination signal (terminate, interrupt or, under Slurm, hang-up) before it finished. No success file is left behind. If the stop came during the input check, the readiness probe or verification, the ID is written to that step’s log in the run folder’s `logs/` folder, not to the job output; `logs/diagnostic.log` records it in every case once the run folder exists.
 
-Under PBS, the scheduler does not report 78. PBS starts the job in a bash shell (the template sets `-S /bin/bash`), and that shell runs the script. On `qdel` or at the wall-time limit the shell stops at once, while the script prints this ID and cleans up. Once the queue’s `kill_delay` has passed (10 seconds by default), PBS forces anything still running to stop (SIGKILL, which cannot be caught), so a slower cleanup is cut short; that is why the PBS submit line passes `CLEANUP_TIMEOUT=5`. `qdel -W force` stops the job at once, with no cleanup at all. `qstat -x -f` then shows the shell’s status: usually `Exit_status = 271` after `qdel` (256 plus 15, the number of SIGTERM), and after a wall-time stop `-29` on OpenPBS 22.05 and later, or 271 on older releases. Treat any PBS run whose `Exit_status` is not 0 as failed, whether or not this ID appears: 256 or more means a signal ended that shell, and a negative value means PBS itself ended the job or could not start it.
+Under PBS, the scheduler does not report 78. Treat any PBS run whose `Exit_status` is not 0 as failed, whether or not this ID appears. In `qstat -x -f`, 256 or more means a signal ended the shell PBS started the job in (usually 271, after `qdel` or, on releases before OpenPBS 22.05, a wall-time stop), and a negative value, such as `-29` after a wall-time stop on OpenPBS 22.05 and later, means PBS itself ended the job or could not start it. The cleanup has until the queue’s `kill_delay` (10 seconds by default) before PBS forces anything still running to stop, which is why the PBS submit line passes `CLEANUP_TIMEOUT=5`; `qdel -W force` allows no cleanup at all.
 
 ### Likely causes {#bssw-cleanup-signal--likely-causes}
 Someone ran `scancel` (under PBS, `qdel`), or the job reached its wall-time limit. The wall-time signal path is **Designed, not run**.
@@ -492,7 +493,7 @@ If the scheduler ended the job without a request from you, ask center support fo
 The job prints `BSSW-CLEANUP-CHILD` and exits with code 79. During cleanup, the command that stops a service failed for at least one service that was still running (a job step under Slurm, a background process under PBS), so the script cannot be sure every service stopped. It removes any success file. Exit 79 replaces the exit status the job would otherwise have ended with.
 
 ### Likely causes {#bssw-cleanup-child--likely-causes}
-The `kill` command the script uses could not signal one of the services. If you set `BSSW_KILL_CMD`, the command it names failed. A service that only needs longer to stop does not cause this: the script forces it to stop after `CLEANUP_TIMEOUT` seconds and prints no ID for that. This ID’s own path, where the command for the polite stop fails and the forced stop then ends the step, is **Shim-tested**: it ran off-cluster, against test fixtures, never on a cluster.
+The `kill` command the script uses could not signal one of the services. If you set `BSSW_KILL_CMD`, the command it names failed. A service that only needs longer to stop does not cause this: the script forces it to stop after `CLEANUP_TIMEOUT` seconds and prints no ID for that. This ID’s own path, where the command for the polite stop fails and the forced stop then ends the step, is **Shim-tested**.
 
 ### Recovery steps {#bssw-cleanup-child--recovery-steps}
 1. Check for leftover steps with `squeue -u $USER` and `sacct -j <job id>`, and cancel any that remain with `scancel <job id>`. Under PBS, `qstat -u $USER` shows whether the job is still listed, and `qdel <job id>` removes it.

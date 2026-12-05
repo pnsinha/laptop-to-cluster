@@ -2,7 +2,9 @@
    at a desktop width and a phone width. In the light desktop pass it also checks that each page's
    critical text (tests/accessibility/browser-fixtures.ts) is not hidden in a closed disclosure, that
    a page with headings shows its On this page list, that each home-page door is a link wherever it
-   is clicked, and that the cheat sheet prints on one page, Letter and A4. Usage:
+   is clicked, and that the cheat sheet prints on one page, Letter and A4. Then two first-screen checks:
+   the home page's routes at 1440x900, and Run the example's first command, its Copy button and the copy
+   itself at 390x844. Usage:
    tsx scripts/scan-accessibility.ts [website-root]; build first. */
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, readdirSync, statSync } from 'node:fs';
@@ -112,6 +114,42 @@ try {
       await context.close();
     }
   }
+
+  /* The first screen. At 1440x900 the home page shows its three routes and the "Run the example" link
+     without scrolling. At 390x844 Run the example shows its first command and that command's Copy
+     button without scrolling, and the button puts the command on the clipboard. */
+  const inView = (box: { top: number; bottom: number; left: number; right: number }, width: number, height: number) => box.top >= 0 && box.left >= 0 && box.bottom <= height && box.right <= width;
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await page.goto(new URL('/', origin).href, { waitUntil: 'networkidle' });
+    const routes = await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>('.doors .door__link, .doors .door__secondary a')]
+      .map((link) => { const { top, bottom, left, right } = link.getBoundingClientRect(); return { text: link.textContent!.trim(), box: { top, bottom, left, right } }; }));
+    if (routes.length !== 4) failures.push(`/: found ${routes.length} route links in the doors; expected the three routes and "Run the example"`);
+    for (const route of routes) if (!inView(route.box, 1440, 900)) failures.push(`/: "${route.text}" is not in the first screen at 1440x900 (top ${Math.round(route.box.top)}, bottom ${Math.round(route.box.bottom)})`);
+    await context.close();
+  }
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
+    const page = await context.newPage();
+    await page.goto(new URL('/start/', origin).href, { waitUntil: 'networkidle' });
+    const first = await page.evaluate(() => {
+      const pre = document.querySelector<HTMLPreElement>('main pre');
+      const button = pre?.closest('.code-copy')?.querySelector<HTMLButtonElement>('.code-copy__button');
+      const [preBox, buttonBox] = [pre, button].map((element) => (element ? { top: element.getBoundingClientRect().top, bottom: element.getBoundingClientRect().bottom, left: element.getBoundingClientRect().left, right: element.getBoundingClientRect().right } : null));
+      return { command: (pre?.querySelector('code') ?? pre)?.textContent?.replace(/\n+$/, '') ?? null, pre: preBox, button: buttonBox };
+    });
+    if (!first.pre || !first.command) failures.push('/start/: no command block in main');
+    else if (!inView(first.pre, 390, 844)) failures.push(`/start/: the first command is not in the first screen at 390x844 (top ${Math.round(first.pre.top)}, bottom ${Math.round(first.pre.bottom)})`);
+    if (!first.button) failures.push('/start/: the first command has no Copy button');
+    else if (!inView(first.button, 390, 844)) failures.push(`/start/: the first command's Copy button is not in the first screen at 390x844 (top ${Math.round(first.button.top)})`);
+    else {
+      await page.click('main .code-copy__button');
+      const copied = await page.evaluate(() => navigator.clipboard.readText());
+      if (copied !== first.command) failures.push('/start/: pressing the first Copy button did not copy the first command');
+    }
+    await context.close();
+  }
 } finally {
   await browser.close();
   server.close();
@@ -121,4 +159,4 @@ if (failures.length) {
   console.error(failures.map((failure) => `ERROR: ${failure}`).join('\n'));
   process.exit(1);
 }
-console.log(`axe found no violations on ${paths.length} built pages, in the light and the dark theme, at desktop and phone widths; critical text is outside closed disclosures, On this page lists are shown, the home-page doors are whole-card links, and the cheat sheet prints on one page.`);
+console.log(`axe found no violations on ${paths.length} built pages, in the light and the dark theme, at desktop and phone widths; critical text is outside closed disclosures, On this page lists are shown, the home-page doors are whole-card links, the cheat sheet prints on one page, the home page's routes are in the first screen at 1440x900, and Run the example's first command and its working Copy button are in the first screen at 390x844.`);

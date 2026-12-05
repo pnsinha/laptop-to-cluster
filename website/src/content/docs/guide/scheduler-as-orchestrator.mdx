@@ -1,25 +1,19 @@
 ---
 title: "Scheduler as orchestrator"
 description: "The core reframe: on a shared cluster, a scheduler allocation and one launch script do what Compose does on your laptop."
-lastUpdated: 2026-12-03
+lastUpdated: 2026-12-04
 l2c:
   kindLine: "Module 1 · Reading · about 10 min"
-  lede: "The core reframe: on a shared cluster, a scheduler allocation and one launch script do what Compose does on your laptop."
 ---
-import Timeline from '../../../components/Timeline.astro';
 import Diagrams from '../../../components/Diagrams.astro';
 
 <section class="module-overview" aria-labelledby="module-overview-heading">
 
-## In this module {#module-overview-heading}
-
-- Map each Compose responsibility to its scheduler-managed form
-- Tell the readiness gate apart from result verification
-- Identify where readiness, storage, networking, and privilege assumptions vary by center
+## Before you start {#module-overview-heading}
 
 <h3>Prerequisites</h3>
 
-- Take the five-minute tour
+- Take the [five-minute tour](/guide/tour/)
 
 </section>
 
@@ -34,9 +28,14 @@ On a laptop, one Compose file describes the whole stack. This simplified sketch 
 services:
   coordinator:
     build: .
-    command: python3 /opt/bssw/bin/coordinator.py --input /in/tasks.json --results /work/results.json --endpoint-file /work/endpoint.json
+    command: >-
+      python3 /opt/bssw/bin/coordinator.py --input /in/tasks.json
+      --results /work/results.json --endpoint-file /work/endpoint.json
     healthcheck:
-      test: ["CMD", "python3", "-c", "import json, urllib.request as u; e = json.load(open('/work/endpoint.json'))['endpoint']; assert json.load(u.urlopen(e + '/health', timeout=1)) == {'status': 'ready', 'schemaVersion': 1, 'taskCount': 4}"]
+      test: ["CMD", "python3", "-c", "import json, urllib.request as u;
+        e = json.load(open('/work/endpoint.json'))['endpoint'];
+        assert json.load(u.urlopen(e + '/health', timeout=1))
+        == {'status': 'ready', 'schemaVersion': 1, 'taskCount': 4}"]
       retries: 30
     volumes: [work:/work, ./inputs:/in:ro]
   worker:
@@ -56,47 +55,32 @@ volumes:
 
 A shared cluster runs no Docker daemon and gives you no administrator rights, so `docker compose up` does not work there. Instead you ask a [batch scheduler](/about/glossary/#batch-scheduler) for an [allocation](/about/glossary/#allocation): a share of one machine for a fixed time. One launch script then does inside it what Compose did on your laptop. The script moves through six steps: get the allocation, start the coordinator, pass the readiness gate, run the workers, verify the results, and clean up.
 
-Four ideas change meaning along the way:
-
-- A Compose service becomes <a class="c-step" href="/about/glossary/#job-step">a program the scheduler launches and tracks inside your allocation (job step)</a>.
-- `depends_on` plus a health check becomes <a class="c-gate" href="/about/glossary/#readiness-gate">a check that the coordinator can really serve before any worker starts (readiness gate)</a>.
-- A named volume becomes <a class="c-scratch" href="/about/glossary/#job-scoped-scratch">temporary job storage (job-scoped scratch)</a>.
-- A published port becomes <a class="c-net" href="/about/glossary/#loopback">local-only access (loopback)</a>. Reaching the service from outside the node needs a path your center approves, such as an [SSH tunnel](/about/glossary/#ssh-tunnel).
-
 Two checks guard the run, and they answer different questions. The readiness gate asks whether the coordinator can serve. It belongs to the pattern, so you keep it and change only what "ready" means for your service. Verification asks whether the application's results are correct. Only your application can say, so you replace it with your own check.
 
 <Diagrams name="readiness-sequence" />
 
 ## Map each responsibility
 
-<Timeline />
+<span id="timeline-title"></span>
 
 | Compose concept | On the cluster | Decision to make |
 |---|---|---|
-| service | <span class="c-step">job step</span>: a tracked program inside one allocation | Which process coordinates, and which processes are workers? |
+| service | <a class="c-step" href="/about/glossary/#job-step">job step</a>: a tracked program inside one allocation | Which process coordinates, and which processes are workers? |
 | image or build | an immutable image launched by a [rootless runtime](/about/glossary/#rootless-runtime) | Who builds and approves the image? |
-| dependency or health check | <span class="c-gate">readiness gate</span>: a bounded check for the exact right answer ([semantic readiness](/about/glossary/#semantic-readiness)) | What response proves the coordinator is ready? |
-| volume | <span class="c-scratch">job-scoped scratch</span> or an approved storage bind | Which state is temporary, and which must persist? |
-| port | <span class="c-net">loopback</span> or a center-approved access path | Who needs access, and what does policy permit? |
-| device request | a scheduler request for CPU, memory, wall time, or accelerators. For this workflow: **Designed, not run** | Which resources must be requested before launch? |
+| dependency or health check | <a class="c-gate" href="/about/glossary/#readiness-gate">readiness gate</a>: a bounded check for the exact right answer | What response proves the coordinator is ready? |
+| volume | <a class="c-scratch" href="/about/glossary/#job-scoped-scratch">job-scoped scratch</a> or an approved storage bind | Which state is temporary, and which must persist? |
+| port | <a class="c-net" href="/about/glossary/#loopback">loopback</a> or a center-approved access path | Who needs access, and what does policy permit? |
+| device request | a scheduler request for CPU, memory, wall time, or accelerators. For this workflow, an accelerator request is **Designed, not run**; the example asks only for CPUs and wall time on one node. | Which resources must be requested before launch? |
+
+Reaching the service from outside the node needs a path your center approves, such as an [SSH tunnel](/about/glossary/#ssh-tunnel).
 
 <Diagrams name="compose-to-hpc" />
 
-## What varies by center
-
-This mapping does not make a workflow portable unchanged. Check each of these with your center before you adapt anything:
-
-- **Scheduler syntax.** Account, partition, and time-limit options differ. Read your center's job-script guide.
-- **Network policy.** Whether job steps on one node may reach each other over loopback, and what, if anything, can reach a node from outside.
-- **Storage.** Which path is private and job-scoped, how much quota it has, and when it is cleared.
-- **Runtime modules.** How your center provides Apptainer or Charliecloud, and which version.
-- **Accelerators.** The flags and runtime options that expose GPUs.
-
-Multi-node discovery, persistent databases, privileged ports, and production availability are outside the single-node pattern this guide teaches. For what has been run and what has not, see [what hasn't been tested yet](/adoption/evaluate/#not-tested).
+<span id="what-varies-by-center"></span>This mapping does not make a workflow portable unchanged: scheduler syntax, network policy, storage, runtime modules and accelerators differ from center to center. [Module 4: What varies by center](/guide/slurm-and-pbs-templates/#what-varies-by-center) lists each value and how to find yours. Multi-node discovery, persistent databases, privileged ports, and production availability are outside the single-node pattern this guide teaches. [What was tested where](/adoption/evaluate/#not-tested) says what has been run.
 
 ## Adapt it
 
-To adapt a stack of your own, you decide who owns five things: the allocation, the startup order, the runtime state, access to the service, and any accelerators. Each owner is one of scheduler policy, runtime behavior, your launch script, or your center's local configuration. The exercise at the end of this page records your answers.
+To adapt a stack of your own, you decide who owns five things: the allocation, the startup order, the runtime state, access to the service, and any accelerators. Each owner is one of scheduler policy, runtime behavior, your launch script, or your center's local configuration. The exercise at the end of this page asks you to write these down.
 
 Next, [run the baseline example](/start/), or read how it is built in [Baseline pattern: single-node service + workers](/guide/baseline-single-node-pattern/).
 
@@ -112,7 +96,7 @@ Next, [run the baseline example](/start/), or read how it is built in [Baseline 
 
 ## Check your work {#completion}
 
-Pick one Compose stack of your own. For each of the five things, the allocation, the startup order, the runtime state, access to the service and any accelerators, write down who owns it at your center: scheduler policy, runtime behavior, your launch script, or your center's local configuration.
+Pick one Compose stack of your own. For each of the five things in [Adapt it](#adapt-it), write down which of the four owners listed there has it at your center.
 
 </section>
 
