@@ -48,7 +48,7 @@ const PANELS = [
       return (
         <section class="crosswalk__panel" id={id} aria-labelledby={`${id}-title`} data-concept={key} data-all={key ? undefined : ''} hidden={key ? undefined : true}>
           <h3 class="crosswalk__bridge" id={`${id}-title`}>
-            {concept ? <>{concept.was} <span class="crosswalk__to" aria-hidden="true">→</span><span class="crosswalk__sr">becomes</span> {concept.article && <>{concept.article} </>}<span class={`crosswalk__term c-${concept.key}`}>{name}</span></> : 'Both files, all lines'}
+            {concept ? <>{concept.was} <span class="crosswalk__to" aria-hidden="true">→</span><span class="crosswalk__sr">becomes</span> <span class={`crosswalk__term c-${concept.key}`}>{concept.label}</span></> : 'Both files, all lines'}
           </h3>
           <div class="crosswalk__pair">
             {[compose].map((pane) => (

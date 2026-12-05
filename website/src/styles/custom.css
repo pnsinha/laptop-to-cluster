@@ -649,15 +649,8 @@
     max-inline-size: 36rem;
   }
   .hero .tagline p + p { margin-block-start: 0.75rem; }
-  .hero .tagline .kicker {
-    display: block;
-    margin-block-end: 0.5rem;
-    color: var(--accent);
-    font-family: var(--font-body);
-    font-size: var(--text-fine);
-    font-weight: var(--weight-semibold);
-    line-height: var(--leading-fine);
-  }
+  /* The eyebrow (the page's kind line) sits just above the title. */
+  .hero .copy > .kicker { margin-block-end: -0.5rem; }
   @media (min-width: 50rem) {
     .hero { padding-block: clamp(1.5rem, 0.5rem + 2.5vmin, 2rem) var(--space-4); }
   }
@@ -734,6 +727,9 @@
   :where([data-has-hero]) .sl-markdown-content > * + * { margin-block-start: var(--space-12); }
   .kicker { margin: 0; color: var(--accent); font-family: var(--font-body); font-size: var(--text-fine); font-weight: var(--weight-semibold); line-height: var(--leading-fine); }
   .site-facts { margin: 0; color: var(--muted); font-family: var(--font-body); font-size: var(--text-fine); line-height: var(--leading-fine); }
+  /* What "laptop" means: a quiet note under a hairline, linked from the hero figure. */
+  .home-scope { max-inline-size: var(--measure-prose); margin: 0; padding-block-start: var(--space-4); color: var(--text); border-block-start: var(--border-thin) solid var(--rule); font-family: var(--font-body); font-size: var(--text-fine); line-height: var(--leading-fine); }
+  :where([data-has-hero]) .sl-markdown-content > .home-scope + .site-facts { margin-block-start: var(--space-3); }
   .home-doors > h2, .concepts > h2, .crosswalk > h2 { max-inline-size: var(--measure-prose); color: var(--primary); font-family: var(--font-display); font-size: var(--l-h2); font-weight: var(--weight-semibold); line-height: 1.2; text-wrap: balance; }
   .record-context { max-inline-size: var(--measure-prose); font-size: var(--text-fine); }
   .release-notes { margin-block-start: var(--flow-section); }
@@ -743,11 +739,12 @@
   :where(.reading-section, .module-overview) > :is(h2, h3) + :is(p, ul, ol) { margin-block-start: var(--flow-tight); }
   .layout-data { max-inline-size: 100%; }
   .doors { margin-block-start: var(--space-4); container-type: inline-size; }
-  /* Starlight colours each card's border and icon tile in turn; the doors stay neutral, so no door borrows a concept colour. */
-  .doors .card { --sl-card-border: var(--rule); --sl-card-bg: var(--surface); position: relative; }
+  /* The doors stay neutral: no door borrows a concept colour. */
+  .doors .card-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .doors .card { position: relative; display: flex; flex-direction: column; margin: 0; padding: clamp(1rem, calc(0.125rem + 3vw), 2rem); background: var(--surface); border: var(--border-thin) solid var(--rule); }
   /* The whole door is its link, as the Guide page's cards are: the link's box stretches over the card. */
   .door__link::after { content: ""; position: absolute; inset: 0; }
-  /* Hover or keyboard focus on a door's link marks the whole card it covers; the secondary link sits above and leaves it alone. */
+  /* Hover or keyboard focus on a door's link marks the whole card it covers. */
   .doors .card:has(.door__link:hover), .doors .card:has(.door__link:focus-visible) { border-color: var(--primary); background: var(--raised); }
   .concept__to { min-inline-size: 0; }
 
@@ -781,19 +778,42 @@
 
   /* ---------- hero figure: two environments, plain HTML ---------- */
   .hero__figure { margin: 0; }
-  .env-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  /* Two panels joined by an arrow. Each panel spans the same five rows (subgrid): title, command,
+     the label of what runs the programs, the programs, note. The box that runs the programs (Docker,
+     or the allocation) spans rows 3 and 4 as a subgrid of its own, so the two labels share a row and
+     the programs line up one for one across the panels, whatever the labels wrap to. */
+  .env-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: repeat(5, auto); gap: var(--space-3) var(--space-2); }
+  .env-pair > .env { display: grid; grid-row: 1 / span 5; grid-template-rows: subgrid; align-content: start; }
+  .env-pair > .env:first-child { grid-column: 1; }
+  .env-pair > .env__arrow { grid-column: 2; grid-row: 1 / span 5; }
+  .env-pair > .env:last-child { grid-column: 3; }
   .env { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); background: var(--raised); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); }
   .env__title { margin: 0; color: var(--primary); font-family: var(--font-display); font-size: var(--l-term, 1.25rem); font-weight: var(--weight-semibold); line-height: 1.25; }
   .env__cmd { margin: 0; }
-  .env__cmd code { display: inline-block; padding: 0.125rem 0.5rem; background: var(--canvas); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); }
-  .env__services { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-  .env__box { padding: var(--space-2) var(--space-3); color: var(--text); background: var(--canvas); border: var(--border-thin) solid var(--border); border-radius: var(--radius-small); font-family: var(--font-technical); font-size: var(--l-annot, 1rem); text-align: center; }
-  .env__alloc { padding: var(--space-3); border: var(--border-strong) dashed var(--primary); border-radius: var(--radius-small); }
-  .env__alloc-label { margin: 0 0 var(--space-2); color: var(--primary); font-size: var(--l-annot, 1rem); font-weight: var(--weight-semibold); }
-  .env__alloc-label, .env__cmd code { line-height: 1.45; }
+  /* A command as a prompt line, not a box: it may break after "slurm/", and the rest hangs under it. */
+  .env__cmd code { display: block; padding: 0 0 0 2ch; color: var(--text); background: none; border: 0; font-size: var(--text-fine); line-height: 1.5; text-indent: -2ch; }
+  .env__cmd code::before { content: "$ "; color: var(--muted); }
+  .env__services { display: grid; align-content: start; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+  /* A running program, not a control: a shaded strip with no border, text at the start. */
+  .env__box { padding: var(--space-1) var(--space-3); color: var(--text); background: var(--surface); border-radius: var(--radius-small); font-family: var(--font-technical); font-size: var(--text-fine); line-height: 1.6; }
+  .env__gate { padding-inline: var(--space-3); color: var(--muted); font-family: var(--font-technical); font-size: var(--text-fine); line-height: 1.6; }
+  .env__arrow { align-self: center; margin: 0; color: var(--muted); font-size: 1.25rem; }
+  .env__note { align-self: end; margin: 0; color: var(--muted); font-size: var(--text-fine); line-height: var(--leading-fine); }
+  .env__note a { display: inline-block; }
+  /* Docker's box is solid and quiet; the allocation's is dashed in the primary colour: it ends. */
+  :is(.env__host, .env__alloc) { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-small); }
+  .env__host { border: var(--border-strong) solid var(--rule); }
+  .env__alloc { border: var(--border-strong) dashed var(--primary); }
+  :is(.env__host-label, .env__alloc-label) { margin: 0; font-size: var(--l-annot, 1rem); font-weight: var(--weight-semibold); text-wrap: balance; }
+  .env__host-label { color: var(--muted); }
+  .env__alloc-label { color: var(--primary); }
+  .env__host-label, .env__alloc-label, .env__cmd code { line-height: 1.45; }
   .hero__figure figcaption { max-inline-size: var(--measure-lede); margin-block-start: var(--space-3); color: var(--muted); font-size: var(--l-caption, var(--text-fine)); line-height: 1.5; }
   @media (max-width: 30rem) {
-    .env-pair { grid-template-columns: 1fr; }
+    .env-pair { grid-template-columns: 1fr; grid-template-rows: none; }
+    .env-pair > .env:first-child, .env-pair > .env__arrow, .env-pair > .env:last-child { grid-column: auto; grid-row: auto; }
+    .env-pair > .env { display: flex; }
+    .env-pair > .env__arrow { justify-self: center; rotate: 90deg; }
   }
 
   /* ---------- home: concept rows ---------- */
@@ -805,8 +825,8 @@
   .concept__n { margin: 0; color: var(--muted); font-family: var(--font-technical); font-size: var(--l-caption); font-variant-numeric: tabular-nums; line-height: 1.9; }
   .concept__map { margin: 0; font-family: var(--font-display); font-size: var(--l-term); line-height: 1.35; }
   .concept__was { color: var(--text); }
-  .concept__becomes { color: var(--muted); font-family: var(--font-body); font-size: var(--l-caption); }
-  .concept__term { display: inline-block; font-weight: var(--weight-semibold); }
+  .concept__to { margin-inline: 0.15em; color: var(--muted); font-family: var(--font-body); }
+  .concept__term { display: inline-block; font-weight: var(--weight-semibold); text-decoration: underline; text-decoration-thickness: from-font; text-underline-offset: 0.18em; }
   .concept__note { max-inline-size: 60ch; margin: var(--space-1) 0 0; font-family: var(--font-reading); font-size: var(--l-body); line-height: 1.5; }
   /* Two columns of two when the section has room: the four ideas read in about half the height. */
   @container (min-width: 52rem) {
@@ -868,7 +888,7 @@
     .timeline__step[data-step="3"] .timeline__bars::after { inset-block: 0; inset-inline-start: calc(50% - 1px); inset-inline-end: auto; border-block-start: 0; border-inline-start: var(--border-strong) solid var(--c-gate); }
   }
 
-  /* ---------- doors: Starlight cards; the eyebrow is the card title, the door name a heading ---------- */
+  /* ---------- doors: the door's name and icon first, then who it is for and its time ---------- */
   @media (min-width: 64rem) {
     .doors .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
@@ -876,30 +896,22 @@
   @container (max-width: 53.99rem) {
     .doors .card-grid { grid-template-columns: minmax(0, 1fr); }
   }
-  /* Three across, the cards share rows (subgrid): each door's audience line, name, time, summary, link
-     and the tour door's extra line sit in the same rows as the others', so the links line up however
-     long each summary is. The rows carry no gap; the items keep their own margins. */
+  /* Three across, the cards share rows (subgrid): each door's name, audience line, summary and link sit
+     in the same rows as the others', so the links line up however long each summary is. The rows carry
+     no gap; the items keep their own margins. */
   @media (min-width: 64rem) {
     @container (min-width: 54rem) {
       .doors .card-grid { row-gap: 0; }
-      .doors .card { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; }
-      .doors .card > .title { margin-block-end: clamp(0.5rem, calc(0.125rem + 1vw), 1rem); }
-      .doors .card > .body, .doors .door { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; }
+      .doors .card { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
     }
   }
-  .door > * + * { margin-block-start: var(--space-2); }
-  .door__title { margin: 0; font-family: var(--font-display); font-size: var(--l-term, 1.25rem); font-weight: var(--weight-semibold); line-height: 1.25; }
-  .door__summary { margin: 0; font-family: var(--font-reading); font-size: var(--l-body, 1rem); line-height: 1.5; }
-  .door__go { margin: var(--space-3) 0 0; font-size: var(--text-label); }
+  .door > * { margin: 0; }
+  .door__title { display: flex; align-items: center; gap: var(--space-3); color: var(--text); font-family: var(--font-display); font-size: var(--l-term, 1.25rem); font-weight: var(--weight-semibold); line-height: 1.25; }
+  .door__icon { flex-shrink: 0; padding: 0.2em; color: var(--primary); background: var(--raised); border: var(--border-thin) solid var(--rule); border-radius: 0.25rem; }
+  .door__for { margin-block-start: var(--space-2) !important; color: var(--muted); font-size: var(--text-fine); line-height: var(--leading-fine); }
+  .door__summary { margin-block-start: var(--space-3) !important; font-family: var(--font-reading); font-size: var(--l-body, 1rem); line-height: 1.5; }
+  .door__go { margin-block-start: var(--space-3) !important; font-size: var(--text-label); }
   .door__link { font-weight: var(--weight-semibold); }
-  /* A second link in a door sits above the card's stretched link, so both can be clicked; the rest of
-     its line still opens the door. */
-  .door__secondary { margin: var(--space-2) 0 0; color: var(--muted); font-size: var(--text-fine); line-height: var(--leading-fine); }
-  .door__secondary a { position: relative; z-index: 1; }
-
-  /* ---------- each door's time ---------- */
-  /* The door's time, from its page's kind line, set like that kind line. */
-  .door__time { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--text-fine); line-height: var(--leading-fine); }
 
   /* ---------- crosswalk: one idea at a time ---------- */
   /* Tabs (scripts/crosswalk-tabs.ts) over one panel per idea and an All lines panel. In an idea's
@@ -1373,7 +1385,7 @@
     * { forced-color-adjust: auto; }
     :focus-visible { outline: 2px solid Highlight; outline-offset: var(--focus-offset); }
     a:where(:any-link) { color: LinkText; }
-    .door, .record-summary, .evidence-rows, .timeline__steps, .crosswalk__pane, pre, .technical-figure, .env, .env__box, .env__alloc, .env__cmd code { border: 1px solid CanvasText; }
+    .door, .record-summary, .evidence-rows, .timeline__steps, .crosswalk__pane, pre, .technical-figure, .env, .env__box, .env__host, .env__alloc, .env__cmd code { border: 1px solid CanvasText; }
     .key-points { border-inline-start: 4px solid CanvasText; }
     .glossary :is(dt:target, dt:has(:target)), .glossary :is(dt:target, dt:has(:target)) + dd { outline: 2px solid Highlight; }
     .env__alloc { border: var(--border-strong) dashed CanvasText; }

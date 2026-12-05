@@ -6,10 +6,11 @@ import { pages, text } from './dist';
    node" stays. Doors.astro reads the time at build time; this reads both back from the built pages,
    with its own reading of a kind line. A page whose kind line has no time fails the build. */
 const home = pages.find(({ path }) => path === '/')!.html;
-const doors = [...home.matchAll(/<div class="door" id="door-([^"]+)">([\s\S]*?)<\/div>/g)].map(([, id, block]) => ({
+/* A door's line under its name reads "<who it is for> · <time>". */
+const doors = [...home.matchAll(/<article class="card door" id="door-([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)].map(([, id, block]) => ({
   id,
   href: /<a class="door__link" href="([^"]+)"/.exec(block)?.[1] ?? '',
-  time: /<p class="door__time">([\s\S]*?)<\/p>/.exec(block)?.[1],
+  time: /<p class="door__for">([\s\S]*?)<\/p>/.exec(block)?.[1]?.split(' · ').slice(1).join(' · '),
 }));
 const kindLine = (href: string) => {
   const path = href.split('#')[0];

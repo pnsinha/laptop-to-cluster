@@ -7,24 +7,33 @@ editUrl: false
 tableOfContents: false
 prev: false
 next: false
+l2c:
+  kindLine: A free, open-source learning guide for Docker Compose users
 hero:
   title: Your Compose stack, on a shared cluster
-  tagline: '<p class="kicker">A free, open-source learning guide for Docker Compose users</p><p>On your laptop, <code>docker compose up</code> starts every service of your stack. A shared research cluster has no Docker daemon and gives you no administrator (root) rights. Instead, you ask its scheduler for an allocation, a block of computer time, and a batch script starts your services inside it.</p>'
+  tagline: '<p>On your laptop, <code>docker compose up</code> starts every service of your stack. A shared research cluster has no Docker daemon and gives you no administrator (root) rights. Instead, you ask its scheduler for an allocation, a block of computer time, and a batch script starts your services inside it.</p>'
   image:
     html: >-
       <figure class="hero__figure not-content" aria-labelledby="hero-figure-caption"><div class="env-pair">
       <div class="env"><p class="env__title">Your laptop</p><p class="env__cmd"><code>docker compose up</code></p>
-      <ul class="env__services" role="list"><li class="env__box">coordinator</li><li class="env__box">worker</li><li class="env__box">worker</li></ul>
+      <div class="env__host"><p class="env__host-label">Docker: no time limit</p>
+      <ul class="env__services" role="list"><li class="env__box">coordinator</li><li class="env__gate">healthcheck</li><li class="env__box">worker</li><li class="env__box">worker</li></ul></div>
+      <p class="env__note">On macOS and Windows, Docker runs in a Linux VM. <a href="#laptop-scope">What “laptop” means here</a></p>
       </div>
+      <p class="env__arrow" aria-hidden="true">→</p>
       <div class="env"><p class="env__title">A shared cluster</p><p class="env__cmd"><code>sbatch slurm/<wbr>baseline.sbatch</code></p>
       <div class="env__alloc"><p class="env__alloc-label">One allocation: one node, a fixed time</p>
-      <ul class="env__services" role="list"><li class="env__box">coordinator</li><li class="env__box">worker</li><li class="env__box">worker</li></ul></div>
+      <ul class="env__services" role="list"><li class="env__box"><span class="concept-mark" data-concept="step" aria-hidden="true">■</span> coordinator</li><li class="env__gate"><span class="concept-mark" data-concept="gate" aria-hidden="true">◆</span> readiness gate</li><li class="env__box"><span class="concept-mark" data-concept="step" aria-hidden="true">■</span> worker</li><li class="env__box"><span class="concept-mark" data-concept="step" aria-hidden="true">■</span> worker</li></ul></div>
       </div>
-      </div><figcaption id="hero-figure-caption" class="sr-only">The same three programs in two places: on your laptop, Docker starts them; on a cluster, they run inside one allocation on one node.</figcaption></figure>
+      </div><figcaption id="hero-figure-caption" class="sr-only">The same programs in two places. On your laptop, Docker starts a coordinator and two workers on your computer, with no time limit, and a healthcheck holds the workers until the coordinator is ready. On a shared cluster, they run inside one allocation, on one node for a fixed time, each as a job step, and the workers start only after the readiness gate passes.</figcaption></figure>
   actions:
     - text: Take the five-minute tour
       link: /guide/tour/
       variant: primary
+    - text: Run the example
+      link: /start/
+      variant: minimal
+      icon: right-arrow
 ---
 import ConceptMap from '../../components/ConceptMap.astro';
 import Crosswalk from '../../components/Crosswalk.astro';
@@ -34,20 +43,21 @@ import { CURRENT_RECORD_PATH } from '../current-record';
 <section class="home-doors" aria-labelledby="doors-title">
 <h2 id="doors-title" class="sr-only">Pick your path</h2>
 <Doors doors={[
-  { id: 'understand', eyebrow: 'New to Slurm or PBS? Start here', title: 'Understand the model', href: '/guide/tour/', linkText: 'Take the five-minute tour',
-    secondary: { lead: 'Already have cluster access?', text: 'Run the example', href: '/start/' },
+  { id: 'understand', audience: 'New to Slurm or PBS', title: 'Understand the model', href: '/guide/tour/', linkText: 'Take the five-minute tour',
     summary: 'Why your Compose stack cannot start the same way on a shared cluster, and what you do instead. No cluster account needed.' },
-  { id: 'translate', eyebrow: 'Already submit batch jobs?', title: 'Translate it', href: '/guide/compose-to-hpc-translation/', linkText: 'Translate a Compose file',
+  { id: 'translate', audience: 'Already submit batch jobs', title: 'Translate your stack', href: '/guide/compose-to-hpc-translation/', linkText: 'Translate a Compose file',
     summary: 'See what each part of your Compose file becomes on a cluster, then edit the example job to run your own services.' },
-  { id: 'evaluate', eyebrow: 'Research software engineers & center staff', title: 'Evaluate and adopt', href: '/adoption/evaluate/', linkText: 'Read the evaluation guide',
+  { id: 'evaluate', audience: 'RSEs and center staff', title: 'Evaluate and adopt', href: '/adoption/evaluate/', linkText: 'Read the evaluation guide',
     summary: 'What the pattern assumes, where it was tested, and when a service your center already runs is the better choice.' },
 ]} />
 </section>
 
-<ConceptMap title="The big idea">A scheduler (Slurm, at most centers) decides where and when your stack runs. Inside one <a href="/about/glossary/#allocation">allocation</a>, four familiar Compose ideas change meaning. Each keeps the same color and shape on every page of this site.</ConceptMap>
+<ConceptMap title="The allocation is the orchestrator">A scheduler, such as Slurm or PBS, grants your job a share of the cluster for a fixed time: an <a href="/about/glossary/#allocation">allocation</a>. Inside it, four familiar Compose ideas change meaning. Each keeps the same color and shape on every page of this site.</ConceptMap>
 
 
 <Crosswalk><a slot="record" href={CURRENT_RECORD_PATH}>Test record</a></Crosswalk>
+
+<p class="home-scope not-content" id="laptop-scope"><strong>What “laptop” means here.</strong> Any computer where you run Docker Compose today: Linux, or macOS and Windows through Docker Desktop’s Linux VM, and a Chromebook only if its Linux environment can run Docker. On the cluster, your services run in Apptainer or Charliecloud, which run only on Linux. An image you build on an Apple Silicon Mac (<code>arm64</code>) needs <code>--platform linux/amd64</code> to run on an <code>x86_64</code> cluster. The pattern covers one node, so work that spans nodes, such as MPI across nodes, is out of scope: see <a href="/adoption/evaluate/#when-not">when not to use this pattern</a>.</p>
 
 <p class="site-facts not-content"><span id="close-title"></span>Here from the SC26 poster or a talk? <a href="/about/talks-and-papers/">Talk and poster links</a></p>
 

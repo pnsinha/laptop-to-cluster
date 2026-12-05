@@ -39,7 +39,7 @@ describe('home page crosswalk', () => {
     it(`gives ${concept.label} only its own lines, beside each other`, () => {
       const block = panel(`crosswalk-${concept.key}`);
       expect(block).not.toMatch(/\shidden[\s>]/);
-      expect(text(/<h3[^>]*>([\s\S]*?)<\/h3>/.exec(block)![1])).toBe(text(`${concept.was} → becomes ${concept.article ? `${concept.article} ` : ''}${concept.label.toLowerCase()}`));
+      expect(text(/<h3[^>]*>([\s\S]*?)<\/h3>/.exec(block)![1])).toBe(text(`${concept.was} → becomes ${concept.label}`));
       for (const pane of ['compose', 'sbatch', 'coordinator']) expect(paneRows(block, pane), `${concept.key} ${pane}`).toEqual(expected(pane, concept.key));
     });
   }
