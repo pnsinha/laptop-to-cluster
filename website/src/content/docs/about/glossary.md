@@ -30,10 +30,10 @@ Each entry starts in plain language. The "Compose" notes show what the idea repl
 <dd>The one service that hands out work and collects results. It starts first, and no worker starts until the readiness gate has passed.</dd>
 <dt id="worker"><strong>worker</strong></dt>
 <dd>A program that asks the coordinator for tasks and sends back results. Workers start only after the readiness gate passes.</dd>
-<dt id="readiness-gate"><strong class="c-gate">readiness gate</strong></dt>
-<dd>A time-limited check that the coordinator gives the exact right answer before any worker starts. It proves the coordinator can serve. It does not prove that any result is right; that is verification. <em>Compose:</em> <code>healthcheck</code> plus <code>depends_on</code>.</dd>
-<dt id="verification"><strong>verification</strong></dt>
-<dd>Your check that every result is correct. Only a full pass writes the success marker (<code>result.json</code>). A job can pass the readiness gate and still produce wrong results; only verification catches that. It belongs to your application, so you replace it with your own definition of correct. <em>Compose:</em> no built-in equivalent; the Module 1 sketch uses a one-shot <code>verify</code> service. See also <a href="#verifier">verifier</a> and <a href="#success-marker">success marker</a>.</dd>
+<dt id="readiness-gate"><strong class="c-gate">readiness gate</strong><span id="readiness-check"></span><span id="semantic-readiness"></span><span id="readiness-contract"></span></dt>
+<dd>A time-limited check that the coordinator gives the exact right answer before any worker starts. It proves the coordinator can serve. It does not prove that any result is right; that is verification. Also called a readiness check or semantic readiness; the exact answer it waits for is its readiness contract. <em>Compose:</em> <code>healthcheck</code> plus <code>depends_on</code>.</dd>
+<dt id="verification"><strong>verification</strong><span id="verifier"></span></dt>
+<dd>Your check that every result is correct. Only a full pass writes the success marker (<code>result.json</code>). A job can pass the readiness gate and still produce wrong results; only verification catches that. It belongs to your application, so you replace it with your own definition of correct. The program that does it is the verifier. <em>Compose:</em> no built-in equivalent; the Module 1 sketch uses a one-shot <code>verify</code> service. See also <a href="#success-marker">success marker</a>.</dd>
 <dt id="job-scoped-scratch"><strong class="c-scratch">job-scoped scratch</strong></dt>
 <dd>Temporary job storage: a private folder made for one job. Do not keep anything there that you need later. Whether and when it is cleared depends on your center. <em>Compose:</em> a named volume.</dd>
 <dt id="loopback"><strong class="c-net">loopback</strong></dt>
@@ -107,16 +107,8 @@ Each entry starts in plain language. The "Compose" notes show what the idea repl
 <dd>A short fingerprint of a file’s contents. If the file changes, so does the fingerprint, which is how the job knows the image and input match their recorded checksums.</dd>
 <dt id="inert-input"><strong>inert input</strong></dt>
 <dd>Input parsed as data rather than evaluated as code or shell commands.</dd>
-<dt id="readiness-check"><strong>readiness check</strong></dt>
-<dd>A test that confirms a service can perform its required operation before dependent work starts.</dd>
-<dt id="semantic-readiness"><strong>semantic readiness</strong></dt>
-<dd>A readiness check that verifies a correct service response rather than only an open port.</dd>
 <dt id="success-marker"><strong>success marker</strong></dt>
 <dd>The file that says a run succeeded. In the example it is <code>result.json</code>, and only the verifier writes it, after the results pass its checks.</dd>
-<dt id="readiness-contract"><strong>readiness contract</strong></dt>
-<dd>The specific response a service must produce before dependent work starts: the agreed meaning of “ready” that a readiness check enforces.</dd>
-<dt id="verifier"><strong>verifier</strong></dt>
-<dd>A program that compares workflow outputs against documented success criteria and writes the success marker only when they pass.</dd>
 <dt id="workflow-package"><strong>workflow package</strong></dt>
 <dd>The complete, release-pinned code that you download and submit, as opposed to the excerpts shown on the site for teaching.</dd>
 <dt id="teaching-excerpt"><strong>teaching excerpt</strong></dt>
