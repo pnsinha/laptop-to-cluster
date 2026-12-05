@@ -128,6 +128,8 @@ The `baseline.sbatch` excerpts below are lines from the script itself, in order;
 
 The baseline covers one node, services that talk over loopback, inert inputs with fixed limits, and run files in [job-scoped scratch](/about/glossary/#job-scoped-scratch) that your center may clear. It does not show multi-node networking, long-running services, cross-center portability, performance scaling, or production support. GPUs and more than one node are **Designed, not run**. The PBS template is Tested on ALCF Polaris ([Module 4](/guide/slurm-and-pbs-templates/)). The full list is at [what hasn't been tested yet](/adoption/evaluate/#not-tested).
 
+<section class="key-points" aria-labelledby="key-points">
+
 ## Key points
 
 - The workflow source is both a demonstrator (it shows the pattern running) and a template (you edit it for your own application).
@@ -135,6 +137,8 @@ The baseline covers one node, services that talk over loopback, inert inputs wit
 - Every JSON file here is read by a program. Only `inputs/tasks.json` and `expected/results.json` are also written by a person.
 - Success means `result.json` says `"status": "success"`. A zero exit alone is not success.
 - To adapt it, keep the gate, replace the verification check, and follow Module 3's list of files and settings.
+
+</section>
 
 </article>
 <section class="reading-section" aria-labelledby="completion">

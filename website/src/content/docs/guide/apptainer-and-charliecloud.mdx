@@ -129,6 +129,8 @@ These four observations come from work outside this guide's workflow. They are n
 
 </details>
 
+<section class="key-points" aria-labelledby="key-points">
+
 ## Key points
 
 - One OCI image can feed both runtimes: a SIF file for Apptainer, a SquashFS file or a directory for Charliecloud.
@@ -137,6 +139,8 @@ These four observations come from work outside this guide's workflow. They are n
 - `--nv` brings the host's GPU libraries in for you. With Charliecloud, CDI, `ch-fromhost` or your own binds do that.
 - Both runtimes need unprivileged user namespaces. Ask your center what is enabled and which versions are installed.
 - Apptainer is Tested here, with Slurm on Purdue Anvil and with PBS on ALCF Polaris. Charliecloud with this workflow is Designed, not run.
+
+</section>
 
 </article>
 <section class="reading-section" aria-labelledby="completion">

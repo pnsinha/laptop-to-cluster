@@ -86,12 +86,16 @@ This is a draft: v1.0 arrives with the final release, and the full checklist wit
 - Someone owns building and approving the image.
 - For anything sensitive, you have chosen between whole-node requests and added authentication.
 
+<section class="key-points" aria-labelledby="key-points">
+
 ## Key points
 
 - The pattern assumes Slurm or PBS, exclusive single-task job steps under Slurm, Apptainer, compute-node loopback and private scratch. Each assumption has a way to check it.
 - The test records state what was run, where and when. Everything else is Shim-tested or Designed, not run.
 - It is the wrong tool for public endpoints, multi-tenant services, durable data, operations needs, self-recovering components and multi-node coupling.
 - If your center already offers a platform for your case, use it.
+
+</section>
 
 </article>
 <section class="sources-scope" aria-labelledby="sources-scope-heading">

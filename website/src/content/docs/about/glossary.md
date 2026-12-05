@@ -3,7 +3,7 @@ title: "Glossary"
 description: "Definitions for the HPC and container terms used across the Laptop-to-Cluster guide."
 lastUpdated: 2026-12-04
 ---
-<article>
+<article class="glossary">
 
 <span id="ten-core-terms"></span>
 
@@ -17,27 +17,27 @@ Each entry starts in plain language. The "Compose" notes show what the idea repl
 <dt id="login-node"><strong>login node</strong></dt>
 <dd>The machine you sign in to on a cluster. You edit files and submit jobs there. Everyone signed in shares it, so heavy work does not run there.</dd>
 <dt id="compute-node"><strong>compute node</strong></dt>
-<dd>A machine the scheduler runs jobs on. You reach one only through a job: a batch job, or an interactive job that gives you a shell there. Its software can differ from the login node’s, so check commands such as <code>apptainer</code> on a compute node. <em>Compose:</em> the machine your containers run on; on a laptop, the laptop itself.</dd>
+<dd>A machine the scheduler runs jobs on. You reach one only through a job: a batch job, or an interactive job that gives you a shell there. Its software can differ from the login node’s, so check commands such as <code>apptainer</code> on a compute node. <span class="glossary__compose"><em>Compose:</em> the machine your containers run on; on a laptop, the laptop itself.</span></dd>
 <dt id="allocation"><strong>allocation</strong></dt>
-<dd>The share of the cluster, for a fixed amount of time, that the scheduler grants to your job. Everything you run happens inside it, and it ends when the time is up. <em>Compose:</em> the stretch between <code>docker compose up</code> and <code>down</code>.</dd>
+<dd>The share of the cluster, for a fixed amount of time, that the scheduler grants to your job. Everything you run happens inside it, and it ends when the time is up. <span class="glossary__compose"><em>Compose:</em> the stretch between <code>docker compose up</code> and <code>down</code>.</span></dd>
 <dt id="job-id"><strong>job id</strong></dt>
 <dd>The number the scheduler gives a job when you submit it. Slurm prints it as <code>Submitted batch job 1234</code>; PBS prints an id such as <code>1234.server</code>. You use it to check on the job, cancel it, and find its output.</dd>
 <dt id="job-step"><strong class="c-step">job step</strong></dt>
-<dd>A program the scheduler launches and tracks inside your allocation. In Slurm, each <code>srun</code> command starts one. <em>Compose:</em> a service.</dd>
+<dd>A program the scheduler launches and tracks inside your allocation. In Slurm, each <code>srun</code> command starts one. <span class="glossary__compose"><em>Compose:</em> a service.</span></dd>
 <dt id="coordinator"><strong>coordinator</strong></dt>
 <dd>The one service that hands out work and collects results. It starts first, and no worker starts until the readiness gate has passed.</dd>
 <dt id="worker"><strong>worker</strong></dt>
 <dd>A program that asks the coordinator for tasks and sends back results. Workers start only after the readiness gate passes.</dd>
 <dt id="readiness-gate"><strong class="c-gate">readiness gate</strong><span id="readiness-check"></span><span id="semantic-readiness"></span><span id="readiness-contract"></span></dt>
-<dd>A time-limited check that the coordinator gives the exact right answer before any worker starts. It proves the coordinator can serve. It does not prove that any result is right; that is verification. Also called a readiness check or semantic readiness; the exact answer it waits for is its readiness contract. <em>Compose:</em> <code>healthcheck</code> plus <code>depends_on</code>.</dd>
+<dd>A time-limited check that the coordinator gives the exact right answer before any worker starts. It proves the coordinator can serve. It does not prove that any result is right; that is verification. Also called a readiness check or semantic readiness; the exact answer it waits for is its readiness contract. <span class="glossary__compose"><em>Compose:</em> <code>healthcheck</code> plus <code>depends_on</code>.</span></dd>
 <dt id="verification"><strong>verification</strong><span id="verifier"></span></dt>
-<dd>Your check that every result is correct. Only a full pass writes the success marker (<code>result.json</code>). A job can pass the readiness gate and still produce wrong results; only verification catches that. It belongs to your application, so you replace it with your own definition of correct. The program that does it is the verifier. <em>Compose:</em> no built-in equivalent; the Module 1 sketch uses a one-shot <code>verify</code> service. See also <a href="#success-marker">success marker</a>.</dd>
+<dd>Your check that every result is correct. Only a full pass writes the success marker (<code>result.json</code>). A job can pass the readiness gate and still produce wrong results; only verification catches that. It belongs to your application, so you replace it with your own definition of correct. The program that does it is the verifier; see also <a href="#success-marker">success marker</a>. <span class="glossary__compose"><em>Compose:</em> no built-in equivalent; the Module 1 sketch uses a one-shot <code>verify</code> service.</span></dd>
 <dt id="job-scoped-scratch"><strong class="c-scratch">job-scoped scratch</strong></dt>
-<dd>Temporary job storage: a private folder made for one job. Do not keep anything there that you need later. Whether and when it is cleared depends on your center. <em>Compose:</em> a named volume.</dd>
+<dd>Temporary job storage: a private folder made for one job. Do not keep anything there that you need later. Whether and when it is cleared depends on your center. <span class="glossary__compose"><em>Compose:</em> a named volume.</span></dd>
 <dt id="loopback"><strong class="c-net">loopback</strong></dt>
-<dd>Local-only access: the address (usually <code>127.0.0.1</code>) a machine uses to talk to itself. It keeps a service off the network, but other jobs on the same node can still reach it. <em>Compose:</em> replaces a published <code>ports</code> entry. Services in this pattern listen on it by default; reaching them from beyond the node needs access your center approves.</dd>
+<dd>Local-only access: the address (usually <code>127.0.0.1</code>) a machine uses to talk to itself. It keeps a service off the network, but other jobs on the same node can still reach it. Services in this pattern listen on it by default; reaching them from beyond the node needs access your center approves. <span class="glossary__compose"><em>Compose:</em> replaces a published <code>ports</code> entry.</span></dd>
 <dt id="ssh-tunnel"><strong class="c-net">SSH tunnel</strong></dt>
-<dd>An approved, encrypted path from your own computer to a service on a compute node, if your center allows one. <em>Compose:</em> replaces a published port.</dd>
+<dd>An approved, encrypted path from your own computer to a service on a compute node, if your center allows one. <span class="glossary__compose"><em>Compose:</em> replaces a published port.</span></dd>
 </dl>
 
 ## Evidence words

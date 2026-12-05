@@ -930,8 +930,6 @@
     .crosswalk__pane[data-pane="coordinator"] { grid-column: 2; grid-row: 2; }
   }
 
-  /* ---------- home bottom: closing actions, author credit ---------- */
-
   /* ---------- evidence: badge, panel, record summary ---------- */
   .applicability-projection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); max-inline-size: var(--measure-prose); margin-block: var(--space-6); }
   .applicability-projection > * { margin: 0; }
@@ -1187,10 +1185,13 @@
   .source-excerpt pre code { white-space: pre; }
   .implementation-reference, .source-excerpt, .source-excerpt figcaption { min-inline-size: 0; }
 
-  /* ---------- guide page groups ---------- */
-  .resource-section { margin-block-start: var(--space-10); }
-  .resource-section__header { max-inline-size: var(--measure-prose); margin-block-end: var(--space-4); }
-  .resource-section__question { max-inline-size: var(--measure-prose); margin-block-start: var(--space-1); color: var(--muted); font-size: var(--text-base); }
+  /* ---------- key points: each module's recap, a tinted card ---------- */
+  /* A surface tint, a hairline frame and a primary rule at the start edge: a recap, set apart from the
+     lists above it, and unlike the warning notice (yellow, double rule) or the four concept colours. */
+  .sl-markdown-content .key-points { margin-block-start: var(--flow-section); padding: var(--space-4) var(--space-5); background: var(--surface); border: var(--border-thin) solid var(--rule); border-inline-start: 4px solid var(--primary); border-radius: var(--radius-small); }
+  .key-points > * + * { margin-block-start: var(--flow-body); }
+  .key-points > h2 { margin-block-start: 0; }
+  .key-points > h2 + ul { margin-block-start: var(--flow-tight); }
 
   /* ---------- glossary terms: one weight, the headings' own ---------- */
   /* A glossary term is a dt with an id (no other dt in page content has one) and a strong inside.
@@ -1198,6 +1199,16 @@
      the whole term takes the headings' 600 instead. */
   .sl-markdown-content dt[id]:not(:where(.not-content *)),
   .sl-markdown-content dt[id]:not(:where(.not-content *)) strong { font-weight: var(--weight-semibold); }
+  /* Glossary entries: a hairline between entries; the entry a link lands on (its own id, or a folded
+     term's id inside it, such as #verifier) is marked with the surface tint and a primary rule drawn
+     inside its box, so nothing moves; each "Compose:" note sits on its own quieter line. */
+  .glossary dt[id] { padding-block-start: var(--space-3); border-block-start: var(--border-thin) solid var(--rule); }
+  .glossary dl > dt[id]:first-child { padding-block-start: 0; border-block-start: 0; }
+  .glossary dd { padding-block-end: var(--space-3); }
+  .glossary :is(dt:target, dt:has(:target)), .glossary :is(dt:target, dt:has(:target)) + dd { padding-inline: var(--space-3); background: var(--surface); box-shadow: inset 3px 0 0 var(--primary); }
+  .glossary :is(dt:target, dt:has(:target)), .glossary dl > dt[id]:first-child:is(:target, :has(:target)) { padding-block-start: var(--space-3); }
+  .glossary :is(dt:target, dt:has(:target)) + dd { margin-block-start: 0; padding-block-start: var(--space-1); }
+  .glossary__compose { display: block; margin-block-start: var(--space-2); color: var(--muted); font-family: var(--font-body); font-size: var(--text-fine); line-height: var(--leading-fine); }
 
   /* ---------- footer: the pager, then the site information block ---------- */
   /* Under the rule: the site links, then one line with the funding note at its start and the edit link
@@ -1349,6 +1360,8 @@
     :focus-visible { outline: 2px solid Highlight; outline-offset: var(--focus-offset); }
     a:where(:any-link) { color: LinkText; }
     .door, .record-summary, .evidence-rows, .timeline__steps, .crosswalk__pane pre, pre, .technical-figure, .env, .env__box, .env__alloc, .env__cmd code { border: 1px solid CanvasText; }
+    .key-points { border-inline-start: 4px solid CanvasText; }
+    .glossary :is(dt:target, dt:has(:target)), .glossary :is(dt:target, dt:has(:target)) + dd { outline: 2px solid Highlight; }
     .env__alloc { border: var(--border-strong) dashed CanvasText; }
     .timeline__step[aria-current="step"] { outline-color: Highlight; }
     .timeline__mark--verify { border-color: CanvasText; }
