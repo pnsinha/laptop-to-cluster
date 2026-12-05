@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { STATUS_LABELS } from '../../src/content/status-labels';
 import { pages } from './dist';
 
-/* One wording for the three status labels: every page listed here shows each label followed by its
-   definition from src/content/status-labels.ts, word for word, in the visible text of its main
-   element. A colon may sit between the label and the definition. A page joins the check by adding
-   its path to PAGES. */
-const PAGES = ['/guide/tour/', '/about/cheat-sheet/', '/adoption/evaluate/', '/about/glossary/', '/guide/compose-to-hpc-translation/'];
+/* One wording, one home: the glossary is the only page that spells out the three status labels, each
+   followed by its definition from src/content/status-labels.ts, word for word, in the visible text of
+   its main element. A colon may sit between the label and the definition. Every other page uses the
+   labels without defining them; the pages in POINTERS link to the glossary's entry instead. */
+const HOME = '/about/glossary/';
+const POINTERS = ['/guide/tour/', '/about/cheat-sheet/', '/adoption/evaluate/', '/guide/compose-to-hpc-translation/', '/guide/slurm-and-pbs-templates/', '/guide/apptainer-and-charliecloud/'];
+const ENTRY = '/about/glossary/#evidence-vocabulary';
 
 /* Visible text: a tag that starts a block reads as a space, an inline tag (strong, a, code) as
    nothing, so "<strong>Tested</strong>: it ran" reads "Tested: it ran". Entities are decoded. */
@@ -30,11 +32,24 @@ describe('status labels', () => {
     expect(STATUS_LABELS.map(({ label }) => label)).toEqual(['Tested', 'Shim-tested', 'Designed, not run']);
   });
 
-  for (const path of PAGES) {
-    it(`have one wording on ${path}`, () => {
+  it(`have one wording, on ${HOME}`, () => {
+    expect(html(HOME), `${HOME} is not built`).toBeDefined();
+    const shown = visible(main(html(HOME)!));
+    expect(STATUS_LABELS.filter((entry) => !defined(entry).test(shown)).map(({ label }) => label)).toEqual([]);
+  });
+
+  it('are defined on no other page', () => {
+    const elsewhere = pages.filter(({ path }) => path !== HOME).flatMap(({ path, html: page }) => {
+      const shown = visible(main(page));
+      return STATUS_LABELS.filter(({ definition }) => shown.includes(definition)).map(({ label }) => `${path} ${label}`);
+    });
+    expect(elsewhere).toEqual([]);
+  });
+
+  for (const path of POINTERS) {
+    it(`point to the glossary entry from ${path}`, () => {
       expect(html(path), `${path} is not built`).toBeDefined();
-      const shown = visible(main(html(path)!));
-      expect(STATUS_LABELS.filter((entry) => !defined(entry).test(shown)).map(({ label }) => label)).toEqual([]);
+      expect(main(html(path)!)).toContain(`href="${ENTRY}"`);
     });
   }
 

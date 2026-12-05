@@ -73,13 +73,7 @@ Where a row says Tested without naming a system, it ran on Purdue Anvil under Sl
 | the same pattern on a PBS-family scheduler | `pbs/baseline.pbs`: each service is an ordinary background process inside the allocation, not a job step ([Module 4](/guide/slurm-and-pbs-templates/)) | Tested on ALCF Polaris |
 | the same pattern with Charliecloud instead of Apptainer | A `ch-run` launch line ([Module 5](/guide/apptainer-and-charliecloud/)) | Designed, not run |
 
-The status column uses the site's three labels:
-
-- **Tested**: it ran on a named cluster. The test record says which cluster and when.
-- **Shim-tested**: it ran off-cluster, against test fixtures or local Docker, never on a cluster.
-- **Designed, not run**: it follows the same pattern, but nobody has run it yet.
-
-[What was tested where](/adoption/evaluate/#not-tested) names the clusters and links the full test records.
+The status column uses the site's three labels, which the [glossary](/about/glossary/#evidence-vocabulary) defines. [What was tested where](/adoption/evaluate/#not-tested) names the clusters and links the full test records.
 
 ## Step 3: Fill in the template
 

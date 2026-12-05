@@ -7,8 +7,6 @@ l2c:
   kindLine: "Module 0 · Reading · about 5 min"
   lede: "Why docker compose up stops working on a shared cluster, what you do instead in six steps, and whether this guide is for you."
 ---
-import Timeline from '../../../components/Timeline.astro';
-
 <section class="module-overview" aria-labelledby="module-overview-heading">
 
 ## Before you start {#module-overview-heading}
@@ -48,9 +46,7 @@ It teaches only as much Slurm, PBS and Apptainer as the example needs. It does n
 
 You ask the scheduler (the program, usually Slurm, that shares out the cluster; see [batch scheduler](/about/glossary/#batch-scheduler)) for a fixed share of one machine for a fixed time. That share is your [allocation](/about/glossary/#allocation). When it is granted, one script starts each service inside it, checks that they work, runs the job and cleans up. Everything stops when the allocation ends.
 
-The figure shows the script's six steps, in order.
-
-<Timeline />
+<span id="timeline-title"></span>The script has six steps, in order: get an allocation, start the coordinator, pass the readiness gate, run the workers, verify the results, and clean up. [Module 2](/guide/baseline-single-node-pattern/#how-the-baseline-works) shows them on a timeline.
 
 ## The six steps in detail
 
@@ -100,11 +96,7 @@ Reaching a service from beyond its node needs access your center approves, such 
 
 ## Did this really run?
 
-Pages on this site use three labels, and each means one thing.
-
-- **Tested**: it ran on a named cluster. The test record says which cluster and when.
-- **Shim-tested**: it ran off-cluster, against test fixtures or local Docker, never on a cluster.
-- **Designed, not run**: it follows the same pattern, but nobody has run it yet.
+Pages on this site use three labels, Tested, Shim-tested and Designed, not run, and each means one thing; the [glossary](/about/glossary/#evidence-vocabulary) defines them.
 
 The example workflow is Tested with Slurm on Purdue Anvil and with PBS on ALCF Polaris. The badge on [Module 2](/guide/baseline-single-node-pattern/) opens the Slurm test record. Anything beyond those two records, such as other centers or GPUs, is Shim-tested or Designed, not run. [What was tested where](/adoption/evaluate/#not-tested) lists all three.
 

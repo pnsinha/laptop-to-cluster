@@ -1,7 +1,7 @@
-/* The three status labels, in order, each with the one definition the site uses for it. The pages
-   that spell the labels out (the tour, the cheat sheet, Evaluate and adopt, the glossary, Module 3) use
-   these definitions word for word, after the label and a colon; tests/built/status-labels.test.ts
-   holds them to this file. The home page carries no key (Parm, Dec 4, 2026). */
+/* The three status labels, in order, each with the one definition the site uses for it. Only the
+   glossary spells the definitions out, word for word, after the label and a colon; other pages use the
+   labels and link to the glossary's entry. tests/built/status-labels.test.ts holds the glossary to this
+   file and the other pages to the link. The home page carries no key (Parm, Dec 4, 2026). */
 export interface StatusLabel { label: string; definition: string }
 
 export const STATUS_LABELS: readonly StatusLabel[] = [
