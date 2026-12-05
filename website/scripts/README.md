@@ -10,7 +10,7 @@ The build, check and release tooling. Most scripts run through an npm command; t
 | `publication.mjs` | `npm run validate:built`, `npm run validate:policy`, `npm run validate:boundary` | The publication validator: built HTML, links, canonical metadata and footer; dependency, motion, font and deployment policy, including that only jobs in the `preview`, `production` and `production-recovery` environments read the Cloudflare secrets; the boundary scan for terms that must never be published |
 | `validate-evidence.ts` | `npm run validate:evidence` | Checks every evidence bundle a test record cites: files, checksums, versions and review dates |
 | `validate-repository.ts` | `npm run validate:repository` | Checks the required project files exist and the evidence records are valid |
-| `validate-release.ts` | `npm run validate:release` | Checks the release workflows and the built output |
+| `validate-release.ts` | `npm run validate:release` | Checks the release workflows, the built output and, for a release, the date of its feed entry |
 
 `npm run publication:validate` runs every check above except the browser scan, and adds the boundary scan; `npm run validate` is the whole release gate. The boundary scan needs the `L2C_BOUNDARY_PATTERN` secret (CI) or the maintainer’s untracked pattern file, so it fails for other contributors; see [`CONTRIBUTING.md`](../../.github/CONTRIBUTING.md).
 

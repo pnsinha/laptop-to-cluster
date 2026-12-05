@@ -2,12 +2,14 @@
 /* The page footer: Starlight's previous/next links, then the site information: the site links, and
    one line with the funding note at its start and Starlight's edit link and last-updated date at its
    end. The note links the full acknowledgment, which appears verbatim on the attribution page (from
-   acknowledgment.ts); a built-site test and the publication check hold both.
+   acknowledgment.ts); a built-site test and the publication check hold both, and the link comes from
+   FUNDING_LINK, the address the publication check looks for.
    It also loads the Copy buttons for code blocks, since it is on every page. */
 import EditLink from '@astrojs/starlight/components/EditLink.astro';
 import LastUpdated from '@astrojs/starlight/components/LastUpdated.astro';
 import Pagination from '@astrojs/starlight/components/Pagination.astro';
 import { currentRelease } from '../../../plugins/release-refs.mjs';
+import { FUNDING_LINK } from '../../../scripts/publication.mjs';
 
 const release = currentRelease();
 /* Starlight's pager, only when the page has a previous or a next page (the home page and the test records have neither). */
@@ -31,7 +33,7 @@ const links = [
       </ul>
     </nav>
     <div class="l2c-footer__line">
-      <p class="l2c-footer__funding">This work was supported by a <a href="/about/attribution/#funding-acknowledgment">Better Scientific Software Fellowship</a>.</p>
+      <p class="l2c-footer__funding">This work was supported by a <a href={FUNDING_LINK}>Better Scientific Software Fellowship</a>.</p>
       <div class="l2c-footer__meta">
         <EditLink />
         <LastUpdated />

@@ -3,9 +3,11 @@
    comparison has room, and the task over two labelled parts when it does not. A container query sets
    the layout, so it follows the comparison's own width, not the window's. A command wraps only after a
    space, "=" or ",", never inside a flag or a placeholder, so nothing scrolls sideways; a wrapped line
-   hangs under its first line. The table keeps its roles when the narrow layout changes its display, as
-   the "What varies by center" table does, and its column headers are read out in both layouts. In the text,
-   `backticks` mark code and [text](href) marks a link (src/content/scheduler-comparisons.ts). */
+   hangs under its first line. The narrow layout sets display: block on the table itself, and some
+   browsers (WebKit) then stop exposing it as a table, so the table, its rows and its cells carry
+   explicit roles; its column headers are read out in both layouts. In the task, the note and the
+   text under the task, `backticks` mark code and [text](href) marks a link
+   (src/content/scheduler-comparisons.ts). */
 import { commandParts } from '../content/command-parts';
 import type { SchedulerCell, SchedulerRow } from '../content/scheduler-comparisons';
 
@@ -50,7 +52,7 @@ const cells = (row: SchedulerRow) => [
       {rows.map((row) => (
         <tr role="row">
           <th role="rowheader" scope="row">
-            {pieces(row.task).map((piece) => (piece.kind === 'code' ? <code>{piece.text}</code> : piece.text))}
+            {pieces(row.task).map((piece) => (piece.kind === 'code' ? <code>{commandParts(piece.text).map((part, index) => <>{index > 0 && <wbr />}<span class="sc__part">{part}</span></>)}</code> : piece.kind === 'link' ? <a href={piece.href}>{piece.text}</a> : piece.text))}
             {row.about && <span class="sc__about">{pieces(row.about).map((piece) => (piece.kind === 'code' ? <code>{commandParts(piece.text).map((part, index) => <>{index > 0 && <wbr />}<span class="sc__part">{part}</span></>)}</code> : piece.kind === 'link' ? <a href={piece.href}>{piece.text}</a> : piece.text))}</span>}
           </th>
           {cells(row).map(({ label: scheduler, cell }) => (
