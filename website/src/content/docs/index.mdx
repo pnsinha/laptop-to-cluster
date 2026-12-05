@@ -26,7 +26,6 @@ hero:
       link: /guide/tour/
       variant: primary
 ---
-import { LinkButton } from '@astrojs/starlight/components';
 import ConceptMap from '../../components/ConceptMap.astro';
 import Crosswalk from '../../components/Crosswalk.astro';
 import Doors from '../../components/Doors.astro';
@@ -50,13 +49,5 @@ import { CURRENT_RECORD_PATH } from '../current-record';
 
 <Crosswalk><a slot="record" href={CURRENT_RECORD_PATH}>Test record</a></Crosswalk>
 
-<section class="home-close not-content" aria-labelledby="close-title">
-<h2 id="close-title">Ready to start?</h2>
-<p>New to Slurm or PBS? Begin with the tour. If you already submit batch jobs, go straight to the translation guide.</p>
-<div class="home-close__actions">
-<LinkButton href="/guide/tour/" variant="secondary">Take the five-minute tour</LinkButton>
-<LinkButton href="/guide/compose-to-hpc-translation/" variant="minimal">Translate your Compose file</LinkButton>
-</div>
-<p class="site-facts">Here from the SC26 poster or a talk? <a href="/about/talks-and-papers/">Talk and poster links</a></p>
-</section>
+<p class="site-facts not-content"><span id="close-title"></span>Here from the SC26 poster or a talk? <a href="/about/talks-and-papers/">Talk and poster links</a></p>
 

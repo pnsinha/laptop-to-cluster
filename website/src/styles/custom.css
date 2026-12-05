@@ -729,7 +729,7 @@
   :where([data-has-hero]) .sl-markdown-content > * + * { margin-block-start: var(--space-12); }
   .kicker { margin: 0; color: var(--accent); font-family: var(--font-body); font-size: var(--text-fine); font-weight: var(--weight-semibold); line-height: var(--leading-fine); }
   .site-facts { margin: 0; color: var(--muted); font-family: var(--font-body); font-size: var(--text-fine); line-height: var(--leading-fine); }
-  .home-doors > h2, .concepts > h2, .crosswalk > h2, .home-close > h2 { max-inline-size: var(--measure-prose); color: var(--primary); font-family: var(--font-display); font-size: var(--l-h2); font-weight: var(--weight-semibold); line-height: 1.2; text-wrap: balance; }
+  .home-doors > h2, .concepts > h2, .crosswalk > h2 { max-inline-size: var(--measure-prose); color: var(--primary); font-family: var(--font-display); font-size: var(--l-h2); font-weight: var(--weight-semibold); line-height: 1.2; text-wrap: balance; }
   .record-context { max-inline-size: var(--measure-prose); font-size: var(--text-fine); }
   .release-notes { margin-block-start: var(--flow-section); }
   /* Milestone 2: every release's notes in one disclosure; a footer link to a release opens it (OPEN_FRAGMENT_TARGET). */
@@ -931,9 +931,6 @@
   }
 
   /* ---------- home bottom: closing actions, author credit ---------- */
-  .home-close > p { max-inline-size: var(--measure-prose); }
-  .home-close__actions { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); align-items: center; margin-block-start: var(--space-4); }
-  .home-close__actions + .site-facts { margin-block-start: var(--space-4); }
 
   /* ---------- evidence: badge, panel, record summary ---------- */
   .applicability-projection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); max-inline-size: var(--measure-prose); margin-block: var(--space-6); }
