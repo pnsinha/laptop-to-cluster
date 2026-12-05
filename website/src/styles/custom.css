@@ -1050,6 +1050,8 @@
   /* ---------- code: always on the surface; Shiki picks light or dark per theme ---------- */
   code, pre, .technical-figure { font-family: var(--font-technical); }
   :not(pre) > code { padding: 0.0625em 0.25em; color: var(--text); background: var(--surface); border-radius: 0.25rem; overflow-wrap: anywhere; word-break: break-word; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  /* Inline code never breaks at a hyphen (plugins/code-line-breaks.mjs marks it): a short code stays on one line, a long one wraps only between its parts. */
+  .code-nobr { white-space: nowrap; }
   pre, .technical-figure { color: var(--text); background: var(--surface); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); font-size: var(--text-code); font-variant-numeric: tabular-nums; line-height: var(--leading-code); }
   pre { max-inline-size: 100%; padding: var(--space-4); overflow-x: auto; overscroll-behavior-inline: contain; tab-size: 2; }
   .technical-figure { max-inline-size: 100%; padding: var(--space-4); }
@@ -1500,6 +1502,8 @@
   .cheat-sheet th:first-child, .cheat-sheet td:first-child { white-space: nowrap; }
   .cheat-sheet code, .cheat-sheet pre { font-size: 8pt; }
   .cheat-sheet :not(pre) > code { padding: 0; border: 0; background: none; }
+  /* The one-page sheet needs every line it can get: printed code may wrap at its hyphens again. */
+  .cheat-sheet .code-nobr { white-space: normal; }
   .cheat-sheet pre { margin: 0 0 2pt; padding: 0 3pt; line-height: 1.2; white-space: pre-wrap; break-inside: avoid; }
   .cheat-sheet .cheat-sheet__screen-only { display: none; }
   /* The Slurm and PBS commands print side by side: each column is its paragraph, then its block. */
