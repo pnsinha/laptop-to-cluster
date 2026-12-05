@@ -901,39 +901,43 @@
   /* The door's time, from its page's kind line, set like that kind line. */
   .door__time { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--text-fine); line-height: var(--leading-fine); }
 
-  /* ---------- crosswalk: rule + shape by default ---------- */
+  /* ---------- crosswalk: one idea at a time ---------- */
+  /* Tabs (scripts/crosswalk-tabs.ts) over one panel per idea and an All lines panel. In an idea's
+     panel every line carries that idea, so every line takes its tint and its rule; code never wraps,
+     it scrolls inside its frame, and "···" marks lines left out. */
   .crosswalk { container-type: inline-size; }
-  .crosswalk__legend { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); margin-block: var(--space-4) 0; }
-  .crosswalk__term { display: flex; flex-direction: column; gap: 0.25rem; }
-  .crosswalk__term[data-concept="step"] { --cc: var(--c-step); }
-  .crosswalk__term[data-concept="gate"] { --cc: var(--c-gate); }
-  .crosswalk__term[data-concept="scratch"] { --cc: var(--c-scratch); }
-  .crosswalk__term[data-concept="net"] { --cc: var(--c-net); }
-  .crosswalk__term dt { color: var(--cc); font-weight: var(--weight-semibold); }
-  .crosswalk__term dd { margin: 0; color: var(--muted); font-size: var(--text-fine); }
-  .crosswalk__mark { color: var(--cc); font-family: var(--font-marks); font-weight: var(--weight-regular); line-height: 1; -webkit-user-select: none; user-select: none; }
+  .crosswalk [data-concept="step"] { --cc: var(--c-step); --cb: var(--c-step-bg); }
+  .crosswalk [data-concept="gate"] { --cc: var(--c-gate); --cb: var(--c-gate-bg); }
+  .crosswalk [data-concept="scratch"] { --cc: var(--c-scratch); --cb: var(--c-scratch-bg); }
+  .crosswalk [data-concept="net"] { --cc: var(--c-net); --cb: var(--c-net-bg); }
   .crosswalk__disclosure { margin-block-start: var(--space-4); }
-  .crosswalk__disclosure > summary { min-block-size: 2rem; padding-block: 0.25rem; cursor: pointer; color: var(--primary); font-weight: var(--weight-semibold); text-decoration: underline; text-underline-offset: 0.2em; }
-  .crosswalk__panes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); margin-block-start: var(--space-4); }
-  .crosswalk__pane { min-inline-size: 0; margin: 0; }
-  .crosswalk__pane figcaption { margin-block-end: var(--space-2); color: var(--muted); font-size: var(--text-fine); }
-  .crosswalk__pane figcaption a { font-size: var(--text-ui); }
-  .crosswalk__pane pre { margin: 0; padding-block: var(--space-3); padding-inline: 0; overflow-x: auto; color: var(--text); background: var(--surface); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); font-size: var(--text-code); line-height: var(--leading-code); tab-size: 2; }
+  .crosswalk__tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-4); padding-block-end: var(--space-3); border-block-end: var(--border-thin) solid var(--rule); }
+  .crosswalk__tabs[hidden] { display: none; }
+  .crosswalk__tab { box-sizing: border-box; min-block-size: 2.5rem; padding: var(--space-1) var(--space-3); color: var(--text); background: var(--raised); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); font: inherit; font-size: var(--text-label); font-weight: var(--weight-semibold); line-height: var(--leading-ui); cursor: pointer; }
+  .crosswalk__tab:hover { border-color: var(--cc, var(--primary)); }
+  .crosswalk__tab[aria-selected="true"] { background: var(--cb, var(--surface)); border-color: var(--cc, var(--primary)); box-shadow: inset 0 -3px 0 var(--cc, var(--primary)); }
+  .crosswalk__tab:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
+  .crosswalk__mark { margin-inline-end: 0.35em; color: var(--cc); font-family: var(--font-marks); font-weight: var(--weight-regular); line-height: 1; -webkit-user-select: none; user-select: none; }
+  .crosswalk__panel { margin-block-start: var(--space-5); }
+  .crosswalk__panel[hidden] { display: none; }
+  .crosswalk__bridge { margin: 0 0 var(--space-3); color: var(--text); font-family: var(--font-display); font-size: var(--l-term); font-weight: var(--weight-regular); line-height: 1.35; }
+  .crosswalk__to { margin-inline: 0.3em 0.1em; color: var(--muted); font-family: var(--font-body); }
+  .crosswalk__term { font-weight: var(--weight-semibold); }
+  .crosswalk__pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+  .crosswalk__arrow { display: none; }
+  .crosswalk__cluster { display: grid; gap: var(--space-3); min-inline-size: 0; }
+  .crosswalk__pane { min-inline-size: 0; margin: 0; overflow: hidden; background: var(--surface); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); }
+  .crosswalk__bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); padding: var(--space-2) var(--space-3); color: var(--muted); background: var(--raised); border-block-end: var(--border-thin) solid var(--rule); font-size: var(--text-fine); line-height: var(--leading-fine); }
+  .crosswalk__bar code { padding: 0; color: var(--text); background: none; font-size: var(--text-fine); }
+  .crosswalk__pane pre { margin: 0; padding-block: var(--space-3); padding-inline: 0; overflow-x: auto; color: var(--text); background: none; border: 0; border-radius: 0; font-size: var(--text-code); line-height: var(--leading-code); }
   .crosswalk__pane code { display: block; padding: 0; font-size: inherit; background: none; border: 0; }
-  .crosswalk__line { --ind: 1.6875rem; display: block; padding-block: 0; padding-inline-start: calc(var(--space-3) + var(--ind)); padding-inline-end: var(--space-4); text-indent: calc(-1 * var(--ind)); border-inline-start: var(--rule-concept) solid transparent; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .crosswalk__line:has(.crosswalk__n) { --ind: 3.9375rem; }
-  .crosswalk__line[data-concepts] { border-inline-start-color: var(--cc); }
-  .crosswalk__line[data-concepts^="step"] { --cc: var(--c-step); }
-  .crosswalk__line[data-concepts^="gate"] { --cc: var(--c-gate); }
-  .crosswalk__line[data-concepts^="scratch"] { --cc: var(--c-scratch); }
-  .crosswalk__line[data-concepts^="net"] { --cc: var(--c-net); }
-  .crosswalk__line .crosswalk__mark { display: inline-block; inline-size: 1.125rem; margin-inline-end: 0.5625rem; font-size: 0.875rem; text-align: center; text-indent: 0; -webkit-user-select: none; user-select: none; }
-  .crosswalk__n { display: inline-block; inline-size: 1.6875rem; margin-inline-end: 0.5625rem; color: var(--muted); text-align: end; text-indent: 0; -webkit-user-select: none; user-select: none; }
-  @container (min-width: 56rem) {
-    .crosswalk__panes { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
-    .crosswalk__pane[data-pane="compose"] { grid-column: 1; grid-row: 1 / span 2; }
-    .crosswalk__pane[data-pane="sbatch"] { grid-column: 2; grid-row: 1; }
-    .crosswalk__pane[data-pane="coordinator"] { grid-column: 2; grid-row: 2; }
+  .crosswalk__line { display: block; padding-inline: var(--space-3) var(--space-4); white-space: pre; border-inline-start: var(--rule-concept) solid transparent; }
+  .crosswalk__panel[data-concept] .crosswalk__line:not(.crosswalk__gap) { background: var(--cb); border-inline-start-color: var(--cc); }
+  .crosswalk__gap { color: var(--muted); letter-spacing: 0.2em; -webkit-user-select: none; user-select: none; }
+  .crosswalk__n { display: inline-block; inline-size: 2rem; margin-inline-end: 0.5625rem; color: var(--muted); letter-spacing: normal; text-align: end; -webkit-user-select: none; user-select: none; }
+  @container (min-width: 52rem) {
+    .crosswalk__pair { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.3fr); }
+    .crosswalk__arrow { display: block; align-self: center; color: var(--muted); font-size: 1.25rem; }
   }
 
   /* ---------- evidence: badge, panel, record summary ---------- */
@@ -1369,13 +1373,14 @@
     * { forced-color-adjust: auto; }
     :focus-visible { outline: 2px solid Highlight; outline-offset: var(--focus-offset); }
     a:where(:any-link) { color: LinkText; }
-    .door, .record-summary, .evidence-rows, .timeline__steps, .crosswalk__pane pre, pre, .technical-figure, .env, .env__box, .env__alloc, .env__cmd code { border: 1px solid CanvasText; }
+    .door, .record-summary, .evidence-rows, .timeline__steps, .crosswalk__pane, pre, .technical-figure, .env, .env__box, .env__alloc, .env__cmd code { border: 1px solid CanvasText; }
     .key-points { border-inline-start: 4px solid CanvasText; }
     .glossary :is(dt:target, dt:has(:target)), .glossary :is(dt:target, dt:has(:target)) + dd { outline: 2px solid Highlight; }
     .env__alloc { border: var(--border-strong) dashed CanvasText; }
     .timeline__step[aria-current="step"] { outline-color: Highlight; }
     .timeline__mark--verify { border-color: CanvasText; }
-    .crosswalk__line[data-concepts] { border-inline-start-color: CanvasText; }
+    .crosswalk__panel[data-concept] .crosswalk__line:not(.crosswalk__gap) { border-inline-start-color: CanvasText; }
+    .crosswalk__tab[aria-selected="true"] { border-color: Highlight; }
     .astro-code, .astro-code span { color: CanvasText; background-color: Canvas; }
   }
   @media print {
@@ -1384,6 +1389,11 @@
     /* The head script opens every disclosure before printing; the summary is only a screen control. */
     .source-excerpt__code > summary { display: none; }
     .crosswalk__pane pre { overflow: visible; }
+    /* On paper the four idea panels stand one after another, as they do without scripts. */
+    .crosswalk__tabs { display: none; }
+    .crosswalk__panel[data-concept][hidden] { display: block; }
+    .crosswalk__panel[data-all] { display: none; }
+    .crosswalk__line { white-space: pre-wrap; }
     .diagram { overflow: visible; }
     .diagram-svg { inline-size: 100%; }
     /* Paper cannot scroll, so code wraps and a height-capped excerpt prints whole. */
@@ -1408,94 +1418,7 @@
 }
 
 /* ==== enhancements ==== */
-/* v0.2.0 conditional enhancements. Imported once by global.css, so the build still
-   emits a single stylesheet. Rules that matter carry the .crosswalk prefix, so their
-   weight does not depend on where the import sits. Nothing here moves. */
-
-/* ---------- Crosswalk highlight (the script adds the controls; without it none of this applies) ---------- */
-.crosswalk .crosswalk__term[data-concept="step"] { --cc: var(--c-step); --cc-bg: var(--c-step-bg); }
-.crosswalk .crosswalk__term[data-concept="gate"] { --cc: var(--c-gate); --cc-bg: var(--c-gate-bg); }
-.crosswalk .crosswalk__term[data-concept="scratch"] { --cc: var(--c-scratch); --cc-bg: var(--c-scratch-bg); }
-.crosswalk .crosswalk__term[data-concept="net"] { --cc: var(--c-net); --cc-bg: var(--c-net-bg); }
-.crosswalk[data-selected="step"] { --pick: var(--c-step); --pick-bg: var(--c-step-bg); }
-.crosswalk[data-selected="gate"] { --pick: var(--c-gate); --pick-bg: var(--c-gate-bg); }
-.crosswalk[data-selected="scratch"] { --pick: var(--c-scratch); --pick-bg: var(--c-scratch-bg); }
-.crosswalk[data-selected="net"] { --pick: var(--c-net); --pick-bg: var(--c-net-bg); }
-
-.crosswalk .crosswalk__term button,
-.crosswalk .crosswalk__clear {
-  box-sizing: border-box;
-  max-inline-size: 100%;
-  min-block-size: 2rem;
-  margin: 0;
-  padding: var(--space-1) var(--space-2);
-  font: inherit;
-  font-size: var(--text-ui);
-  line-height: var(--leading-ui);
-  color: var(--text);
-  text-align: start;
-  overflow-wrap: anywhere;
-  background: none;
-  border: var(--border-strong) solid var(--border);
-  border-radius: var(--radius-small);
-  cursor: pointer;
-}
-.crosswalk .crosswalk__term button { font-weight: var(--weight-semibold); }
-.crosswalk .crosswalk__term button:hover { border-color: var(--cc); }
-.crosswalk .crosswalk__term button[aria-pressed="true"] {
-  background: var(--cc-bg);
-  border-color: var(--cc);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
-}
-.crosswalk .crosswalk__term button:focus-visible,
-.crosswalk .crosswalk__clear:focus-visible {
-  outline: var(--focus-width) solid var(--focus);
-  outline-offset: var(--focus-offset);
-}
-.crosswalk .crosswalk__status {
-  display: inline-block;
-  margin-block: var(--space-3) 0;
-  margin-inline-end: var(--space-4);
-  font-size: var(--text-fine);
-  line-height: var(--leading-fine);
-  color: var(--muted);
-}
-.crosswalk .crosswalk__clear[hidden] { display: none; }
-/* Lean variant: no per-line class; the section's data-selected attribute
-   drives selection through these attribute selectors, and --pick carries the concept. */
-.crosswalk[data-selected="step"] .crosswalk__line[data-concepts~="step"],
-.crosswalk[data-selected="gate"] .crosswalk__line[data-concepts~="gate"],
-.crosswalk[data-selected="scratch"] .crosswalk__line[data-concepts~="scratch"],
-.crosswalk[data-selected="net"] .crosswalk__line[data-concepts~="net"] {
-  background: var(--pick-bg);
-  outline: var(--border-strong) solid var(--pick);
-  outline-offset: -2px;
-}
-
-@media (forced-colors: active) {
-  .crosswalk .crosswalk__term button,
-  .crosswalk .crosswalk__clear { border-color: ButtonText; }
-  .crosswalk .crosswalk__term button[aria-pressed="true"] { border-color: Highlight; }
-  .crosswalk .crosswalk__term button:focus-visible,
-  .crosswalk .crosswalk__clear:focus-visible { outline-color: Highlight; }
-  .crosswalk[data-selected="step"] .crosswalk__line[data-concepts~="step"],
-  .crosswalk[data-selected="gate"] .crosswalk__line[data-concepts~="gate"],
-  .crosswalk[data-selected="scratch"] .crosswalk__line[data-concepts~="scratch"],
-  .crosswalk[data-selected="net"] .crosswalk__line[data-concepts~="net"] { outline: 2px solid Highlight; }
-}
-
-@media print {
-  .crosswalk .crosswalk__status,
-  .crosswalk .crosswalk__clear { display: none; }
-  .crosswalk .crosswalk__term button { padding-inline: 0; border-color: transparent; }
-  .crosswalk[data-selected="step"] .crosswalk__line[data-concepts~="step"],
-  .crosswalk[data-selected="gate"] .crosswalk__line[data-concepts~="gate"],
-  .crosswalk[data-selected="scratch"] .crosswalk__line[data-concepts~="scratch"],
-  .crosswalk[data-selected="net"] .crosswalk__line[data-concepts~="net"] { background: none; outline: 2px solid #000; }
-}
-
+/* Imported once by global.css, so the build still emits a single stylesheet. Nothing here moves. */
 
 /* ---------- Cheat sheet: one printed page ---------- */
 @page cheat { margin: 0.35in; }
