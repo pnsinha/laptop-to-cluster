@@ -69,7 +69,6 @@ export default defineConfig({
          the project record, which holds the milestones. The pager follows this order; Troubleshooting
          sets its own Previous so the learner's path runs from Evaluate and adopt, not from a test record. */
       sidebar: [
-        { label: 'Guide', link: '/resources/' },
         { label: 'Learning path', items: [
           /* Numbered as the pages call themselves ("Module 4"), so a reader sent to a module can find it; the pager shows the same labels. */
           'guide/tour',

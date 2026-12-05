@@ -415,6 +415,10 @@
   "module-overview-heading",
   "next-step",
   "related",
+  "resource-evaluate",
+  "resource-project",
+  "resource-translate",
+  "resource-understand",
   "sources-scope-heading",
   "the-big-idea",
   "the-gate-is-not-the-verifier",
@@ -473,12 +477,6 @@
   "release-v0-3-2-heading",
   "release-v0-3-2-immutable-citation",
   "scope-notes"
- ],
- "/resources/": [
-  "resource-evaluate",
-  "resource-project",
-  "resource-translate",
-  "resource-understand"
  ],
  "/start/": [
   "can-i-run-this",

@@ -1,0 +1,4 @@
+# Cloudflare Pages reads this file from the upload directory (Direct Upload included).
+# A retired page redirects, permanently, to the page that replaced it; old links keep their #fragment.
+/resources /guide/tour/ 301
+/resources/ /guide/tour/ 301
