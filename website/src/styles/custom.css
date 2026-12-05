@@ -958,10 +958,14 @@
   .record-summary__scope { margin: var(--space-3) 0 0; padding-inline-start: 1.125rem; }
   .record-summary__scope li + li { margin-block-start: var(--space-1); }
   .record-summary > p:last-child { margin: var(--space-3) 0 0; }
-  .record-grid { font-variant-numeric: tabular-nums; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); column-gap: var(--space-8); row-gap: 0; margin: 0; }
-  .record-grid > div { padding-block: var(--space-3); border-block-start: var(--border-thin) solid var(--rule); }
-  .record-grid dt { font-weight: var(--weight-semibold); }
-  .record-grid dd { margin: var(--flow-tight) 0 0; padding: 0; }
+  /* A test record's configuration: one framed two-column table, a field per row. */
+  .record-table { margin-block: var(--space-4) var(--space-6); }
+  .record-table th[scope="row"] { inline-size: 12rem; }
+  .table-overflow.record-table :is(th, td) { padding-block: var(--space-2); }
+  .table-overflow.record-table td code { white-space: normal; }
+  @media (max-width: 40rem) {
+    .record-table th[scope="row"] { inline-size: 40%; }
+  }
   .provenance-note { color: var(--muted); font-size: var(--text-label); }
 
   /* ---------- talks ---------- */
