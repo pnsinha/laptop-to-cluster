@@ -2,8 +2,6 @@
 title: "Support and issue reporting"
 description: "Where to report a problem, what to include, and what to do if GitHub is unavailable."
 lastUpdated: 2026-12-04
-l2c:
-  lede: "Where to report a problem, what to include, and what to do if GitHub is unavailable."
 ---
 <article>
 

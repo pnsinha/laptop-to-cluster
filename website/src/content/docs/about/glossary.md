@@ -2,8 +2,6 @@
 title: "Glossary"
 description: "Definitions for the HPC and container terms used across the Laptop-to-Cluster guide."
 lastUpdated: 2026-12-04
-l2c:
-  lede: "Definitions for the HPC and container terms used across the Laptop-to-Cluster guide."
 ---
 <article>
 

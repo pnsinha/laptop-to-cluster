@@ -2,8 +2,6 @@
 title: "About the Laptop-to-Cluster Guide"
 description: "What this project is, who it serves, and what each milestone covers."
 lastUpdated: 2026-12-04
-l2c:
-  lede: "What this project is, who it serves, and what each milestone covers."
 ---
 <article>
 

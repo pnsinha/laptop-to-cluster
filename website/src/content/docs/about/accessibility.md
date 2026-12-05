@@ -2,8 +2,6 @@
 title: "Accessibility"
 description: "Accessibility approach, known status, and a public barrier-reporting path."
 lastUpdated: 2026-12-04
-l2c:
-  lede: "Accessibility approach, known status, and a public barrier-reporting path."
 ---
 <article>
 
