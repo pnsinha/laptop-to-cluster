@@ -4,6 +4,7 @@ description: "What the December 15, 2026 portability milestone delivers, and whe
 lastUpdated: 2026-12-04
 ---
 import TestedBadge from '../../../components/TestedBadge.astro';
+import TalkFact from '../../../components/TalkFact.astro';
 
 <p class="record-context"><strong>Status:</strong> In progress · <strong>Due:</strong> <time datetime="2026-12-15">December 15, 2026</time></p>
 
@@ -35,9 +36,9 @@ The statement of work asks for two dissemination engagements with materials publ
 
 | Engagement | Status | Public URL | Materials posted |
 |---|---|---|---|
-| I-GUIDE Forum 2026 poster | Delivered 2026-08-05 | [I-GUIDE Forum 2026](/events/iguide-forum-2026/) | The poster PDF, on its event page |
-| US-RSE’26 talk | Delivered 2026-10-20 | [Talks and papers](/about/talks-and-papers/#usrse26-talk) | The slides and the abstract, on Zenodo ([10.5281/zenodo.24841449](https://doi.org/10.5281/zenodo.24841449)) |
-| SC26 research poster (additional) | Presented 2026-11-17 | [SC26 poster page](/events/sc26-2026/) | The poster and its summary in the [SC26 proceedings](https://sc26.supercomputing.org/proceedings/posters/poster_pages/rpost284.html), the program entry and the artifact repository |
+| I-GUIDE Forum 2026 poster | Delivered <TalkFact id="iguide-forum-2026-poster" field="date" /> | [I-GUIDE Forum 2026](/events/iguide-forum-2026/) | The poster PDF, on its event page |
+| US-RSE’26 talk | Delivered <TalkFact id="usrse26-talk" field="date" /> | [Talks and papers](/about/talks-and-papers/#usrse26-talk) | The slides and the abstract, on Zenodo (<TalkFact id="usrse26-talk" field="link" label="Slides on Zenodo" />) |
+| SC26 research poster (additional) | Presented <TalkFact id="sc26-research-poster" field="date" /> | [SC26 poster page](/events/sc26-2026/) | The poster and its summary in the <TalkFact id="sc26-research-poster" field="link" label="Poster and summary in the SC26 proceedings">SC26 proceedings</TalkFact>, the program entry and the artifact repository |
 
 ## Also published (not SOW-listed) {#also-published}
 
