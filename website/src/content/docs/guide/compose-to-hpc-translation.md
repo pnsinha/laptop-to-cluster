@@ -106,13 +106,13 @@ Open the [example job](https://github.com/hpc-native/laptop-to-cluster/tree/@rel
 | `container/Apptainer.def` and `container/image-lock.json` | Replace with your image and its pinned base. |
 | `container/acquire.sh`, `diagnostics.json` and `README.md` | Leave unchanged. |
 
-**Settings.** The job takes 14 adapter variables, set with `sbatch --export` or a wrapper your center owns. The [package README](https://github.com/hpc-native/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/README.md) lists the defaults and limits: `WORKER_COUNT`, `TASK_COUNT`, `READINESS_TIMEOUT`, `CLEANUP_TIMEOUT`, `IMAGE_PATH`, `IMAGE_SHA256_FILE`, `INPUT_PATH`, `INPUT_SHA256_FILE`, `EXPECTED_PATH`, `BSSW_SCRATCH_ROOT`, `BSSW_APPTAINER_CMD`, `BSSW_SRUN_CMD`, `BSSW_SLURM_VERSION_CMD` and `BSSW_SHA256_CMD`.
+**Settings.** The Slurm job takes 14 adapter variables, set with `sbatch --export` or a wrapper your center owns; the PBS template swaps two of them for its own ([Module 4](/guide/slurm-and-pbs-templates/#what-stays-the-same)). The [package README](https://github.com/hpc-native/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/README.md) lists the defaults and limits: `WORKER_COUNT`, `TASK_COUNT`, `READINESS_TIMEOUT`, `CLEANUP_TIMEOUT`, `IMAGE_PATH`, `IMAGE_SHA256_FILE`, `INPUT_PATH`, `INPUT_SHA256_FILE`, `EXPECTED_PATH`, `BSSW_SCRATCH_ROOT`, `BSSW_APPTAINER_CMD`, `BSSW_SRUN_CMD`, `BSSW_SLURM_VERSION_CMD` and `BSSW_SHA256_CMD`.
 
 Set `BSSW_SCRATCH_ROOT` explicitly, to a private path your center names that outlives the job. Without it the script falls back to the scheduler's temporary directory and then to `/tmp`, and on a shared node that fallback is not private. Check that the allocation has at least `WORKER_COUNT` + 1 CPUs, one for the coordinator and one per worker: under Slurm each step gets one CPU of its own, and under PBS they share `ncpus`. Raise the CPU request along with `WORKER_COUNT`.
 
 ## Step 4: Run it
 
-[Run the example](/start/) walks through checking your center, fetching the image and submitting the job. In short, check the input against its checksum record, then submit with absolute paths. Start from the root of the repository you cloned in [Get the code](/start/#get-the-code). Replace `<account>` and `<partition>` with your center's values, leaving out either if your center sets a default, and `<path>` with the private scratch path you chose in Step 3. A line that ends in `,\` continues the `--export` list, so the next line starts with no spaces.
+[Run the example](/start/) walks through [checking your center](/start/#check-the-prerequisites), [getting the image](/start/#get-the-container-image) and submitting the job. In short, check the input against its checksum record, then submit with absolute paths. Start from the root of the repository you cloned in [Get the code](/start/#get-the-code). Replace `<account>` and `<partition>` with your center's values, leaving out either if your center sets a default, and `<path>` with the private scratch path you chose in Step 3. A line that ends in `,\` continues the `--export` list, so the next line starts with no spaces.
 
 ```bash
 cd workflows/baseline-slurm-apptainer
@@ -131,12 +131,7 @@ When the job finishes, its output file, `slurm-<job ID>.out` in `workflows/basel
 
 ## Step 5: Verify the result
 
-A zero exit code is not success. Success has two parts, both in the job's private folder.
-
-- `result.json` exists and contains `"status": "success"`. Only a full pass of your verification check writes it. (`results.json`, with an s, holds intermediate worker output and is not a success claim.)
-- `events.jsonl` shows the readiness gate passing before any worker started.
-
-If either is missing, start with [Troubleshooting](/diagnostics/). Each failure the script reports has a named ID there.
+A zero exit code is not success. Run the four checks in [Check that it worked](/start/#check-that-it-worked) on Run the example. With your own verification check in place, `result.json` says `"status": "success"` only when your results pass it. If a check fails, start with [Troubleshooting](/diagnostics/).
 
 ## Common mistakes
 

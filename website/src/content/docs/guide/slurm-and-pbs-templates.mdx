@@ -51,7 +51,7 @@ Whichever scheduler runs the job, four parts of the pattern do not change.
 - **Job-scoped scratch.** Every run file goes into a new private folder, `bssw-<job id>`, under the scratch root. The script refuses to reuse a folder that already exists. See [job-scoped scratch](/about/glossary/#job-scoped-scratch).
 - **Bounded cleanup.** A cleanup step, registered at the start, stops every service when the script exits, whether it passed or failed. It asks first, and forces any service still running after `CLEANUP_TIMEOUT` seconds. The forced stop is Shim-tested; on a cluster it is Designed, not run.
 
-The rest is the same as well: the checksum checks, the input check, the event record in `events.jsonl`, `result.json` as the only success marker, and the `BSSW-` error IDs and exit codes, except that a bad job id prints `BSSW-PREQ-PBS` instead of `BSSW-PREQ-SLURM` (exit 64 in both). Each template takes 14 [adapter variables](/guide/baseline-single-node-pattern/#adapt-it): twelve are the same in both, with the same meaning and limits, and each has two of its own:
+The rest is the same as well: the checksum checks, the input check, the event record in `events.jsonl`, `result.json` as the only success marker, and the `BSSW-` error IDs and exit codes, except that a bad job id prints `BSSW-PREQ-PBS` instead of `BSSW-PREQ-SLURM` (exit 64 in both). Each template takes 14 [adapter variables](/guide/compose-to-hpc-translation/#step-3-fill-in-the-template): twelve are the same in both, with the same meaning and limits, and each has two of its own:
 
 | Variable | Slurm template | PBS template |
 |---|---|---|
