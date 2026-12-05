@@ -7,7 +7,7 @@ The site is a plain [Starlight](https://starlight.astro.build) site. Starlight o
 | Concern | Where |
 | --- | --- |
 | Pages, one file each; the URL is the file path | `src/content/docs/**/*.md(x)` |
-| Home page (splash template: a two-sentence hero with one action and a smaller figure; the three doors right under it; the status labels further down; a last line with the talk and poster links; no Tested badge, author credit or facts line, since Parm's decision of Dec 4) | `src/content/docs/index.mdx` |
+| Home page (splash template: a two-sentence hero with one action and a smaller figure; the three doors right under it; the status labels further down; the talk and poster links at the end of "Ready to start?"; no Tested badge, author credit or facts line, since Parm's decision of Dec 4) | `src/content/docs/index.mdx` |
 | Test record pages, one per record | `src/pages/applicability/[id].astro`, from `src/content/applicability/*.yml` |
 | Feed, URL manifest | `src/pages/feed.xml.ts` (items in `src/content/feed.yml`), `src/pages/url-manifest.json.ts` |
 | The current test record (id and page path), read by the Tested badges, the "Test record" links and the sidebar; pages citing a specific record keep its id | `src/content/current-record.ts` |
@@ -28,7 +28,7 @@ A heading keeps an anchor that predates its text with `## Text {#anchor}`. Use t
 - `PageTitle`: kind line, the h1 (`id="_top"`, the skip-link target; hyphenated words kept on one line), lede (body size, 16px; `text-wrap: balance`).
 - `Hero`: the title, tagline and actions before the figure, so reading order and the phone layout agree.
 - `ThemeSelect`: one button, named "Dark theme", with a sun or moon icon and `aria-pressed`. Before any choice the page follows the operating system and nothing is stored; a press stores `light` or `dark` under Starlight's key `starlight-theme` (cleared when the choice matches the system), so Starlight's head script applies it before paint. Hidden without JavaScript.
-- `Footer`: a compact pager, the site links, then one line with the funding note at its start and the edit link and last-updated date at its end (wrapping under it on a phone); the funding note links the full acknowledgment on the attribution page (`/about/attribution/#funding-acknowledgment`). The full statement and disclaimer, verbatim from `src/content/acknowledgment.ts`, appear on the attribution page, the cheat sheet (also in print) and the event pages.
+- `Footer`: the pager (written only when a page has a previous or next page), the site links, then one line with the funding note at its start and the edit link and last-updated date at its end (wrapping under it on a phone), all at 13px; the funding note links the full acknowledgment on the attribution page (`/about/attribution/#funding-acknowledgment`). The full statement and disclaimer, verbatim from `src/content/acknowledgment.ts`, appear on the attribution page, the cheat sheet (also in print) and the event pages.
 
 ## Components
 
@@ -40,7 +40,7 @@ A heading keeps an anchor that predates its text with `## Text {#anchor}`. Use t
 | `Timeline` | `highlight` (step 1 to 6) | The six steps of one allocation, from `src/content/timeline.ts`. |
 | `Diagrams` | `name` | Inline SVG, text 14px in a 720-unit viewBox. |
 | `ConceptMap`, `Crosswalk` | title and intro; optional `record` slot | The four concepts from `src/content/concepts.ts`; the crosswalk rows from `src/content/crosswalk.ts`, with an optional click-to-highlight script. |
-| `Doors` | `doors` | Three Starlight cards on the home page, right under the hero. Each shows the time of the page it opens ("About 25 min"), read at build time from that page's kind line; the build fails if the page is missing, has no kind line, or its kind line has no time. A door may carry one secondary link (the tour door: "Already have cluster access? Run the example."), which sits above the card's stretched link. |
+| `Doors` | `doors` | Three Starlight cards on the home page, right under the hero. Three across, the cards share rows (CSS subgrid), so their audience lines, names, times, summaries and links line up. Each shows the time of the page it opens ("About 25 min"), read at build time from that page's kind line; the build fails if the page is missing, has no kind line, or its kind line has no time. A door may carry one secondary link (the tour door: "Already have cluster access? Run the example."), which sits above the card's stretched link. |
 | `TalksList` | none | Talks and posters from `src/content/talks.yml`, newest first, on the talks page. |
 | `Acknowledgment` | none | The acknowledgment as a page section: beside a hosted download on the event pages, and on the printable cheat sheet. |
 | `RunStep` | optional `label`; slots `before`, the default slot (the command) and `success`, `fails` | One step of Run the example, always in this order: what to check first, the command, "Success looks like", "If it fails". The page writes each step's heading in Markdown, so On this page lists it and its id stays; the command stays a Markdown code block, so it gets the Copy button. |
@@ -58,7 +58,7 @@ Page endings: each module (the tour and Modules 1 to 5) ends with Key points, th
 `custom.css` declares the cascade layers first: `l2c-base, starlight, l2c-theme, l2c-components, l2c-utilities`. Starlight's rules sit in `starlight`, so a site rule in a later layer wins without specificity games. Then, in order: tokens (both themes, print, forced colours), the self-hosted `@font-face` rules (two of them preloaded in `astro.config.mjs`), the mapping onto Starlight's `--sl-*` properties, one block per component, utilities, and the crosswalk and cheat-sheet enhancements.
 
 - Fonts: the self-hosted Source Serif 4 and IBM Plex files; the one exception is `L2C Marks`, a four-glyph subset of Noto Sans Symbols 2 for the concept marks (■ ▲ ◆ ●).
-- Type scale: body 16px (ledes and the home tagline use the body size), labels 15px, supporting text 14px, h1 32px at desktop (28px narrow), h2 24px, h3 20px, pager link titles 18px. Prose measure 40rem inside a 42rem column, centred; the home page column is 72rem.
+- Type scale: body 16px (ledes and the home tagline use the body size), labels 15px, supporting text 14px, h1 32px at desktop (28px narrow), h2 24px, h3 20px, pager link titles 18px. Nothing is under 14px except the footer's site links, funding note and date, at 13px (`--text-footer`; Parm, Dec 4, 2026). Prose measure 40rem inside a 42rem column, centred; the home page column is 72rem.
 - Both themes follow the operating system unless the reader presses the theme toggle. Code colours that fall under 4.5:1 are swapped in `astro.config.mjs` (`CODE_CONTRAST`).
 - No motion, no inline styles, no one-off classes. Links in the main pane carry a cue that is not colour. Focus ring: 2px solid, offset 2px.
 

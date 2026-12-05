@@ -11,6 +11,9 @@ import { REPOSITORY_URL } from '../../content/repository.mjs';
 import { currentRelease } from '../../../plugins/release-refs.mjs';
 
 const release = currentRelease();
+/* Starlight's pager, only when the page has a previous or a next page (the home page and the test records have neither). */
+const { pagination } = Astro.locals.starlightRoute;
+const hasPager = Boolean(pagination.prev || pagination.next);
 /* Release notes are a section of the milestone page they belong to, with the release's id. */
 const links = [
   { label: `Release ${release}`, href: `/milestones/2/#release-${release.replaceAll('.', '-')}` },
@@ -21,7 +24,7 @@ const links = [
 ];
 ---
 <footer class="l2c-footer not-content">
-  <Pagination />
+  {hasPager && <Pagination />}
   <div class="l2c-site-info">
     <nav aria-label="Site information">
       <ul class="l2c-site-info__links">

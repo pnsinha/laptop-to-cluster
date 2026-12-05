@@ -37,7 +37,8 @@
   --font-technical: "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, "Cascadia Mono", Consolas, "Noto Sans Mono", "DejaVu Sans Mono", "Liberation Mono", "Droid Sans Mono", monospace;
   --font-marks: "L2C Marks", "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", sans-serif; /* four glyphs only (U+25A0 U+25B2 U+25C6 U+25CF), one face so they match in size */
   /* Type sizes: one even ramp, 16 / 18 / 20 / 24 / 32 px at desktop (cqi falls back to the viewport when no container is set) */
-  --text-fine: 0.875rem; /* 14px: captions, eyebrows, footer; the floor for essential text */
+  --text-fine: 0.875rem; /* 14px: captions, eyebrows; the floor for essential text */
+  --text-footer: 0.8125rem; /* 13px: the footer's site links, funding note and date only, the one exception to the 14px floor (Parm, Dec 4, 2026) */
   --text-label: 0.9375rem; /* 15px: interface labels, one step below the 16px body: nav, buttons, controls, breadcrumbs, table headers, pager labels, skip link */
   --text-ui: var(--text-label); /* UI sans chrome resolves to the label size (15px); running sans text uses --text-base (16px) */
   --text-code: 0.9375rem; /* 15px: code blocks */
@@ -664,7 +665,7 @@
     line-height: var(--leading-fine);
   }
   @media (min-width: 50rem) {
-    .hero { padding-block: clamp(2rem, 1rem + 4vmin, 4rem) var(--space-6); }
+    .hero { padding-block: clamp(1.5rem, 0.5rem + 2.5vmin, 2rem) var(--space-4); }
   }
   @container (min-width: 55.25rem) {
     .hero {
@@ -799,7 +800,7 @@
   .concepts > h2 { margin-block-end: var(--space-4); }
   .concepts__intro { max-inline-size: var(--measure-prose); font-family: var(--font-reading); font-size: var(--l-body); line-height: 1.5; }
   .concepts__rows { margin-block-start: var(--space-8); margin-inline: 0; padding: 0; list-style: none; border-block-start: var(--border-thin) solid var(--rule); }
-  .concept { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-8); padding-block: var(--space-5); border-block-end: var(--border-thin) solid var(--rule); }
+  .concept { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-8); padding-block: var(--space-3); border-block-end: var(--border-thin) solid var(--rule); }
   .concept__n { margin: 0; color: var(--muted); font-family: var(--font-technical); font-variant-numeric: tabular-nums; }
   .concept__side { display: block; margin-block-end: var(--space-1); color: var(--muted); font-family: var(--font-body); font-weight: var(--weight-semibold); }
   .concept__side, .concept__n { font-size: var(--l-caption); line-height: 1.5; }
@@ -873,6 +874,17 @@
   @container (max-width: 53.99rem) {
     .doors .card-grid { grid-template-columns: minmax(0, 1fr); }
   }
+  /* Three across, the cards share rows (subgrid): each door's audience line, name, time, summary, link
+     and the tour door's extra line sit in the same rows as the others', so the links line up however
+     long each summary is. The rows carry no gap; the items keep their own margins. */
+  @media (min-width: 64rem) {
+    @container (min-width: 54rem) {
+      .doors .card-grid { row-gap: 0; }
+      .doors .card { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; }
+      .doors .card > .title { margin-block-end: clamp(0.5rem, calc(0.125rem + 1vw), 1rem); }
+      .doors .card > .body, .doors .door { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; }
+    }
+  }
   .door > * + * { margin-block-start: var(--space-2); }
   .door__title { margin: 0; font-family: var(--font-display); font-size: var(--l-term, 1.25rem); font-weight: var(--weight-semibold); line-height: 1.25; }
   .door__summary { margin: 0; font-family: var(--font-reading); font-size: var(--l-body, 1rem); line-height: 1.5; }
@@ -930,6 +942,7 @@
   /* ---------- home bottom: closing actions, author credit ---------- */
   .home-close > p { max-inline-size: var(--measure-prose); }
   .home-close__actions { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); align-items: center; margin-block-start: var(--space-4); }
+  .home-close__actions + .site-facts { margin-block-start: var(--space-4); }
 
   /* ---------- evidence: badge, panel, record summary ---------- */
   .applicability-projection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); max-inline-size: var(--measure-prose); margin-block: var(--space-6); }
@@ -1173,15 +1186,15 @@
   .l2c-footer { display: flex; flex-direction: column; gap: var(--space-4); }
   .l2c-footer__line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-6); margin-block-start: var(--space-2); }
   .l2c-footer__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); }
-  .l2c-footer__meta > * { margin: 0; }
-  /* No empty row when a page has no edit link and no date, and no pager row when there is no pager. */
-  .l2c-footer__meta:not(:has(*)), .l2c-footer .pagination-links:not(:has(a)) { display: none; }
+  .l2c-footer__meta > * { margin: 0; font-size: inherit; }
+  /* No empty slot when a page has no edit link and no date. The footer writes no pager without links. */
+  .l2c-footer__meta:not(:has(*)) { display: none; }
   /* The page ends a short way below the footer: Starlight's main padding (--sl-main-pad, 3vh at the
      bottom) is set to none in the theme mapping, and the last panel keeps a small padding. */
   .main-pane .content-panel:last-child { padding-block-end: var(--space-4); }
-  .l2c-site-info { margin-block-start: 0; padding-block-start: var(--space-4); border-block-start: var(--border-thin) solid var(--rule); color: var(--muted); font-family: var(--font-body); font-size: var(--text-fine); line-height: 1.5; }
+  .l2c-site-info { margin-block-start: 0; padding-block-start: var(--space-4); border-block-start: var(--border-thin) solid var(--rule); color: var(--muted); font-family: var(--font-body); font-size: var(--text-footer); line-height: 1.5; }
   .l2c-site-info__links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; padding: 0; list-style: none; }
-  .l2c-site-info__links a { display: inline-block; padding-block: 0.25rem; color: var(--primary); font-size: var(--text-label); text-decoration: underline; text-underline-offset: 0.2em; }
+  .l2c-site-info__links a { display: inline-block; padding-block: 0.25rem; color: var(--primary); font-size: var(--text-footer); text-decoration: underline; text-underline-offset: 0.2em; }
   .l2c-footer__funding { max-inline-size: var(--measure-prose); margin: 0; }
   .event-acknowledgment { max-inline-size: var(--measure-prose); margin-block: var(--space-8) 0; padding-block-start: var(--space-4); border-block-start: var(--border-thin) solid var(--rule); }
 
