@@ -5,9 +5,15 @@
    lists the step and its id keeps landing, and passes the parts as slots: `before`, the default slot
    (the command), `success` and `fails`. The command stays a Markdown code block in page text, so it
    gets the Copy button and translate="no" like every other block. `label` names a step that shares
-   its heading with another. */
-interface Props { label?: string }
-const { label } = Astro.props;
+   its heading with another. "Success looks like" and "If it fails" share one box: side by side when
+   the step has room, one above the other on a narrow screen. A CommandLabel before a code block says
+   where to run it. */
+interface Props {
+  label?: string;
+  /** Keep "Success looks like" above "If it fails" even when there is room side by side (for long outcomes). */
+  stack?: boolean;
+}
+const { label, stack = false } = Astro.props;
 const before = Astro.slots.has('before');
 const success = Astro.slots.has('success');
 const fails = Astro.slots.has('fails');
@@ -16,6 +22,10 @@ const fails = Astro.slots.has('fails');
   {label && <p class="run-step__title">{label}</p>}
   {before && <div class="run-step__part run-step__part--before"><p class="run-step__label">Before you run it</p><slot name="before" /></div>}
   <div class="run-step__part run-step__part--do"><slot /></div>
-  {success && <div class="run-step__part run-step__part--success"><p class="run-step__label">Success looks like</p><slot name="success" /></div>}
-  {fails && <div class="run-step__part run-step__part--fails"><p class="run-step__label">If it fails</p><slot name="fails" /></div>}
+  {(success || fails) && (
+    <div class:list={['run-step__outcome', { 'run-step__outcome--stacked': stack }]}>
+      {success && <div class="run-step__part run-step__part--success"><p class="run-step__label">Success looks like</p><slot name="success" /></div>}
+      {fails && <div class="run-step__part run-step__part--fails"><p class="run-step__label">If it fails</p><slot name="fails" /></div>}
+    </div>
+  )}
 </div>

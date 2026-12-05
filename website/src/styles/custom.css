@@ -1011,16 +1011,31 @@
      what to check if it fails. Each part is named in the label style. The success and failure parts
      carry a status rule at the inline start, and their label names them, so colour is never the only
      cue. The grid gap spaces the parts, so Starlight's sibling margins are cleared inside a step. */
-  .run-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .run-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); container-type: inline-size; }
   .run-step > *, .run-step__part > :first-child, .run-step__label + * { margin-block-start: 0; }
   .run-step__part > :last-child { margin-block-end: 0; }
   .sl-markdown-content .run-step + .run-step { margin-block-start: var(--space-8); }
   .run-step__title, .run-step__label { margin: 0; font-family: var(--font-body); font-size: var(--text-label); font-weight: var(--weight-semibold); line-height: 1.4; }
   .run-step__title { color: var(--text); }
   .run-step__label { margin-block-end: var(--space-2); color: var(--muted); }
-  .run-step__part--success, .run-step__part--fails { padding-inline-start: var(--space-4); border-inline-start: var(--border-strong) solid var(--rule); }
-  .run-step__part--success { border-inline-start-color: var(--success); }
-  .run-step__part--fails { border-inline-start-color: var(--warning); }
+  /* "Success looks like" and "If it fails" share one box: side by side once the step is 36rem wide,
+     one above the other below that. Each label is in its status colour, and says what it is. */
+  .run-step__outcome { display: grid; grid-template-columns: minmax(0, 1fr); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); }
+  .run-step__outcome > .run-step__part { margin: 0; padding: var(--space-2) var(--space-4); }
+  .run-step__outcome > .run-step__part + .run-step__part { border-block-start: var(--border-thin) solid var(--rule); }
+  .run-step__part--success > .run-step__label { color: var(--success); }
+  .run-step__part--fails > .run-step__label { color: var(--warning); }
+  @container (min-width: 36rem) {
+    .run-step__outcome:not(.run-step__outcome--stacked) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .run-step__outcome:not(.run-step__outcome--stacked) > .run-step__part + .run-step__part { border-block-start: 0; border-inline-start: var(--border-thin) solid var(--rule); }
+  }
+  /* Where to run a command: a small line above it, which the Copy script turns into the block's
+     header strip, the label at its start and the Copy button at its end. */
+  .command-label { margin: 0; color: var(--muted); font-family: var(--font-body); font-size: var(--text-fine); font-weight: var(--weight-semibold); line-height: 1.4; }
+  .sl-markdown-content .command-label + pre { margin-block-start: var(--space-1); }
+  .code-copy__bar > * { margin: 0; }
+  .code-copy--labelled .code-copy__bar { align-items: center; justify-content: space-between; gap: var(--space-3); margin: 0; padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); background: var(--raised); border: var(--border-thin) solid var(--rule); border-block-end: 0; border-start-start-radius: var(--radius-small); border-start-end-radius: var(--radius-small); }
+  .sl-markdown-content .code-copy--labelled > pre { border-start-start-radius: 0; border-start-end-radius: 0; }
 
   /* ---------- code: always on the surface; Shiki picks light or dark per theme ---------- */
   code, pre, .technical-figure { font-family: var(--font-technical); }
@@ -1342,7 +1357,8 @@
     .diagram-svg { inline-size: 100%; }
     /* Paper cannot scroll, so code wraps and a height-capped excerpt prints whole. */
     pre, pre code, .source-excerpt pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
-    .code-copy__bar { display: none; }
+    .code-copy__button { display: none; }
+    .code-copy__bar:not(:has(.command-label)) { display: none; }
     .source-excerpt pre { max-block-size: none; overflow: visible; }
     .table-overflow { overflow: visible; }
     .timeline, .door, .notice, .record-summary, .evidence-rows, .crosswalk__pane, .hero__figure, .concept { break-inside: avoid; }

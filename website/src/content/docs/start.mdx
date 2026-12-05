@@ -7,6 +7,7 @@ l2c:
   lede: "Get the code and the image, record your local values, submit the example job, check that it worked, and copy your results out."
 ---
 import { Aside } from '@astrojs/starlight/components';
+import CommandLabel from '../../components/CommandLabel.astro';
 import RunStep from '../../components/RunStep.astro';
 import SchedulerComparison from '../../components/SchedulerComparison.astro';
 import { SCHEDULER_VALUES } from '../scheduler-comparisons';
@@ -16,9 +17,11 @@ import { CURRENT_RECORD_PATH } from '../current-record';
 
 ## Can I run this?
 
-On a login node of your cluster, check that it has Slurm, and list the partitions you can choose from:
+Check that your cluster has Slurm, and list the partitions you can choose from:
 
 <RunStep>
+
+<CommandLabel>On a login node</CommandLabel>
 
 ```sh
 command -v sbatch && sinfo -s
@@ -54,6 +57,8 @@ New to this guide? The [five-minute tour](/guide/tour/) says who it is for and w
 <RunStep>
 
 Clone the repository at this release. The commands on this page start from its root, `laptop-to-cluster`, unless they say otherwise:
+
+<CommandLabel>On a login node</CommandLabel>
 
 ```sh
 git clone --branch @release https://github.com/hpc-native/laptop-to-cluster.git && cd laptop-to-cluster
@@ -98,11 +103,15 @@ A compute node can provide software differently from the login node, so check th
 
 Start a short interactive job, which gives you a shell on a compute node. Your center may also provide its own command for interactive jobs.
 
+<CommandLabel>On a login node</CommandLabel>
+
 ```sh
 srun --ntasks=1 --time=00:10:00 --account=<account> --partition=<partition> --pty bash
 ```
 
 In that shell, load your center's Apptainer module if it has one, and run the check. Then type `exit` to end the job.
+
+<CommandLabel>In the interactive job</CommandLabel>
 
 ```sh
 command -v apptainer && apptainer --version
@@ -129,6 +138,8 @@ If `srun` refuses the job, check the account and partition. If the check prints 
 Your scratch root is the private folder you will pass as `BSSW_SCRATCH_ROOT`. Use a real folder, not a symbolic link: the job refuses a link. Run the check on a login node if the folder is on a shared filesystem, or in a short interactive job, as above, if it exists only on compute nodes.
 
 </Fragment>
+
+<CommandLabel>On a login node or compute node</CommandLabel>
 
 ```sh
 mkdir -p <path> && touch <path>/bssw-write-test && rm <path>/bssw-write-test && echo writable
@@ -171,7 +182,7 @@ Then the workflow's own values, which are the same under both schedulers:
 
 ## Get the container image
 
-<RunStep>
+<RunStep stack>
 
 <Fragment slot="before">
 
@@ -179,7 +190,7 @@ Run it where your center allows image builds: the script needs Apptainer and net
 
 </Fragment>
 
-From the root of the repository you cloned in [Get the code](#get-the-code), run:
+<CommandLabel>From the repository root</CommandLabel>
 
 ```sh
 workflows/baseline-slurm-apptainer/container/acquire.sh
@@ -209,6 +220,8 @@ Some centers do not allow an unprivileged `apptainer build`. On the Apptainer us
 
 The input has a recorded checksum. Check it from inside the `inputs` folder, because the checksum file names `tasks.json` without a directory:
 
+<CommandLabel>From the repository root</CommandLabel>
+
 ```sh
 (cd workflows/baseline-slurm-apptainer/inputs && sha256sum -c tasks.json.sha256)
 ```
@@ -237,7 +250,9 @@ Have your account, partition and scratch root ready from [Record your local valu
 
 </Fragment>
 
-Submit once, from the repository root:
+Submit it once:
+
+<CommandLabel>From the repository root</CommandLabel>
 
 ```sh
 cd workflows/baseline-slurm-apptainer
@@ -273,6 +288,8 @@ If `sbatch` refuses the job, it prints the reason, such as `Invalid account or a
 
 List your jobs that are waiting or running (`squeue --me` does the same):
 
+<CommandLabel>On a login node</CommandLabel>
+
 ```sh
 squeue -u $USER
 ```
@@ -295,7 +312,7 @@ If the job leaves the list within seconds, it ended early: read its output in [C
 
 ## Check that it worked
 
-<RunStep>
+<RunStep stack>
 
 <Fragment slot="before">
 
@@ -306,7 +323,9 @@ Two places hold the output:
 
 </Fragment>
 
-From `workflows/baseline-slurm-apptainer/`, read the scheduler's record of the job, the last line of its output, the result, and the order of its events:
+Read the scheduler's record of the job, the last line of its output, the result, and the order of its events:
+
+<CommandLabel>In the workflow folder</CommandLabel>
 
 ```sh
 sacct -j <job id> --format=JobID,State,ExitCode
@@ -345,6 +364,8 @@ If any of these disagree, the run did not succeed. When a check stops the job, i
 The run folder is [job-scoped scratch](/about/glossary/#job-scoped-scratch). Your center may clear it without notice, and the job's cleanup stops the coordinator and workers but never deletes the folder. Copy out what you want to keep as soon as the job finishes, to storage your center says is durable.
 
 </Fragment>
+
+<CommandLabel>On a login node</CommandLabel>
 
 ```sh
 cp -r <path>/bssw-<job id> ~/bssw-results-<job id>
