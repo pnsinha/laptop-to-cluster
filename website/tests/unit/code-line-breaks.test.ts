@@ -30,6 +30,12 @@ describe('inline code line breaks', () => {
     for (const html of untouched) expect(keepHyphensTogether(html)).toBe(html);
   });
 
+  it('puts back the two hyphens that smart punctuation turned into a dash at the start of a flag', () => {
+    expect(keepHyphensTogether('<li>directives, <code translate="no">\u2013export</code> and <code>\u2013cleanenv</code></li>'))
+      .toBe('<li>directives, <code translate="no" class="code-nobr">--export</code> and <code class="code-nobr">--cleanenv</code></li>');
+    expect(keepHyphensTogether('<code>2026\u20132027</code>')).toBe('<code>2026\u20132027</code>');
+  });
+
   it('changes no text', () => {
     const html = '<p><code>ch-run --unset-env=\'*\' --set-env --bind &lt;job folder&gt;:/work &lt;image&gt; -- &lt;command&gt;</code></p>';
     const text = (value: string) => value.replace(/<[^>]+>/g, '');

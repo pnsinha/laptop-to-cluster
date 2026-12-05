@@ -10,7 +10,8 @@
   "door-understand",
   "doors",
   "doors-title",
-  "hero-figure-caption"
+  "hero-figure-caption",
+  "laptop-scope"
  ],
  "/about/accessibility/": [
   "current-status",
@@ -397,6 +398,7 @@
   "vt-wall-time",
   "walk-through-the-pbs-template",
   "what-stays-the-same",
+  "what-the-test-records-found",
   "what-varies-by-center",
   "what-was-tested"
  ],
@@ -496,6 +498,7 @@
   "how-we-know-heading",
   "if-it-still-fails",
   "implementation-callout-heading",
+  "quick-start",
   "record-your-local-values",
   "related",
   "sources-scope-heading",

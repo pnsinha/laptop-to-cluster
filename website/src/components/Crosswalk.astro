@@ -1,40 +1,77 @@
 ---
-/* The home page crosswalk: behind one disclosure, the four concepts as a legend (buttons that light
-   their lines, from scripts/crosswalk-highlight.ts), then the Compose file and the batch script. The
-   big-idea rows just above already list the four ideas, so nothing here repeats them closed. Optional slot "record": the Test record link,
-   shown beside the script pane's revision label. The label itself never claims a test. */
+/* The home page crosswalk, behind one disclosure: one panel per idea, each pairing only the Compose
+   lines and the cluster lines that carry that idea, side by side, plus an "All lines" panel with both
+   files whole. "···" marks lines left out. With scripts/crosswalk-tabs.ts the panels become tabs that
+   open on the first idea; without it the tab list stays hidden and the four idea panels stand one
+   after another (All lines stays hidden). The big idea just above says what each idea means, so a
+   panel's heading only names the mapping. Optional slot "record": the Test record link, shown in the
+   batch script's header bar. The bar names the revision; it never claims a test. */
 import { CONCEPTS, type ConceptKey } from '../content/concepts';
-import { CROSSWALK } from '../content/crosswalk';
+import { CROSSWALK, type CrosswalkLine, type CrosswalkPane } from '../content/crosswalk';
 
-const markFor = new Map<ConceptKey, string>(CONCEPTS.map(({ key, mark }) => [key, mark] as const));
-const labelFor = new Map<ConceptKey, string>(CONCEPTS.map(({ key, label }) => [key, label] as const));
-const marks = (keys: readonly ConceptKey[]) => keys.map((key) => markFor.get(key) ?? '').join('');
-/* Screen-reader text for a tagged line, such as "Readiness gate: ". The stylesheet hides it visually. */
-const spoken = (keys: readonly ConceptKey[]) => (keys.length > 0 ? `${keys.map((key) => labelFor.get(key) ?? '').join(', ')}: ` : '');
 /* A literal "\n" written inline in the one-line <pre> expression below breaks the
    TypeScript parse of the template (`astro check`: ts(1005), ts(17002)). Keep it in a constant. */
 const NEWLINE = '\n';
 const recordLink = Astro.slots.has('record') ? await Astro.slots.render('record') : '';
+const [compose, ...cluster] = CROSSWALK.panes;
+type Row = { line: CrosswalkLine } | { gap: true };
+/* The lines of a pane that carry an idea (all of them for All lines), with a gap row wherever lines
+   are left out: between two kept lines that are not next to each other, by line number where the pane
+   has numbers and by position where it has none. */
+const rows = (pane: CrosswalkPane, key?: ConceptKey): Row[] => {
+  const kept = pane.lines.map((line, index) => ({ line, index })).filter(({ line }) => !key || line.concepts.includes(key));
+  return kept.flatMap(({ line, index }, k): Row[] => {
+    const previous = kept[k - 1];
+    const skipped = previous && (line.n !== undefined && previous.line.n !== undefined ? line.n - previous.line.n > 1 : index - previous.index > 1);
+    return skipped ? [{ gap: true }, { line }] : [{ line }];
+  });
+};
+const PANELS = [
+  ...CONCEPTS.map((concept) => ({ id: `crosswalk-${concept.key}`, tab: concept.label, key: concept.key as ConceptKey | undefined, concept })),
+  { id: 'crosswalk-all', tab: 'All lines', key: undefined, concept: undefined },
+];
 ---
 <section class="crosswalk not-content" id="crosswalk" aria-labelledby="crosswalk-title">
   <h2 id="crosswalk-title">{CROSSWALK.title}</h2>
   <details class="crosswalk__disclosure">
     <summary>{CROSSWALK.disclosure}</summary>
-    <dl class="crosswalk__legend">
-      {CONCEPTS.map(({ key, label, was, mark }) => (
-        <div class="crosswalk__term" data-concept={key}><dt><span class="crosswalk__mark" aria-hidden="true">{mark}</span> {label}</dt><dd>was {was}</dd></div>
-      ))}
-    </dl>
-    <div class="crosswalk__panes">
-      {CROSSWALK.panes.map((pane) => (
-        <figure class="crosswalk__pane" data-pane={pane.id}>
-          <figcaption><code>{pane.file}</code> · {pane.note}{pane.id === 'sbatch' && recordLink && <Fragment set:html={` · ${recordLink}`} />}</figcaption>
-          <pre tabindex="0" aria-label={pane.file}><code>{pane.lines.map((line) => (<span class="crosswalk__line" data-concepts={line.concepts.length > 0 ? line.concepts.join(' ') : undefined}><span class="crosswalk__mark" aria-hidden="true">{marks(line.concepts)}</span>{line.concepts.length > 0 && <span class="crosswalk__sr">{spoken(line.concepts)}</span>}{line.n !== undefined && <span class="crosswalk__n">{line.n}</span>}{line.text}{NEWLINE}</span>))}</code></pre>
-        </figure>
+    <div class="crosswalk__tabs" role="tablist" aria-label="Ideas" hidden>
+      {PANELS.map(({ id, tab, key, concept }, index) => (
+        <button type="button" role="tab" class="crosswalk__tab" id={`${id}-tab`} aria-controls={id} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? 0 : -1} data-concept={key}>
+          {concept && <span class="crosswalk__mark" aria-hidden="true">{concept.mark}</span>}{tab}
+        </button>
       ))}
     </div>
+    {PANELS.map(({ id, key, concept }) => {
+      const parts = cluster.map((pane) => ({ pane, rows: rows(pane, key) })).filter(({ rows: kept }) => kept.length > 0);
+      const name = concept ? concept.label.toLowerCase() : 'all lines';
+      return (
+        <section class="crosswalk__panel" id={id} aria-labelledby={`${id}-title`} data-concept={key} data-all={key ? undefined : ''} hidden={key ? undefined : true}>
+          <h3 class="crosswalk__bridge" id={`${id}-title`}>
+            {concept ? <>{concept.was} <span class="crosswalk__to" aria-hidden="true">→</span><span class="crosswalk__sr">becomes</span> <span class={`crosswalk__term c-${concept.key}`}>{concept.label}</span></> : 'Both files, all lines'}
+          </h3>
+          <div class="crosswalk__pair">
+            {[compose].map((pane) => (
+              <figure class="crosswalk__pane" data-pane={pane.id}>
+                <figcaption class="crosswalk__bar"><code>{pane.file}</code><span>{pane.note}</span></figcaption>
+                <pre tabindex="0" aria-label={`${pane.file}, ${name}`}><code>{rows(pane, key).map((row) => ('gap' in row ? <span class="crosswalk__line crosswalk__gap"><span aria-hidden="true">···</span><span class="crosswalk__sr">lines left out</span>{NEWLINE}</span> : <span class="crosswalk__line">{row.line.text}{NEWLINE}</span>))}</code></pre>
+              </figure>
+            ))}
+            <span class="crosswalk__arrow" aria-hidden="true">→</span>
+            <div class="crosswalk__cluster">
+              {parts.map(({ pane, rows: kept }) => (
+                <figure class="crosswalk__pane" data-pane={pane.id}>
+                  <figcaption class="crosswalk__bar"><code>{pane.file}</code><span>{pane.note}{pane.id === 'sbatch' && recordLink && <Fragment set:html={` · ${recordLink}`} />}</span></figcaption>
+                  <pre tabindex="0" aria-label={`${pane.file}, ${name}`}><code>{kept.map((row) => ('gap' in row ? <span class="crosswalk__line crosswalk__gap"><span class="crosswalk__n"></span><span aria-hidden="true">···</span><span class="crosswalk__sr">lines left out</span>{NEWLINE}</span> : <span class="crosswalk__line"><span class="crosswalk__n">{row.line.n}</span>{row.line.text}{NEWLINE}</span>))}</code></pre>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    })}
   </details>
 </section>
 <script>
-  import '../scripts/crosswalk-highlight';
+  import '../scripts/crosswalk-tabs';
 </script>

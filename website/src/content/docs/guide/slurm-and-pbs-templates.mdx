@@ -269,6 +269,8 @@ The test records say this about the same values, in their own words, for Purdue 
 
 <VariationTable view="records" record={CURRENT_RECORD_ID} pbsRecord={CURRENT_PBS_RECORD_ID} />
 
+<section class="key-points" aria-labelledby="key-points">
+
 ## Key points
 
 - The launch contract is the same under both schedulers: the allocation as orchestrator, the readiness gate, job-scoped scratch, bounded cleanup, and `result.json` as the only success marker.
@@ -277,6 +279,8 @@ The test records say this about the same values, in their own words, for Purdue 
 - PBS deletes its own `TMPDIR` when the job finishes, so set `BSSW_SCRATCH_ROOT` to storage that outlives the job.
 - Keep `CLEANUP_TIMEOUT` at least 5 seconds below the queue's `kill_delay`: pass `CLEANUP_TIMEOUT=5` when the default of 10 seconds applies.
 - The Slurm template is Tested on Purdue Anvil, and the PBS template on ALCF Polaris.
+
+</section>
 
 </article>
 <section class="reading-section" aria-labelledby="completion">

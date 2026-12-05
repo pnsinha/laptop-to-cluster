@@ -6,7 +6,9 @@
    Code blocks (<pre><code>), code that already holds markup (the commands that components split
    themselves) and code without a hyphen are left alone. plugins/no-translate-code.mjs runs it on every
    built page, so it covers the code that components render as well as Markdown. MAX keeps a kept-whole
-   part inside a 320px screen. */
+   part inside a 320px screen. Smart punctuation also reaches code written as raw HTML in a page (a
+   Sources list, the home page's scope note) and turns a flag's "--" into an en dash; inside code that
+   is never meant, so a dash at the start of a word in code goes back to its two hyphens first. */
 const MAX = 30;
 const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
 const UNIT = /&(?:#\d+|#x[0-9a-f]+|[a-z]+);|[\s\S]/giu;
@@ -48,10 +50,15 @@ const withClass = (attributes) => (/\sclass="/.test(attributes)
   ? attributes.replace(/\sclass="([^"]*)"/, (_match, value) => ` class="${value} code-nobr"`)
   : `${attributes} class="code-nobr"`);
 
-export const keepHyphensTogether = (html) => html.replace(/(<pre\b[^>]*>\s*)?<code\b([^>]*)>([^<]*)<\/code>/g, (match, pre, attributes, raw) => {
+/* "–export" or "a –b" in code (an en dash where a word starts) was "--export" before smart punctuation; a
+   dash between digits, as in a range, is left alone. */
+const restoreFlagDashes = (raw) => raw.replace(/(^|[\s(\[=,])\u2013(?=[A-Za-z])/g, '$1--');
+
+export const keepHyphensTogether = (html) => html.replace(/(<pre\b[^>]*>\s*)?<code\b([^>]*)>([^<]*)<\/code>/g, (match, pre, attributes, original) => {
   if (pre) return match;
+  const raw = restoreFlagDashes(original);
   const text = (raw.match(UNIT) ?? []).map(decode).join('');
-  if (!text.includes('-')) return match;
+  if (!text.includes('-')) return raw === original ? match : `<code${attributes}>${raw}</code>`;
   if ([...text].length <= MAX) return `<code${withClass(attributes)}>${raw}</code>`;
   const inner = partsOf(raw).map(([part, decoded], index, all) => {
     const trailing = /\s+$/.exec(part)?.[0] ?? '';

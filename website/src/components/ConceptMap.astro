@@ -1,7 +1,7 @@
 ---
-/* "The big idea" on the home page: one item per concept, "<Compose idea> becomes <cluster form>",
-   then a sentence on what that means; two columns when the section has room. The heading and the
-   intro sentence come from the page; the items from concepts.ts. */
+/* The home page's concept band: one item per idea, "<Compose idea> → <cluster form>", whose colored
+   form links its glossary entry, then a sentence on what it means; two columns when the section has
+   room. The heading and the intro sentence come from the page; the items from concepts.ts. */
 import { CONCEPTS } from '../content/concepts';
 
 interface Props { title: string }
@@ -11,12 +11,12 @@ const { title } = Astro.props;
   <h2 id="big-idea-title">{title}</h2>
   <p class="concepts__intro"><slot /></p>
   <ol class="concepts__rows" role="list">
-    {CONCEPTS.map(({ key, label, was, note, article }, index) => (
+    {CONCEPTS.map(({ key, label, was, glossary, note }, index) => (
       <li class="concept" data-concept={key}>
         <p class="concept__n" aria-hidden="true">{String(index + 1).padStart(2, '0')}</p>
         <div class="concept__to">
-          <p class="concept__map"><span class="concept__was">{was}</span> <span class="concept__becomes">becomes</span> {article && <>{article} </>}<span class={`concept__term c-${key}`}>{label.toLowerCase()}</span></p>
-          <p class="concept__note" set:html={note} />
+          <p class="concept__map"><span class="concept__was">{was}</span> <span class="concept__to" aria-hidden="true">→</span><span class="sr-only">becomes</span> <a class={`concept__term c-${key}`} href={glossary}>{label}</a></p>
+          <p class="concept__note">{note}</p>
         </div>
       </li>
     ))}

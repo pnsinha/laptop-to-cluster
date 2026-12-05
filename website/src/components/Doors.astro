@@ -1,22 +1,21 @@
 ---
-/* The three doors on the home page, as Starlight cards. The card title is the audience line, so a
-   reader self-selects first; the door's name is a heading inside the card, then the time its page
-   takes, the summary and the one link, whose box the stylesheet stretches over the whole card. The
-   page passes the doors in. The time is read at build time from the kind line of the page the door
-   links to ("Module 3 · Reading · about 25 min" shows "About 25 min"), so the home page cannot drift
-   from the pages. The build fails if that page does not exist, has no kind line, or its kind line has
-   no "about N min". */
+/* The three doors on the home page. Each door leads with where it goes: its name as a heading beside
+   its icon, then one quiet line with who it is for and the time its page takes, the summary, and the
+   one link, whose box the stylesheet stretches over the whole card. Every door has the same parts, so
+   three across they line up row by row. The page passes the doors in. The time is read at build time
+   from the kind line of the page the door links to ("Module 3 · Reading · about 25 min" shows "About
+   25 min"), so the home page cannot drift from the pages. The build fails if that page does not exist,
+   has no kind line, or its kind line has no "about N min". The cards are this component's own markup
+   (Starlight's Card writes its title as a paragraph, and a door's name is a heading). */
 import { getCollection } from 'astro:content';
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import { Icon } from '@astrojs/starlight/components';
 
 type DoorId = 'understand' | 'translate' | 'evaluate';
-interface Door { id: DoorId; eyebrow: string; title: string; summary: string; href: string; linkText: string; secondary?: { lead: string; text: string; href: string } }
+interface Door { id: DoorId; audience: string; title: string; summary: string; href: string; linkText: string }
 interface Props { doors: Door[] }
 
 const { doors } = Astro.props;
 const ICONS: Record<DoorId, 'open-book' | 'random' | 'setting'> = { understand: 'open-book', translate: 'random', evaluate: 'setting' };
-/* Starlight renders a card title as HTML. */
-const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 
 /* Every page's kind line, by the page's address (/guide/tour/). */
 const kindLines = new Map((await getCollection('docs')).map(({ id, data }) => [`/${id}/`, data.l2c?.kindLine]));
@@ -33,17 +32,14 @@ const times = new Map(doors.map(({ id, href }) => {
 }));
 ---
 <div class="doors not-content" id="doors">
-  <CardGrid>
-    {doors.map(({ id, eyebrow, title, summary, href, linkText, secondary }) => (
-      <Card title={escape(eyebrow)} icon={ICONS[id]}>
-        <div class="door" id={`door-${id}`}>
-          <h3 class="door__title">{title}</h3>
-          <p class="door__time">{times.get(id)}</p>
-          <p class="door__summary">{summary}</p>
-          <p class="door__go"><a class="door__link" href={href}>{linkText}</a></p>
-          {secondary && <p class="door__secondary">{secondary.lead} <a href={secondary.href}>{secondary.text}</a>.</p>}
-        </div>
-      </Card>
+  <div class="card-grid">
+    {doors.map(({ id, audience, title, summary, href, linkText }) => (
+      <article class="card door" id={`door-${id}`} aria-labelledby={`door-${id}-title`}>
+        <h3 class="door__title" id={`door-${id}-title`}><Icon name={ICONS[id]} class="door__icon" size="1.333em" />{title}</h3>
+        <p class="door__for">{audience} · {times.get(id)}</p>
+        <p class="door__summary">{summary}</p>
+        <p class="door__go"><a class="door__link" href={href}>{linkText}</a></p>
+      </article>
     ))}
-  </CardGrid>
+  </div>
 </div>

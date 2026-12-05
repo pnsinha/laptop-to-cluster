@@ -50,12 +50,12 @@ describe('Tested badges', () => {
     });
   }
 
-  it('are the only tested claim on the home page: the hero makes none and offers one action', () => {
+  it('are the only tested claim on the home page: the hero makes none and offers its two routes', () => {
     const home = pages.find(({ path }) => path === '/')!.html;
     const hero = /<div class="hero">([\s\S]*?)<\/div>\s*<div class="hero-html/.exec(home)?.[1] ?? '';
     expect(hero, 'the hero markup').toContain('data-page-title');
-    expect([...hero.matchAll(/class="sl-link-button\b/g)]).toHaveLength(1);
-    expect(hero).toContain('href="/guide/tour/"');
+    expect([...hero.matchAll(/class="sl-link-button\b/g)]).toHaveLength(2);
+    expect([...hero.matchAll(/<a class="sl-link-button\b[^"]*" href="([^"]+)"/g)].map(([, href]) => href)).toEqual(['/guide/tour/', '/start/']);
     expect(text(hero)).not.toMatch(/real cluster|been run on|has been tested/i);
   });
 

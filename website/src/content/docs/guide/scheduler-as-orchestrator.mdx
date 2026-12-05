@@ -84,12 +84,16 @@ To adapt a stack of your own, you decide who owns five things: the allocation, t
 
 Next, [run the baseline example](/start/), or read how it is built in [Baseline pattern: single-node service + workers](/guide/baseline-single-node-pattern/).
 
+<section class="key-points" aria-labelledby="key-points">
+
 ## Key points
 
 - A scheduler allocation and one launch script, not Compose, start, order, and end your services.
 - Four ideas change meaning: a service becomes a job step, a health check becomes the readiness gate, a volume becomes job-scoped scratch, and a published port becomes loopback.
 - The readiness gate checks that the coordinator can serve. Verification checks that the results are correct. They are different checks.
 - Scheduler syntax, network policy, storage, and runtime modules vary by center.
+
+</section>
 
 </article>
 <section class="reading-section" aria-labelledby="completion">

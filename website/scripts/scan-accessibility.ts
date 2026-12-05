@@ -115,17 +115,17 @@ try {
     }
   }
 
-  /* The first screen. At 1440x900 the home page shows its three routes and the "Run the example" link
-     without scrolling. At 390x844 Run the example shows its first command and that command's Copy
-     button without scrolling, and the button puts the command on the clipboard. */
+  /* The first screen. At 1440x900 the home page shows its two hero actions (the tour, Run the example)
+     and its three doors' links without scrolling. At 390x844 Run the example shows its first command
+     and that command's Copy button without scrolling, and the button puts the command on the clipboard. */
   const inView = (box: { top: number; bottom: number; left: number; right: number }, width: number, height: number) => box.top >= 0 && box.left >= 0 && box.bottom <= height && box.right <= width;
   {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
     await page.goto(new URL('/', origin).href, { waitUntil: 'networkidle' });
-    const routes = await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>('.doors .door__link, .doors .door__secondary a')]
+    const routes = await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>('.hero .actions a, .doors .door__link')]
       .map((link) => { const { top, bottom, left, right } = link.getBoundingClientRect(); return { text: link.textContent!.trim(), box: { top, bottom, left, right } }; }));
-    if (routes.length !== 4) failures.push(`/: found ${routes.length} route links in the doors; expected the three routes and "Run the example"`);
+    if (routes.length !== 5) failures.push(`/: found ${routes.length} route links; expected the hero's two actions and the three doors' links`);
     for (const route of routes) if (!inView(route.box, 1440, 900)) failures.push(`/: "${route.text}" is not in the first screen at 1440x900 (top ${Math.round(route.box.top)}, bottom ${Math.round(route.box.bottom)})`);
     await context.close();
   }

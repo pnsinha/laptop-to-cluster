@@ -67,6 +67,16 @@ describe('page endings', () => {
     });
   }
 
+  /* Key points is a recap card (section.key-points, styled in custom.css) on every module and on
+     Evaluate and adopt; its h2 keeps the key-points id and its place in "On this page". */
+  for (const path of [...MODULES, '/adoption/evaluate/']) {
+    it(`${path} sets Key points in its card`, () => {
+      const source = html(path);
+      const main = source.slice(source.indexOf('<main'), source.indexOf('</main>'));
+      expect(main).toMatch(/<section class="key-points" aria-labelledby="key-points">\s*<h2 id="key-points">Key points<\/h2>\s*<ul>/);
+    });
+  }
+
   it('keeps the workflow package links and the next step inside Continue learning', () => {
     const loose = [...MODULES, ...HANDS_ON].flatMap((path) => headings(path)
       .filter(({ title }) => /^(Workflow package on GitHub|Next step|Complete the decision exercise|Check completion)$/.test(title))
