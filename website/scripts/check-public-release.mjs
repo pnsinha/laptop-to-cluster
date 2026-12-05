@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CANONICAL_ORIGIN, REDIRECT_HOSTS, resolveReleaseVersion } from './publication.mjs';
@@ -12,6 +12,14 @@ export function publicReleasePlan(version, manifest) {
     routes: manifest.records.map(({ path }) => path).filter((path) => path !== '/'),
     repositoryTagPath: `/releases/tag/${version}`,
   };
+}
+
+/** The content redirects a build ships (public/_redirects, copied to dist): each rule's source, target and status. */
+export function contentRedirects(text) {
+  return text.split('\n').map((line) => line.trim()).filter((line) => line && !line.startsWith('#')).map((line) => {
+    const [from, to, status = '301'] = line.split(/\s+/);
+    return { from, to, status: Number(status) };
+  });
 }
 
 async function run() {
@@ -52,6 +60,15 @@ async function run() {
       check(response?.headers.get('location') === `${CANONICAL_ORIGIN}${path}`, source, 'location', `expected exact path/query preservation to ${CANONICAL_ORIGIN}${path}, received ${response?.headers.get('location')}`);
     }
   }
+  /* A retired page answers with its own redirect: the rule's status, and its target as the location. */
+  const redirects = existsSync('dist/_redirects') ? contentRedirects(readFileSync('dist/_redirects', 'utf8')) : [];
+  for (const { from, to, status } of redirects) {
+    const source = `${CANONICAL_ORIGIN}${from}`;
+    const response = await request(source);
+    check(response?.status === status, source, 'status', `expected HTTP ${status}, received ${response?.status ?? 'network error'}`);
+    const location = response?.headers.get('location');
+    check(Boolean(location) && new URL(location, source).href === new URL(to, CANONICAL_ORIGIN).href, source, 'location', `expected ${to}, received ${location}`);
+  }
   for (const path of ['/sitemap-0.xml', '/feed.xml', '/url-manifest.json']) {
     const text = await requirePublic(`${CANONICAL_ORIGIN}${path}`);
     check(!/https:\/\/(?:www\.laptop-to-cluster\.org|laptoptocluster\.org|laptop-to-cluster\.pnsinha\.com|[^/\s"'<>]+\.pages\.dev)/i.test(text), path, 'canonical-origin', 'discovery output contains a noncanonical hostname');
@@ -75,7 +92,7 @@ async function run() {
     console.error(errors.map((error) => `ERROR: ${error}`).join('\n'));
     process.exit(1);
   }
-  console.log('Apex, repository, every built route, redirects, fallback, discovery, and anonymous access are valid.');
+  console.log('Apex, repository, every built route, hostname and content redirects, fallback, discovery, and anonymous access are valid.');
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await run();
