@@ -29,6 +29,9 @@ Choose something else when any of this is true.
 - **Single components must recover on their own**, as in multi-day pipelines. A tool that restarts failed components on its own, such as a workflow engine, is a better fit.
 - **Your stack needs multi-node coupling.** The pattern covers one node.
 - **Your center already offers a platform for this**, such as a managed service, Kubernetes or an Open OnDemand app. Use it.
+- <span id="limits"></span>**Your services need longer than the readiness limit.** Each readiness wait, and each example worker's run, is capped by `READINESS_TIMEOUT`: 30 seconds by default, at most 300. A service that needs longer does not fit the example as written.
+- **Anything sensitive must stay private on a shared node**, and you cannot request whole nodes or add authentication. The coordinator has none, and on a node shared with other jobs, loopback is not private.
+- **Your inputs would carry credentials.** Never put credentials in the inputs.
 
 ## Decision grid: results or uptime
 
@@ -76,22 +79,12 @@ The PBS template is Tested too: it ran on ALCF Polaris in December 2026, with th
 - The wall-time signal, and the forced stop on a cluster.
 - The Compose file shown on the home page, which is simplified for display.
 
-## Limits
-
-- One node, loopback only, inert and bounded inputs, no durable storage, and no production support.
-- Nothing supervises or restarts a service that dies.
-- Each readiness wait, and each example worker's run, is capped by `READINESS_TIMEOUT`: 30 seconds by default, at most 300. A service that needs longer does not fit the example as written.
-- The coordinator has no authentication. On a node shared with other jobs, loopback is not private: request whole nodes, or add authentication, for anything sensitive.
-- Never put credentials in the inputs.
-
 ## Draft adoption checklist
 
 This is a draft: v1.0 arrives with the final release, and the full checklist with it. Until then, confirm each of these before you commit time.
 
-- Your stack produces results, and a whole-stack restart is acceptable.
 - Your scheduler allows exclusive single-task job steps (Slurm only).
 - Apptainer is available on the compute nodes.
-- Compute-node loopback connections are permitted.
 - A private scratch path that outlives the job exists, and you know how long it lasts.
 - Job-scoped scratch outlives the job long enough for users to copy results out.
 - Someone owns building and approving the image.
