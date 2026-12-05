@@ -184,7 +184,7 @@ The run folder's `versions.txt` names the scheduler that ran the job. Under PBS,
 
 ### Everything else
 
-The rest of the two files is the same code, apart from the wording of the worker error message: the helper functions, the checksum checks, making the run folder, the input check, the readiness gate, the loop that starts and waits for the workers, the verification step, the cleanup step and the exit codes. One thing differs around the cleanup step without any change to its code: the time it has before the scheduler forces the job to stop. Slurm waits `KillWait` after SIGTERM, and PBS waits at least `kill_delay`; [keep `CLEANUP_TIMEOUT` at least 5 seconds below that time](#cleanup-timeout). The wall-time stop is Designed, not run on a cluster.
+The rest of the two files is the same code, apart from the wording of the worker error message. One thing differs around the cleanup step without any change to its code: the time it has before the scheduler forces the job to stop. Slurm waits `KillWait` after SIGTERM, and PBS waits at least `kill_delay`; [keep `CLEANUP_TIMEOUT` at least 5 seconds below that time](#cleanup-timeout). The wall-time stop is Designed, not run on a cluster.
 
 ## Submit under PBS {#submit-under-pbs}
 

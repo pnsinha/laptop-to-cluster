@@ -44,7 +44,7 @@ No output means this login node has no Slurm commands. Load your center's Slurm 
 Then confirm these assumptions before you run the example:
 
 - **Account and access:** you have Slurm access, an account, and permission to request one node with four CPUs for 10 minutes.
-- **Security and network:** the coordinator needs only local-only access ([loopback](/about/glossary/#loopback)) inside one node, where the workers reach it. No root access, privileged daemon, or inbound public port is required. If you are not sure your center allows loopback connections on compute nodes, ask its support.
+- **Security and network:** the workers reach the coordinator over [loopback](/about/glossary/#loopback), inside one node. The job needs no root access, privileged daemon or inbound public port. If you are not sure your center allows loopback connections on compute nodes, ask its support.
 - **Storage:** a center-approved private, [job-scoped](/about/glossary/#job-scoped-scratch) path with room for the image, the run files, and the results.
 - **Runtime and image:** Apptainer is available on the compute nodes, and you can build or obtain the image (see "Get the container image").
 
@@ -79,9 +79,9 @@ If the login node cannot reach GitHub, your center's documentation or support ca
 </RunStep>
 
 <span id="implementation-callout-heading"></span>
-<Aside type="tip" title="Run the baseline">
+<Aside type="tip" title="Use the released script">
 
-Use the script in the release you cloned, rather than rebuilding the launcher from the overview.
+Use the script in the release you cloned; do not rebuild it from the excerpts in the modules.
 
 [Open `slurm/baseline.sbatch` in this release (external)](https://github.com/hpc-native/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/slurm/baseline.sbatch)
 
@@ -97,7 +97,7 @@ Two checks before you build anything: the runtime on a compute node, and a folde
 
 <Fragment slot="before">
 
-A compute node can provide software differently from the login node, so check there. Use your account and partition ([Record your local values](#record-your-local-values) says how to find them), or leave out `--account` or `--partition` if your center sets a default.
+A compute node can provide software differently from the login node, so check there. Use your account and partition (the next section, [Record your local values](#record-your-local-values), says how to find them), or leave out `--account` or `--partition` if your center sets a default.
 
 </Fragment>
 
@@ -167,7 +167,7 @@ First, the values the scheduler needs. Each scheduler's column says how to find 
 
 <SchedulerComparison label="Scheduler values to record" taskHeading="Value" rows={SCHEDULER_VALUES} />
 
-The PBS commands for finding these values (`qstat -Q`, `qstat -Qf` and `pbsnodes -a`) and the PBS memory form come from the PBS Professional documentation and are Designed, not run: nobody has run them for this guide, and your center's PBS setup may differ. The PBS template itself is Tested on ALCF Polaris. To submit the example under PBS, see [Module 4: Submit under PBS](/guide/slurm-and-pbs-templates/#submit-under-pbs).
+The PBS commands for finding these values (`qstat -Q`, `qstat -Qf` and `pbsnodes -a`) and the PBS memory form come from the PBS Professional documentation and are Designed, not run; your center's PBS setup may differ. The PBS template itself is Tested on ALCF Polaris.
 
 Then the workflow's own values, which are the same under both schedulers:
 
@@ -177,7 +177,7 @@ Then the workflow's own values, which are the same under both schedulers:
 | Scratch root (`BSSW_SCRATCH_ROOT`) | A private directory that outlives the job, under which the job makes its `bssw-<job id>` run folder | Your center's storage guide. Set it explicitly; do not rely on the fallback to `/tmp` |
 | Image and input paths | Absolute paths to the image, the input, and the expected results | The files you prepare in the next two sections; "Submit the job" shows where they go |
 | Worker and task counts | How many workers run, and how many tasks they share | The defaults are 2 workers and 4 tasks (`WORKER_COUNT`, `TASK_COUNT`). `TASK_COUNT` must equal the number of tasks in `inputs/tasks.json` |
-| Readiness timeout | The limit on each of the gate's two waits, and on each worker's run | The default is 30 seconds (`READINESS_TIMEOUT`, 1 to 300) |
+| Readiness timeout | The limit on each of the two waits in the [readiness gate](/about/glossary/#readiness-gate), and on each worker's run | The default is 30 seconds (`READINESS_TIMEOUT`, 1 to 300) |
 | Tunnel or accelerator request | Needed only if you extend the example | Your center's documentation. The example uses neither |
 
 ## Get the container image
@@ -266,7 +266,7 @@ EXPECTED_PATH=$WF/expected/results.json \
   slurm/baseline.sbatch
 ```
 
-Replace `<account>`, `<partition>` and `<path>` with the values you recorded. Leave out `--account` or `--partition` if your center sets a default. A line that ends in `,\` continues the `--export` list, so the next line starts with no spaces. Do not exceed the documented worker, task, or timeout bounds.
+Replace `<account>`, `<partition>` and `<path>` with the values you recorded. Leave out `--account` or `--partition` if your center sets a default. A line that ends in `,\` continues the `--export` list, so the next line starts with no spaces. If you change `WORKER_COUNT`, `TASK_COUNT` or `READINESS_TIMEOUT`, keep within the limits listed under [BSSW-PREQ-VALUE](/diagnostics/#bssw-preq-value).
 
 <Fragment slot="success">
 
@@ -276,7 +276,7 @@ Replace `<account>`, `<partition>` and `<path>` with the values you recorded. Le
 
 <Fragment slot="fails">
 
-If `sbatch` refuses the job, it prints the reason, such as `Invalid account or account/partition combination specified`. Correct the value and submit again. Once the job starts, the [readiness gate](/about/glossary/#readiness-gate) must pass before any worker starts. If it expires, the job stops with [BSSW-READY-TIMEOUT](/diagnostics/#bssw-ready-timeout).
+If `sbatch` refuses the job, it prints the reason, such as `Invalid account or account/partition combination specified`. Correct the value and submit again.
 
 </Fragment>
 
@@ -361,7 +361,7 @@ If any of these disagree, the run did not succeed. When a check stops the job, i
 
 <Fragment slot="before">
 
-The run folder is [job-scoped scratch](/about/glossary/#job-scoped-scratch). Your center may clear it without notice, and the job's cleanup stops the coordinator and workers but never deletes the folder. Copy out what you want to keep as soon as the job finishes, to storage your center says is durable.
+The run folder is [job-scoped scratch](/about/glossary/#job-scoped-scratch), which your center may clear without notice; the job itself never deletes it. As soon as the job finishes, copy what you want to keep to storage your center says is durable.
 
 </Fragment>
 

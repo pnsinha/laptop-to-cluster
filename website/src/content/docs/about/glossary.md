@@ -104,7 +104,7 @@ Each entry starts in plain language. The "Compose" notes show what the idea repl
 
 <dl>
 <dt id="checksum-sha-256"><strong>checksum (SHA-256)</strong></dt>
-<dd>A content fingerprint used to verify that a file matches an expected artifact.</dd>
+<dd>A short fingerprint of a file’s contents. If the file changes, so does the fingerprint, which is how the job knows the image and input match their recorded checksums.</dd>
 <dt id="inert-input"><strong>inert input</strong></dt>
 <dd>Input parsed as data rather than evaluated as code or shell commands.</dd>
 <dt id="readiness-check"><strong>readiness check</strong></dt>
@@ -112,7 +112,7 @@ Each entry starts in plain language. The "Compose" notes show what the idea repl
 <dt id="semantic-readiness"><strong>semantic readiness</strong></dt>
 <dd>A readiness check that verifies a correct service response rather than only an open port.</dd>
 <dt id="success-marker"><strong>success marker</strong></dt>
-<dd>A machine-readable file written only after the workflow’s documented result checks pass.</dd>
+<dd>The file that says a run succeeded. In the example it is <code>result.json</code>, and only the verifier writes it, after the results pass its checks.</dd>
 <dt id="readiness-contract"><strong>readiness contract</strong></dt>
 <dd>The specific response a service must produce before dependent work starts: the agreed meaning of “ready” that a readiness check enforces.</dd>
 <dt id="verifier"><strong>verifier</strong></dt>

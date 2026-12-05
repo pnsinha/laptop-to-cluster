@@ -13,7 +13,7 @@ import TestedBadge from '../../../components/TestedBadge.astro';
 
 <article>
 
-Milestone 2 extends the Milestone 1 baseline toward portability across schedulers and runtimes, adds an orientation tour, documents the adaptation seams that let adopters reuse the reference workflow for their own applications, and presents the guide in talks and posters. The first three tables follow the milestone's three deliverables; the fourth lists the other pages published for it.
+Milestone 2 extends the Milestone 1 workflow toward portability across schedulers and container runtimes, and presents the guide in talks and posters. The first three tables follow the statement of work's three deliverables; the fourth lists other pages published for this milestone.
 
 ## Portability modules {#portability-modules}
 
@@ -27,7 +27,7 @@ Milestone 2 extends the Milestone 1 baseline toward portability across scheduler
 
 | Deliverable | Status | Public URL |
 |---|---|---|
-| Slurm template, `slurm/baseline.sbatch` | Tested (see the badge and test record above) | [The file in this release](https://github.com/hpc-native/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/slurm/baseline.sbatch) |
+| Slurm template, `slurm/baseline.sbatch` | Tested on Purdue Anvil ([test record](/applicability/m2-baseline-anvil-2026-10/)) | [The file in this release](https://github.com/hpc-native/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/slurm/baseline.sbatch) |
 | PBS template, `pbs/baseline.pbs` | Tested on ALCF Polaris ([test record](/applicability/m2-baseline-polaris-2026-12/)) | [The file in this release](https://github.com/hpc-native/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/pbs/baseline.pbs) |
 | What varies by center | Published | [Module 4: what varies by center](/guide/slurm-and-pbs-templates/#what-varies-by-center) |
 
@@ -47,15 +47,11 @@ The statement of work asks for two dissemination engagements with materials publ
 |---|---|---|---|
 | The five-minute tour (Module 0) | Published | [The tour](/guide/tour/) | Initial publication |
 | Module 3: Translate a Compose file | Published | [Translate a Compose file](/guide/compose-to-hpc-translation/) | Initial publication |
-| Adaptation-seam documentation in Module 2 | Published | [Module 2](/guide/baseline-single-node-pattern/) | Revised for v0.2.0 |
+| Module 2: adapting the workflow to your own application | Published | [Module 2](/guide/baseline-single-node-pattern/) | Revised for v0.2.0 |
 
 ## Scope notes
 
-The tour is additive to the fellowship statement of work: it is not a SOW-listed deliverable. It is tracked here as `M2-MODULE-0` for transparency, and it answers the program-review suggestion quoted below.
-
-Modules 4 and 5 are the SOW "portability modules" deliverable. Module 4 covers SOW topic 2, Slurm and PBS-family launch templates with "what varies by center" notes. Module 5 covers SOW topic 3, Apptainer and Charliecloud portability boundaries. Module 3 is supporting material for that deliverable, not a SOW-listed deliverable itself.
-
-Talks and posters are linked from [Talks and papers](/about/talks-and-papers/). This site links to them where they are hosted and hosts none of their files, except the I-GUIDE Forum 2026 poster, which has its own [event page](/events/iguide-forum-2026/).
+Modules 4 and 5 are the statement of work's portability modules (topics 2 and 3). Module 3 supports them, and the tour answers the program-review suggestion quoted below; neither is a listed deliverable.
 
 ## Moved to Milestone 3 {#planned}
 
@@ -84,7 +80,7 @@ Source: Milestone 1 program review, 2026-08-14. Where each part is answered:
 
 ## Release notes {#release-notes-heading}
 
-What each release changed, newest first. The release named in every page's footer links to its notes here, and the link opens them.
+What each release changed, newest first.
 
 <details class="release-history">
 <summary>Show the notes for every release</summary>
@@ -103,14 +99,15 @@ What each release changed, newest first. The release named in every page's foote
 <h4 id="release-v0-3-2-changed">Changed</h4>
 
 - Every step of Run the example has the same shape: what to check first, the command under a header that says where to run it, then what success looks like beside what to check if it fails. Module 4's "Submit under PBS" uses the same layout.
-- The home page's first screen shows the three routes and a "Run the example" link for readers who already have cluster access. The talk and poster links close the "Ready to start?" section. The three route cards line up row by row, so their links sit side by side, and the hero and "The big idea" take less height. The home page no longer carries a test-record badge, a key to the status labels, an author credit or a line of project facts: the footer, the About pages, and the pages that use the labels (the tour, the glossary, Evaluate and adopt, the cheat sheet and Module 3) hold those.
-- Every block on a page now shares one column, 44rem wide: prose, code, tables, step boxes and comparisons line up at both edges. Only the diagrams and the "What varies by center" table are wider. Tables sit in a framed box with a header band.
-- The footer is shorter. It links to the funding acknowledgment, which is now the first section of the Attribution page; the cheat sheet and the two event pages still print it in full. The last-updated date and the edit link share a line with the funding note, its text is 13px, and less space is left below the footer. It no longer repeats the GitHub link the header carries, and a lone Next or Previous card takes half the width. Evaluate and adopt's Next is Troubleshooting, whose Previous was already Evaluate and adopt.
+- The home page's first screen shows the three routes, plus a "Run the example" link for readers who already have cluster access. The talk and poster links move to the end of the page. The test-record badge, the status-label key, the author credit and the line of project facts leave the home page; the tour, the glossary, Module 2 and the About pages keep what readers need from them.
+- Prose, code, tables and step boxes share one column and line up at both edges; only the diagrams and the "What varies by center" table are wider. Tables sit in a framed box.
+- The footer is shorter: one line links the funding acknowledgment in the first section of the Attribution page, and carries the edit link and the last-updated date. The cheat sheet and both event pages still print the acknowledgment in full. The footer no longer repeats the header's GitHub link, and Evaluate and adopt's Next link now goes to Troubleshooting.
 - Module 4's Slurm-to-PBS crosswalk and the scheduler values on Run the example compare Slurm and PBS task by task. On a narrow screen each task stacks, and no command breaks inside a flag. "What varies by center" breaks commands the same way, and becomes a table only when it has room for one.
 - The tour and Modules 1 to 5 open with "Before you start", their prerequisites and required resources, instead of a list of objectives.
 - The release notes on this page sit in one section, closed until you open it. A link to a release's notes opens it.
 - The code panes in the home page's crosswalk can be scrolled from the keyboard, and the Copy buttons, the theme toggle and the GitHub link are easier to tap.
 - The Support page's title and summary say what the page covers.
+- Wording is tighter across Run the example, the tour, the modules, Troubleshooting, the glossary, and the About, event and milestone pages: repeated passages are cut and long sentences split, without changing what any page claims.
 
 <h4 id="release-v0-3-2-deprecated">Deprecated</h4>
 

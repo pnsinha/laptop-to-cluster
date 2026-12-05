@@ -19,7 +19,7 @@ l2c:
 
 <article class="module-content">
 
-You have a Docker Compose file and a shared cluster. This page takes you from one to the other in six steps, numbered 0 to 5. You can read it without a cluster account. If "allocation" or "job step" is new to you, take the [five-minute tour](/guide/tour/) first.
+You have a Docker Compose file and a shared cluster. This page takes you from one to the other in Steps 0 to 5. You can read it without a cluster account.
 
 The method: keep the example job's orchestration (the allocation, the readiness gate and the cleanup), and replace its placeholder services and its result check with yours. The example job is the baseline workflow in this project's repository, [pinned to a release on GitHub](https://github.com/hpc-native/laptop-to-cluster/tree/@release/workflows/baseline-slurm-apptainer).
 
@@ -112,7 +112,7 @@ Set `BSSW_SCRATCH_ROOT` explicitly, to a private path your center names that out
 
 ## Step 4: Run it
 
-[Run the example](/start/) walks through checking your center, fetching the image and submitting the job. In short, check the input against its checksum record, then submit with absolute paths. Start from the root of the repository you cloned in [Get the code](/start/#get-the-code). The checksum record names a bare `tasks.json`, so the check runs inside the `inputs` folder. Slurm runs a copy of the batch script from its own spool folder, so the script cannot find the workflow folder by itself; the `--export` list gives it absolute paths. Replace `<account>` and `<partition>` with your center's values, leaving out either if your center sets a default, and `<path>` with the private scratch path you chose in Step 3. A line that ends in `,\` continues the `--export` list, so the next line starts with no spaces.
+[Run the example](/start/) walks through checking your center, fetching the image and submitting the job. In short, check the input against its checksum record, then submit with absolute paths. Start from the root of the repository you cloned in [Get the code](/start/#get-the-code). Replace `<account>` and `<partition>` with your center's values, leaving out either if your center sets a default, and `<path>` with the private scratch path you chose in Step 3. A line that ends in `,\` continues the `--export` list, so the next line starts with no spaces.
 
 ```bash
 cd workflows/baseline-slurm-apptainer
@@ -127,7 +127,7 @@ EXPECTED_PATH=$WF/expected/results.json \
   slurm/baseline.sbatch
 ```
 
-When the job finishes, its output file, `slurm-<job ID>.out` in `workflows/baseline-slurm-apptainer/`, reports that the workflow completed; it does not print a path. The result is in the job’s private folder, `<path>/bssw-<job ID>`, under the scratch root you set. If you leave `BSSW_SCRATCH_ROOT` out, the script falls back to `${SLURM_TMPDIR}/bssw-<job ID>` when `SLURM_TMPDIR` exists, otherwise to `${TMPDIR:-/tmp}/bssw-<job ID>`, as the package README states.
+When the job finishes, its output file, `slurm-<job ID>.out` in `workflows/baseline-slurm-apptainer/`, reports that the workflow completed; it does not print a path. The result is in the job’s private folder, `<path>/bssw-<job ID>`, under the scratch root you set.
 
 ## Step 5: Verify the result
 

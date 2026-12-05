@@ -55,7 +55,7 @@ The **workflow source** is the code that script and its helpers run. It is the c
 - `container/`, the recipe and lock file for the image those programs run in;
 - `inputs/` and `expected/`, the work to do and the answers to check it against.
 
-It serves two purposes. It is a [demonstrator](/about/glossary/#demonstrator-vs-template): it shows the pattern running end to end under a real scheduler, and the evidence badge on this page links to the test record of that run. It is also a template: you edit it to run your own application, using the list in "Adapt it". This page shows only [teaching excerpts](/about/glossary/#teaching-excerpt), annotated fragments chosen for explanation. Read them in the [annotated implementation reference](#implementation-reference), and open the package for the runnable code. The coordinator and worker process inert JSON tasks on purpose. They are placeholders that exercise the orchestration; they are not an application.
+It serves two purposes. It is a [demonstrator](/about/glossary/#demonstrator-vs-template): it shows the pattern running end to end under a real scheduler, and the evidence badge on this page links to the test record of that run. It is also a template: you edit it to run your own application, using the list in "Adapt it". The coordinator and worker process [inert](/about/glossary/#inert-input) JSON tasks on purpose: they are placeholders that exercise the orchestration, not an application.
 
 ## How the baseline works
 
@@ -83,7 +83,7 @@ Every JSON file here is machine-parsed: it is written for programs to read. Peop
 | File | Written by | Read by | Notes |
 |---|---|---|---|
 | `inputs/tasks.json` | you | the coordinator and the launcher | The work to do, as inert data. |
-| `expected/results.json` | you | the launcher and the verifier | The answers the demonstration verifier compares against. Replace it with yours. The launcher also checks for it at the start, so delete it only after you take the result check and that start-up check out of the script. |
+| `expected/results.json` | you | the launcher and the verifier | The answers the demonstration verifier compares against. Replace it with yours; before you delete it, see [Adapt it](#adapt-it). |
 | `container/image-lock.json` | the package | `container/acquire.sh` | Pins the base image. |
 | `diagnostics.json` | the package | tests and tooling | Lists the failure IDs the package's tests check, a subset of the IDs in [Troubleshooting](/diagnostics/). |
 | `endpoint.json` | the coordinator | the launcher, the readiness probe, the workers | Where the coordinator is listening. |
@@ -180,7 +180,7 @@ The `baseline.sbatch` excerpts below are lines from the script itself, in order;
 
 ## Safety and scope limitations
 
-The baseline covers one node, loopback communication, bounded inert inputs, and job-scoped state in scratch that your center may clear. It does not establish multi-node networking, durable service operation, cross-center portability, performance scaling, or production support. GPUs and more than one node are **Designed, not run**. The PBS template is Tested on ALCF Polaris ([Module 4](/guide/slurm-and-pbs-templates/)). The full list is at [what hasn't been tested yet](/adoption/evaluate/#not-tested).
+The baseline covers one node, services that talk over loopback, inert inputs with fixed limits, and run files in [job-scoped scratch](/about/glossary/#job-scoped-scratch) that your center may clear. It does not show multi-node networking, long-running services, cross-center portability, performance scaling, or production support. GPUs and more than one node are **Designed, not run**. The PBS template is Tested on ALCF Polaris ([Module 4](/guide/slurm-and-pbs-templates/)). The full list is at [what hasn't been tested yet](/adoption/evaluate/#not-tested).
 
 ## Key points
 
@@ -195,7 +195,7 @@ The baseline covers one node, loopback communication, bounded inert inputs, and 
 
 ## Check your work {#completion}
 
-Complete only when the job exits zero and the verifier reports the documented task count, unique results, and a success result artifact.
+Complete only when your run passes all four checks in [Check that it worked](/start/#check-that-it-worked).
 
 </section>
 
