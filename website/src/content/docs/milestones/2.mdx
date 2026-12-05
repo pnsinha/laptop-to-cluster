@@ -84,22 +84,28 @@ What each release changed, newest first.
 <details class="release-history">
 <summary>Show the notes for every release</summary>
 
-<section class="release-notes" id="release-v0-3-2" aria-labelledby="release-v0-3-2-heading">
+<section class="release-notes" id="release-v0-4-0" aria-labelledby="release-v0-4-0-heading">
 
-### Release v0.3.2: included changes {#release-v0-3-2-heading}
+<span id="release-v0-3-2"></span><span id="release-v0-3-2-heading"></span>
 
-<h4 id="release-v0-3-2-added">Added</h4>
+### Release v0.4.0: included changes {#release-v0-4-0-heading}
+
+v0.4.0 includes the changes prepared as v0.3.2, which was not released on its own.
+
+<h4 id="release-v0-4-0-added"><span id="release-v0-3-2-added"></span>Added</h4>
 
 - Run the example opens with a one-line check that your cluster has Slurm, so the first command can be copied without scrolling, even on a phone.
 - Run the example's "Check that it worked" gives the commands that read the scheduler's record of the job, the last line of its output, the result, and the order of its events.
 - The US-RSE’26 talk links its slides on Zenodo, and this page lists them under "Materials posted".
 - The SC26 poster links its page in the SC26 proceedings, which has the poster and its summary, and this page lists them under "Materials posted".
+- Run the example has a quick start for Slurm: it gets the code, builds the image, checks the input and submits the job in one command that stops at the first step that fails. "How we know this works" links both test records.
+- Module 4's "What varies by center" adds a table of what the Purdue Anvil and ALCF Polaris test records say about each value, after the table of Slurm and PBS syntax.
 
-<h4 id="release-v0-3-2-changed">Changed</h4>
+<h4 id="release-v0-4-0-changed"><span id="release-v0-3-2-changed"></span>Changed</h4>
 
 - Every step of Run the example has the same shape: what to check first, the command under a header that says where to run it, then what success looks like beside what to check if it fails. Module 4's "Submit under PBS" uses the same layout.
 - The home page's first screen shows the three routes, plus a "Run the example" link for readers who already have cluster access. The talk and poster links move to the end of the page. The test-record badge, the status-label key, the author credit and the line of project facts leave the home page; the tour, the glossary, Module 2 and the About pages keep what readers need from them.
-- Prose, code, tables and step boxes share one column and line up at both edges; only the diagrams and the "What varies by center" table are wider. Tables sit in a framed box.
+- Prose, code, tables and step boxes share one column and line up at both edges; only the diagrams are wider. Tables sit in a framed box.
 - The footer is shorter: one line links the funding acknowledgment in the first section of the Attribution page, and carries the edit link and the last-updated date. The cheat sheet and both event pages still print the acknowledgment in full. The footer no longer repeats the header's GitHub link, and Evaluate and adopt's Next link now goes to Troubleshooting.
 - Module 4's Slurm-to-PBS crosswalk and the scheduler values on Run the example compare Slurm and PBS task by task. On a narrow screen each task stacks, and no command breaks inside a flag. "What varies by center" breaks commands the same way, and becomes a table only when it has room for one.
 - The tour and Modules 1 to 5 open with "Before you start", their prerequisites and required resources, instead of a list of objectives.
@@ -107,12 +113,18 @@ What each release changed, newest first.
 - The code panes in the home page's crosswalk can be scrolled from the keyboard, and the Copy buttons, the theme toggle and the GitHub link are easier to tap.
 - The Support page's title and summary say what the page covers.
 - Wording is tighter across Run the example, the tour, the modules, Troubleshooting, the glossary, and the About, event and milestone pages: repeated passages are cut and long sentences split, without changing what any page claims.
+- Each repeated item has one home, and other pages link to it. The files you edit and the 14 settings are in Module 3, and Module 2's "Adapt it" links there. The six-step timeline is in Module 2, the definitions of the three labels are in the glossary, and "What varies by center" is in Module 4. Modules 4 and 5 open with a short status instead of ending with a "What was tested" section.
+- Module 1 tells the Compose mapping once, in its table, and its Compose sketch wraps onto short lines. Module 4 states its `TMPDIR` and `kill_delay` rules once, in "Submit under PBS".
+- Evaluate and adopt folds its Limits into "When not to use this pattern", and its checklist points to the assumptions table instead of repeating it. The glossary folds readiness check, semantic readiness, readiness contract and verifier into their main entries.
+- Run the example asks for your local values before the prerequisite checks that use them. The cheat sheet marks only the rows that have not run on a cluster, and lists the error IDs once, in exit-code order, each with its label.
+- Test record pages show the tested configuration as one compact table. Inline code no longer breaks at a hyphen, so a flag such as `--cpus-per-task` stays whole.
+- The home page is shorter: the big idea reads in two columns, and the closing call to action is gone, while the talk and poster line stays at the end. In the sidebar, the milestones sit in the Project group.
 
-<h4 id="release-v0-3-2-deprecated">Deprecated</h4>
+<h4 id="release-v0-4-0-deprecated"><span id="release-v0-3-2-deprecated"></span>Deprecated</h4>
 
-None in this release.
+- The Guide index at `/resources/` is retired. Its address redirects to the five-minute tour, and links to its sections land there.
 
-<h4 id="release-v0-3-2-corrected">Corrected</h4>
+<h4 id="release-v0-4-0-corrected"><span id="release-v0-3-2-corrected"></span>Corrected</h4>
 
 - Module 2 and Module 3 no longer say `expected/results.json` can be deleted. The job checks for it when it starts and stops with [`BSSW-PREQ-INPUT`](/diagnostics/#bssw-preq-input) if it is missing, so the pages say to replace it, or to delete it only together with the result check and that start-up check.
 - The CPU rule reads the same everywhere: one CPU for the coordinator and one per worker, so at least `WORKER_COUNT` + 1.
@@ -122,10 +134,11 @@ None in this release.
 - The cleanup step runs when the script exits, but not if the scheduler kills the job outright; the tour had said it runs however the job ends. The scratch root is a private folder that outlives the job, on the pages and in the package README, and Evaluate and adopt no longer says nothing is kept beyond the allocation.
 - Labels cover only what they should: the tour no longer says Module 5 runs the image under Charliecloud; Module 1 marks only accelerator requests Designed, not run; Module 5 names both test records; and Module 3 says its Tested rows that name no system ran on Purdue Anvil.
 - Module 4 gives one `CLEANUP_TIMEOUT` margin, at least 5 seconds below the scheduler's grace period, and counts its adapter variables correctly: 14 per template, twelve of them shared. Module 2 gives the input check as the first cause of exit 73, and Milestone 1 no longer says its pages were never revised.
+- The cheat sheet says a readiness timeout is Tested only at the wait for the coordinator's address; at the wait for its `/health` answer it is Shim-tested.
 
-<h4 id="release-v0-3-2-immutable-citation">Immutable citation</h4>
+<h4 id="release-v0-4-0-immutable-citation"><span id="release-v0-3-2-immutable-citation"></span>Immutable citation</h4>
 
-Cite [repository release v0.3.2](https://github.com/hpc-native/laptop-to-cluster/releases/tag/v0.3.2).
+Cite [repository release v0.4.0](https://github.com/hpc-native/laptop-to-cluster/releases/tag/v0.4.0).
 
 </section>
 <section class="release-notes" id="release-v0-3-1" aria-labelledby="release-v0-3-1-heading">
