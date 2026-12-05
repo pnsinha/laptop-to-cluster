@@ -716,6 +716,11 @@
 @layer l2c-components {
   /* ---------- page wrapper and shared text styles ---------- */
   .module-content, .start-path, .applicability-record { min-inline-size: 0; }
+  /* Run the example numbers its walkthrough steps (01, 02, ...) above each step's heading, in the quiet
+     figures the big idea uses; the check before it, the quick start and the fallback after it are not steps. */
+  .start-path { counter-reset: run-step; }
+  .start-path > h2:not(#can-i-run-this, #quick-start, #if-it-still-fails) { counter-increment: run-step; }
+  .start-path > h2:not(#can-i-run-this, #quick-start, #if-it-still-fails)::before { content: counter(run-step, decimal-leading-zero); display: block; margin-block-end: var(--space-1); color: var(--muted); font-family: var(--font-technical); font-size: var(--text-fine); font-weight: var(--weight-regular); font-variant-numeric: tabular-nums; line-height: var(--leading-fine); }
   .layout-prose { max-inline-size: var(--measure-prose); }
   .related-evidence { padding-inline-start: 1.125rem; }
   :where([data-has-hero]) .sl-markdown-content {
@@ -739,10 +744,11 @@
   .layout-data { max-inline-size: 100%; }
   .doors { margin-block-start: var(--space-4); container-type: inline-size; }
   /* Starlight colours each card's border and icon tile in turn; the doors stay neutral, so no door borrows a concept colour. */
-  .doors .card { --sl-card-border: var(--border); --sl-card-bg: var(--surface); position: relative; }
+  .doors .card { --sl-card-border: var(--rule); --sl-card-bg: var(--surface); position: relative; }
   /* The whole door is its link, as the Guide page's cards are: the link's box stretches over the card. */
   .door__link::after { content: ""; position: absolute; inset: 0; }
-  .doors .card:has(.door__link:hover) { border-color: var(--border); }
+  /* Hover or keyboard focus on a door's link marks the whole card it covers; the secondary link sits above and leaves it alone. */
+  .doors .card:has(.door__link:hover), .doors .card:has(.door__link:focus-visible) { border-color: var(--primary); background: var(--raised); }
   .concept__to { min-inline-size: 0; }
 
   /* ---------- concept utilities (colour + shape + word; the four shapes come from one marks face) ---------- */
@@ -940,6 +946,10 @@
   .applicability-projection--escalated .evidence-link { color: var(--text); }
   .evidence-panel { flex-basis: 100%; }
   .evidence-panel > summary, .release-history > summary { min-block-size: 2rem; padding-block: 0.25rem; cursor: pointer; color: var(--primary); font-weight: var(--weight-semibold); text-decoration: underline; text-underline-offset: 0.2em; }
+  /* A disclosure that holds a whole block (the tour's steps, the home page's crosswalk, Milestone 2's
+     release notes) looks like the control it is: a small bordered button, marker kept, no underline. */
+  :is(.tour-steps, .crosswalk__disclosure, .release-history) > summary { inline-size: fit-content; min-block-size: 2.5rem; padding: var(--space-2) var(--space-3); color: var(--primary); background: var(--surface); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); font-weight: var(--weight-semibold); text-decoration: none; cursor: pointer; }
+  :is(.tour-steps, .crosswalk__disclosure, .release-history) > summary:hover { border-color: var(--primary); }
   .evidence-rows { display: grid; gap: var(--space-4); max-inline-size: var(--measure-prose); margin: 0; padding: var(--space-4) var(--space-5); background: var(--raised); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); }
   .evidence-panel > .evidence-rows { margin-block-start: var(--space-3); }
   .evidence-row { display: grid; gap: var(--space-1) var(--space-5); }
