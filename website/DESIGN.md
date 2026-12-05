@@ -16,7 +16,7 @@ The site is a plain [Starlight](https://starlight.astro.build) site. Starlight o
 | Home keeps its sidebar under the splash template | `src/route-middleware.ts` |
 | `@release` in content becomes the release being built | `plugins/release-refs.mjs` |
 | Inline code never breaks at a hyphen (a short code stays whole; a long one wraps only after a space, `/`, `=` or `,`), applied to the built pages by the same post-build pass that marks code `translate="no"`; the publication policy allows no further integration | `plugins/code-line-breaks.mjs`, run from `plugins/no-translate-code.mjs` |
-| A retired page redirects permanently to its replacement (`/resources/` to `/guide/tour/`); Cloudflare Pages reads the file from the upload, and its old section ids live on at the target | `public/_redirects`; `tests/built/routes.test.ts` |
+| A retired page redirects permanently to its replacement (`/resources/` to `/guide/tour/`); Cloudflare Pages reads the file from the upload, and its old section ids live on at the target. After a release is live, `scripts/check-public-release.mjs` requests each rule and expects its status and target | `public/_redirects`; `tests/built/routes.test.ts`, `tests/unit/public-release.test.ts` |
 | Every style | `src/styles/custom.css` |
 
 ## Page frontmatter
@@ -54,7 +54,9 @@ Starlight's own components are used as they are: `Aside`, `LinkButton`, `Card`, 
 
 Page openings: each module (the tour and Modules 1 to 5) opens with `Before you start` (`#module-overview-heading`): its prerequisites and required resources, always visible, and no list of objectives.
 
-Page endings: each module (the tour and Modules 1 to 5) ends with Key points, then `Check your work` (`#completion`), `Continue learning` (`#related`) and `Sources and scope`; the workflow package links and a module's next step sit inside Continue learning. Run the example, whose check is one of its steps, ends with Continue learning and Sources and scope. Each reference page (Troubleshooting, the cheat sheet, the glossary, and the About, Accessibility, Attribution and Support pages) ends with `Related pages` (`#related`), which the cheat sheet hides in print. `tests/built/page-endings.test.ts` holds this.
+Page endings: each module (the tour and Modules 1 to 5) ends with Key points, set as a recap card (`section.key-points`: surface tint, hairline frame, a 4px primary rule at the start edge; Evaluate and adopt's Key points too), then `Check your work` (`#completion`), `Continue learning` (`#related`) and `Sources and scope`; the workflow package links and a module's next step sit inside Continue learning. Run the example, whose check is one of its steps, ends with Continue learning and Sources and scope. Each reference page (Troubleshooting, the cheat sheet, the glossary, and the About, Accessibility, Attribution and Support pages) ends with `Related pages` (`#related`), which the cheat sheet hides in print. `tests/built/page-endings.test.ts` holds this.
+
+Glossary (`article.glossary`): a hairline between entries; the entry a link lands on, by its own id or a folded term's id inside it, takes the surface tint and a primary rule drawn inside its box (an outline in forced colours); each "Compose:" note is a `span.glossary__compose` on its own line, 14px sans in the muted colour.
 
 ## Styles
 

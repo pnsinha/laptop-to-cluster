@@ -150,12 +150,16 @@ What carries over: the readiness gate, job-scoped scratch, loopback, the verific
 
 [Module 4: Slurm and PBS launch templates](/guide/slurm-and-pbs-templates/) walks through the PBS template, how to submit it and what varies by center. [Module 5: Apptainer and Charliecloud](/guide/apptainer-and-charliecloud/) covers the runtime side.
 
+<section class="key-points" aria-labelledby="key-points">
+
 ## Key points
 
 - Translate by construct: a service becomes a job step (under PBS, a background process), `depends_on` becomes a readiness gate, a named volume becomes job-scoped scratch, and a published port becomes loopback.
 - Keep the gate and the cleanup. Replace the services and the verification check with yours.
 - Success is `result.json` with `"status": "success"`, written by your verifier, plus readiness before any worker.
 - Rows marked Designed, not run follow the pattern but have not been run.
+
+</section>
 
 </article>
 <section class="reading-section" aria-labelledby="completion">
