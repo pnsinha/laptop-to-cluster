@@ -62,7 +62,7 @@ The rest is the same as well: the checksum checks, the input check, the event re
 
 ## Slurm-to-PBS crosswalk
 
-Each row shows how the example job does one thing under each scheduler. A directive is a line near the top of the script that the scheduler reads: `#SBATCH` for Slurm, `#PBS` for PBS. In both, an option on the submit command overrides the same directive in the file. The Slurm forms come from the Slurm manual pages, and the PBS forms from the PBS Professional 2022.1 guides; both are listed under Sources and scope.
+Each row shows how the example job does one thing under each scheduler. A directive is a line near the top of the script that the scheduler reads: `#SBATCH` for Slurm, `#PBS` for PBS. In both, an option on the submit command overrides the same directive in the file.
 
 <SchedulerComparison label="Slurm-to-PBS crosswalk" rows={SLURM_PBS_CROSSWALK} />
 
@@ -166,7 +166,7 @@ fi
 RUNTIME_DIR=${SCRATCH_ROOT%/}/bssw-${JOB_TAG}
 ```
 
-`SLURM_TMPDIR` is a variable some Slurm centers set; PBS has no such variable. PBS Professional instead makes a temporary folder for each job, sets `TMPDIR` to it, and deletes it when the job finishes. That deletion matters. If you leave `BSSW_SCRATCH_ROOT` unset, the run folder lives inside that `TMPDIR`, and `result.json` is gone by the time you look for it. Set `BSSW_SCRATCH_ROOT` to a private folder that outlives the job.
+`SLURM_TMPDIR` is a variable some Slurm centers set; PBS has no such variable. PBS Professional instead makes a temporary folder for each job, sets `TMPDIR` to it, and deletes it when the job finishes. That deletion matters. If you leave `BSSW_SCRATCH_ROOT` unset, the run folder lives inside that `TMPDIR`, and `result.json` is gone by the time you look for it. [Submit under PBS](#submit-under-pbs) says what to set instead.
 
 ### 6. The version record
 
@@ -184,7 +184,7 @@ The run folder's `versions.txt` names the scheduler that ran the job. Under PBS,
 
 ### Everything else
 
-The rest of the two files is the same code, apart from the wording of the worker error message. One thing differs around the cleanup step without any change to its code: the time it has before the scheduler forces the job to stop. Slurm waits `KillWait` after SIGTERM, and PBS waits at least `kill_delay`; [keep `CLEANUP_TIMEOUT` at least 5 seconds below that time](#cleanup-timeout). The wall-time stop is Designed, not run on a cluster.
+The rest of the two files is the same code, apart from the wording of the worker error message. One thing differs around the cleanup step without any change to its code: the time it has before the scheduler forces the job to stop. Slurm waits `KillWait` after SIGTERM, and PBS waits at least `kill_delay`; [Submit under PBS](#cleanup-timeout) says how to set `CLEANUP_TIMEOUT` for it. The wall-time stop is Designed, not run on a cluster.
 
 ## Submit under PBS {#submit-under-pbs}
 
@@ -195,7 +195,7 @@ The rest of the two files is the same code, apart from the wording of the worker
 - [Get the code](/start/#get-the-code), [get the container image](/start/#get-the-container-image) and [check the input](/start/#check-the-input), as for Slurm. The image and the input are the same files.
 - Choose a private scratch root that you can still read after the job ends. PBS deletes its own `TMPDIR` folder when the job finishes, so set `BSSW_SCRATCH_ROOT` if you want to check the result.
 - Replace `<path>` with your scratch root, and `<account>` and `<queue>` with your center's values. Leave out `-A` or `-q` if your center does not use them. Add any resource lines your center requires.
-- <span id="cleanup-timeout"></span>The default `CLEANUP_TIMEOUT` of 10 seconds equals PBS's default `kill_delay`, so `CLEANUP_TIMEOUT=5` keeps the cleanup inside it. If your queue's `kill_delay` is longer, you may raise `CLEANUP_TIMEOUT`, but keep it at least 5 seconds below that value. Under Slurm the same rule applies to `KillWait`, 30 seconds by default.
+- <span id="cleanup-timeout"></span>The default `CLEANUP_TIMEOUT` of 10 seconds equals PBS's default `kill_delay`, so `CLEANUP_TIMEOUT=5` keeps the cleanup inside it. If your queue's `kill_delay` is longer, you may raise `CLEANUP_TIMEOUT`, but keep it at least 5 seconds below that value. Look for `kill_delay` in `qstat -Qf <queue>`, using the queue the job runs in; if it is not listed, the default applies. Under Slurm the same rule applies to `KillWait`, 30 seconds by default.
 - If you raise `WORKER_COUNT`, also add `-l select=1:ncpus=<n>` with enough CPUs for the coordinator plus every worker.
 
 </Fragment>
@@ -240,7 +240,7 @@ A zero exit alone is not success.
 
 If the job prints a `BSSW-` ID, look it up in [Troubleshooting](/diagnostics/). A missing or malformed `PBS_JOBID`, for example when the script runs outside `qsub`, prints [BSSW-PREQ-PBS](/diagnostics/#bssw-preq-pbs).
 
-If `qdel` or the wall-time limit stops the job, the script prints [BSSW-CLEANUP-SIGNAL](/diagnostics/#bssw-cleanup-signal), stops its services and removes `result.json`. It has until the queue's `kill_delay` has passed, which is why the command above [sets `CLEANUP_TIMEOUT=5`](#cleanup-timeout); then PBS forces anything still running to stop. `qstat -x -f` shows the status of the shell PBS started the job in, not the script's exit code 78: usually 271 after `qdel`, and −29 or 271 after a wall-time stop, depending on the PBS version. The output file then has a line `=>> PBS: job killed: walltime <used> exceeded limit <limit>`.
+If `qdel` or the wall-time limit stops the job, the script prints [BSSW-CLEANUP-SIGNAL](/diagnostics/#bssw-cleanup-signal), stops its services and removes `result.json`. It has until the queue's `kill_delay` has passed, which is why the command above [sets `CLEANUP_TIMEOUT=5`](#cleanup-timeout); then PBS forces anything still running to stop. Stop a job with plain `qdel`: `qdel -W force` and `qsig -s TERM` do not give the script time to clean up.
 
 </Fragment>
 
@@ -250,15 +250,13 @@ If `qdel` or the wall-time limit stops the job, the script prints [BSSW-CLEANUP-
 
 Check each of these with your center before you submit, under Slurm or PBS.
 
-- **Account and queue.** The `-A` and `-q` values differ. Some centers need neither, and others need more options.
 - **Extra resource lines.** Some centers require lines the template does not have, such as a memory request or a request for the file systems the job uses. Pass them to `qsub` as well.
 - **Resource syntax.** The template uses the PBS Professional `select` form. Other members of the PBS family may write resource requests differently; your center's job-script guide shows its form.
 - **CPU and memory limits.** The job needs one CPU for the coordinator and one for each worker, so ask for at least `WORKER_COUNT` + 1: `--cpus-per-task` under Slurm, `ncpus` under PBS. A center can set PBS to end a job whose processes use more CPUs or memory than it asked for.
 - **Exclusive single-task job steps (Slurm).** Some centers restrict them. A rejected `srun` step is the symptom.
 - **`sha256sum`.** It must be on the compute node's path, or you set `BSSW_SHA256_CMD`.
-- **How Apptainer is provided.** Under PBS, a module you load before `qsub` does not reach the job unless you add `-V`. Set `BSSW_APPTAINER_CMD` to the absolute path of `apptainer` on the compute nodes, or to a small wrapper that loads the module and then runs `apptainer`.
-- **`TMPDIR`.** Your center chooses where PBS makes each job's `TMPDIR`. It is deleted when the job finishes, so set `BSSW_SCRATCH_ROOT`.
-- **Stopping a job.** The queue's `kill_delay`, 10 seconds by default, is the time the script can count on to clean up before PBS forces the job to stop. Look for `kill_delay` in `qstat -Qf <queue>`, using the queue the job ran in; if it is not listed, the default applies. Keep `CLEANUP_TIMEOUT` at least 5 seconds below it, as [Submit under PBS](#cleanup-timeout) says. Stop a job with plain `qdel`: `qdel -W force` and `qsig -s TERM` do not give the script time to clean up. A center can also replace the whole stop sequence with its own termination script; ask what it does to a running job. By default there is no warning signal before the wall time ends.
+- **A wrapper for Apptainer.** If the compute nodes provide Apptainer only through a module, set `BSSW_APPTAINER_CMD` to a small wrapper that loads the module and then runs `apptainer`.
+- **Stopping a job.** Each PBS queue sets its own `kill_delay` ([Submit under PBS](#cleanup-timeout) says how to find it and what it means for `CLEANUP_TIMEOUT`). A center can also replace the whole stop sequence with its own termination script; ask what it does to a running job. By default there is no warning signal before the wall time ends.
 - **Job history.** Whether `qstat -x` still shows a finished job, and for how long, is a center setting. It is off by default.
 - **Epilogue output.** Some centers add a job summary to the end of the output file. Then the completion line is the last line the script printed, not the last line of the file.
 
@@ -272,6 +270,7 @@ The table gives each value in Slurm and PBS Pro syntax, how to find it, and what
 - Only scheduler-facing lines change: the directives, the job id, how the script finds its folder, the scratch fallback, how services start and the version record.
 - Under PBS the services are background processes that share the job's CPUs. Ask for enough CPUs for the coordinator plus every worker.
 - PBS deletes its own `TMPDIR` when the job finishes, so set `BSSW_SCRATCH_ROOT` to storage that outlives the job.
+- Keep `CLEANUP_TIMEOUT` at least 5 seconds below the queue's `kill_delay`: pass `CLEANUP_TIMEOUT=5` when the default of 10 seconds applies.
 - The Slurm template is Tested on Purdue Anvil, and the PBS template on ALCF Polaris.
 
 </article>
