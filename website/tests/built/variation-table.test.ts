@@ -94,7 +94,7 @@ describe('What varies by center table', () => {
     });
   }
   it('keeps the published anchors its rows link to', () => {
-    const wanted: [string, string][] = [['/guide/baseline-single-node-pattern/', 'what-varies-by-center'], ['/adoption/evaluate/', 'assumptions-about-your-center'], ['/start/', 'record-your-local-values'], ['/start/', 'get-the-container-image']];
+    const wanted: [string, string][] = [['/guide/slurm-and-pbs-templates/', 'what-varies-by-center'], ['/adoption/evaluate/', 'assumptions-about-your-center'], ['/start/', 'record-your-local-values'], ['/start/', 'get-the-container-image']];
     for (const [path, id] of wanted) {
       expect(anchors[path]).toContain(id);
       expect(pages.find((page) => page.path === path)!.html).toContain(`id="${id}"`);

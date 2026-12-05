@@ -104,6 +104,8 @@ Open the [example job](https://github.com/hpc-native/laptop-to-cluster/tree/@rel
 
 Set `BSSW_SCRATCH_ROOT` explicitly, to a private path your center names that outlives the job. Without it the script falls back to the scheduler's temporary directory and then to `/tmp`, and on a shared node that fallback is not private. Check that the allocation has at least `WORKER_COUNT` + 1 CPUs, one for the coordinator and one per worker: under Slurm each step gets one CPU of its own, and under PBS they share `ncpus`. Raise the CPU request along with `WORKER_COUNT`.
 
+<span id="what-varies-by-center"></span>Account, partition, limits and the other values a job needs differ from center to center. [Module 4: What varies by center](/guide/slurm-and-pbs-templates/#what-varies-by-center) lists each one, and [Record your local values](/start/#record-your-local-values) on Run the example says how to find yours.
+
 ## Step 4: Run it
 
 [Run the example](/start/) walks through [checking your center](/start/#check-the-prerequisites), [getting the image](/start/#get-the-container-image) and submitting the job. In short, check the input against its checksum record, then submit with absolute paths. Start from the root of the repository you cloned in [Get the code](/start/#get-the-code). Replace `<account>` and `<partition>` with your center's values, leaving out either if your center sets a default, and `<path>` with the private scratch path you chose in Step 3. A line that ends in `,\` continues the `--export` list, so the next line starts with no spaces.
@@ -134,18 +136,6 @@ A zero exit code is not success. Run the four checks in [Check that it worked](/
 - **Assuming your center sets a scratch variable.** Names differ between centers. Set `BSSW_SCRATCH_ROOT` explicitly.
 - **Accepting the temporary-directory fallback.** On a shared node it is not private to your job.
 - **Treating a clean exit as a correct result.** Only your verification check can say the results are right.
-
-## What varies by center
-
-The structure stays the same. These values change from center to center.
-
-- Account, partition and wall-time limits, and the scheduler's command names.
-- How the container runtime is loaded, and whether single-task job steps are allowed.
-- Which private path outlives the job, and how long it lasts.
-- Whether compute-node loopback is allowed, and what access beyond the node your center approves.
-- GPU request syntax and driver locations.
-
-Record your local values before you adapt anything. [Run the example](/start/) lists them.
 
 ## What this guide claims across schedulers and runtimes {#portability-boundaries}
 

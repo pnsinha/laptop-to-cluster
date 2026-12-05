@@ -172,7 +172,7 @@ export type FeedEntry = z.infer<typeof feedEntrySchema>;
    Scheduler syntax is written here once; Anvil cells are never written here, only pointed at the
    test record with `anvil_from`, and the page prints the record's own words. */
 const whyHref = z.enum([
-  '/guide/baseline-single-node-pattern/#what-varies-by-center',
+  '/guide/slurm-and-pbs-templates/#what-varies-by-center',
   '/adoption/evaluate/#assumptions-about-your-center',
   '/start/#record-your-local-values',
   '/start/#get-the-container-image',

@@ -77,17 +77,7 @@ Two checks guard the run, and they answer different questions. The readiness gat
 
 <Diagrams name="compose-to-hpc" />
 
-## What varies by center
-
-This mapping does not make a workflow portable unchanged. Check each of these with your center before you adapt anything:
-
-- **Scheduler syntax.** Account, partition, and time-limit options differ. Read your center's job-script guide.
-- **Network policy.** Whether job steps on one node may reach each other over loopback, and what, if anything, can reach a node from outside.
-- **Storage.** Which private path outlives the job, how much quota it has, and when it is cleared.
-- **Runtime modules.** How your center provides Apptainer or Charliecloud, and which version.
-- **Accelerators.** The flags and runtime options that expose GPUs.
-
-Multi-node discovery, persistent databases, privileged ports, and production availability are outside the single-node pattern this guide teaches. For what has been run and what has not, see [what hasn't been tested yet](/adoption/evaluate/#not-tested).
+<span id="what-varies-by-center"></span>This mapping does not make a workflow portable unchanged: scheduler syntax, network policy, storage, runtime modules and accelerators differ from center to center. [Module 4: What varies by center](/guide/slurm-and-pbs-templates/#what-varies-by-center) lists each value and how to find yours. Multi-node discovery, persistent databases, privileged ports, and production availability are outside the single-node pattern this guide teaches; [what hasn't been tested yet](/adoption/evaluate/#not-tested) says what has been run.
 
 ## Adapt it
 
