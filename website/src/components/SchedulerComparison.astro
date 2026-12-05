@@ -51,14 +51,14 @@ const cells = (row: SchedulerRow) => [
         <tr role="row">
           <th role="rowheader" scope="row">
             {pieces(row.task).map((piece) => (piece.kind === 'code' ? <code>{piece.text}</code> : piece.text))}
-            {row.about && <span class="sc__about">{pieces(row.about).map((piece) => (piece.kind === 'code' ? <code>{piece.text}</code> : piece.kind === 'link' ? <a href={piece.href}>{piece.text}</a> : piece.text))}</span>}
+            {row.about && <span class="sc__about">{pieces(row.about).map((piece) => (piece.kind === 'code' ? <code>{commandParts(piece.text).map((part, index) => <>{index > 0 && <wbr />}<span class="sc__part">{part}</span></>)}</code> : piece.kind === 'link' ? <a href={piece.href}>{piece.text}</a> : piece.text))}</span>}
           </th>
           {cells(row).map(({ label: scheduler, cell }) => (
             <td role="cell" data-label={scheduler}>
               {lines(cell).length > 0 && (
                 <code class="sc__code">{lines(cell).map((line) => <span class="sc__line">{commandParts(line).map((part, index) => <>{index > 0 && <wbr />}<span class="sc__part">{part}</span></>)}</span>)}</code>
               )}
-              {cell.note && <p class="sc__note">{pieces(cell.note).map((piece) => (piece.kind === 'code' ? <code>{piece.text}</code> : piece.kind === 'link' ? <a href={piece.href}>{piece.text}</a> : piece.text))}</p>}
+              {cell.note && <p class="sc__note">{pieces(cell.note).map((piece) => (piece.kind === 'code' ? <code>{commandParts(piece.text).map((part, index) => <>{index > 0 && <wbr />}<span class="sc__part">{part}</span></>)}</code> : piece.kind === 'link' ? <a href={piece.href}>{piece.text}</a> : piece.text))}</p>}
             </td>
           ))}
         </tr>

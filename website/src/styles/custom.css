@@ -147,6 +147,10 @@
   --c-net-bg: #e3f4e8;
 }
 
+/* Content pages: the narrower prose measure takes the reading width too, so no block is narrower than
+   the column (the home page keeps 40rem for its own short blocks). Unlayered, beside the tokens. */
+:root:not([data-has-hero]) { --measure-prose: var(--measure-reading); }
+
 :root[data-theme="light"] {
   color-scheme: light;
 }
@@ -522,25 +526,15 @@
     --sl-text-h5: var(--text-base);
     --sl-line-height: 1.6;
     --sl-line-height-headings: var(--leading-heading);
-    /* Reading column: 42rem of 16px serif stays under 95 characters a line */
-    --sl-content-width: 42rem;
+    /* One column for everything on a content page: prose, code, tables, step boxes and figures share
+       the 44rem reading measure (Parm, Dec 4, 2026). Measured over every page (Dec 1): 4% of lines over
+       95 characters at 44rem, 19% at 46rem. */
+    --sl-content-width: 44rem;
   }
   /* Pages with a hero (the home page) use the full frame, sidebar or not */
   [data-has-hero] {
     --sl-content-width: 72rem;
   }
-  /* On a desktop window the content frame is 52rem, so code, tables, figures and the troubleshooting
-     ledger get the room, while running prose keeps a reading measure: paragraphs, lists, quotes,
-     asides and headings stop at 44rem. Measured over every page at 1800px (Dec 1, 2026): 77
-     characters a line on average, 4% of lines over 95. Zero specificity in this layer, so any
-     component's own width wins. */
-  @media (min-width: 72rem) {
-    :root:not([data-has-hero]) { --sl-content-width: 52rem; }
-    :where(.sl-markdown-content) :where(p, ul, ol, dl, blockquote, h2, h3, h4, h5, h6, .starlight-aside, details):not(:where(.not-content, .not-content *, td *, th *, li *, figure *, .diagnostic-entry, .diagnostic-entry *)) {
-      max-inline-size: var(--measure-reading);
-    }
-  }
-
   /* Headings in the display serif, running prose in the reading serif, interface in the sans */
   h1,
   .hero h1,
@@ -991,16 +985,19 @@
   .external-label { color: var(--muted); font-size: var(--text-fine); }
 
   /* ---------- tables ---------- */
-  .table-overflow { position: relative; max-inline-size: 100%; margin-block: var(--space-6); overflow-x: auto; overscroll-behavior-inline: contain; container-type: scroll-state; }
+  /* Tables sit in a framed box: a hairline border with the small radius, a tinted header band, a
+     divider between rows and room in every cell (the same look for the Slurm/PBS comparison and the
+     "What varies by center" table below). */
+  .table-overflow { position: relative; max-inline-size: 100%; margin-block: var(--space-6); overflow-x: auto; overscroll-behavior-inline: contain; container-type: scroll-state; background: var(--raised); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); }
   .table-overflow:focus-visible { outline-offset: var(--space-1); }
-  .table-overflow__instruction { position: sticky; inset-inline-start: 0; inline-size: fit-content; max-inline-size: var(--measure-prose); margin: 0; padding: var(--space-2) var(--space-3) var(--space-2) 0; color: var(--muted); font-size: var(--text-fine); border-block-end: var(--border-thin) solid var(--rule); }
+  .table-overflow__instruction { position: sticky; inset-inline-start: 0; inline-size: fit-content; max-inline-size: var(--measure-prose); margin: 0; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); color: var(--muted); font-size: var(--text-fine); border-block-end: var(--border-thin) solid var(--rule); }
   .table-overflow > table { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .table-overflow caption { padding-block: var(--space-3); padding-inline: 0; color: var(--primary); font-family: var(--font-display); font-size: 1.125rem; font-weight: var(--weight-semibold); text-align: start; }
-  .table-overflow :is(th, td) { padding: var(--space-2) var(--space-4); text-align: start; vertical-align: top; border: 0; }
-  .table-overflow th { color: var(--muted); font-size: var(--text-label); font-weight: var(--weight-semibold); background: none; }
+  .table-overflow :is(th, td) { padding: var(--space-3) var(--space-4); text-align: start; vertical-align: top; border: 0; }
+  .table-overflow th { color: var(--text); font-size: var(--text-label); font-weight: var(--weight-semibold); background: none; }
+  .table-overflow td { font-size: var(--text-label); }
+  .table-overflow thead th { padding-block: var(--space-2); background: var(--surface); }
   .table-overflow thead th, .table-overflow table:not(:has(thead)) tr:first-child > * { border-block-end: var(--border-thin) solid var(--rule); }
-  .table-overflow :is(th, td):first-child { padding-inline-start: 0; }
-  .table-overflow :is(th, td):last-child { padding-inline-end: 0.25rem; }
   .table-overflow tbody tr + tr > * { border-block-start: var(--border-thin) solid var(--rule); }
   .table-overflow tbody tr:nth-child(2n) { background: none; }
   .table-overflow td code { overflow-wrap: anywhere; }
@@ -1210,11 +1207,11 @@
 
   /* ---------- "What varies by center": stacked rows, a table once it is 48rem wide ---------- */
   .vt { margin-block: var(--space-6); container: vt / inline-size; }
-  .vt table { inline-size: 100%; border-collapse: collapse; }
+  .vt table { inline-size: 100%; border-collapse: separate; border-spacing: 0; background: var(--raised); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); }
   .vt thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .vt :is(tr, th, td) { display: block; text-align: start; }
-  .vt tbody tr { padding-block: var(--space-4); border-block-start: var(--border-thin) solid var(--rule); }
-  .vt tbody tr:last-child { border-block-end: var(--border-thin) solid var(--rule); }
+  .vt tbody tr { padding: var(--space-4) var(--space-4) var(--space-4); border-block-start: var(--border-thin) solid var(--rule); }
+  .vt tbody tr:first-child { border-block-start: 0; }
   .vt tbody th { padding: 0 0 var(--space-2); font-size: var(--text-label); font-weight: var(--weight-semibold); }
   .vt td { padding: var(--space-2) 0; font-size: var(--text-label); line-height: 1.5; }
   .vt td::before { content: attr(data-label); display: block; color: var(--muted); font-size: var(--text-fine); font-weight: var(--weight-semibold); }
@@ -1238,13 +1235,14 @@
     .vt thead { display: table-header-group; }
     .vt tbody { display: table-row-group; }
     .vt tr { display: table-row; }
-    .vt :is(th, td) { display: table-cell; padding: var(--space-2) var(--space-3); vertical-align: top; }
-    .vt thead th { padding-block: var(--space-2); color: var(--muted); font-size: var(--text-label); font-weight: var(--weight-semibold); border-block-end: var(--border-thin) solid var(--rule); }
+    .vt :is(th, td), .vt tbody th { display: table-cell; padding: var(--space-2) var(--space-3); vertical-align: top; }
+    .vt thead th { padding-block: var(--space-2); color: var(--text); background: var(--surface); font-size: var(--text-label); font-weight: var(--weight-semibold); border-block-end: var(--border-thin) solid var(--rule); }
+    .vt thead th:first-child { border-start-start-radius: var(--radius-small); }
+    .vt thead th:last-child { border-start-end-radius: var(--radius-small); }
     .vt tbody tr { padding: 0; border-block-start: 0; border-block-end: 0; }
     .vt tbody tr + tr > * { border-block-start: var(--border-thin) solid var(--rule); }
-    .vt tbody tr.vt__why > * { border-block-start: 0; padding-block-start: 0; padding-inline-start: 0; }
+    .vt tbody tr.vt__why > * { border-block-start: 0; padding-block-start: 0; }
     .vt tbody tr:last-child { border-block-end: 0; }
-    .vt tbody th { padding-inline-start: 0; }
     .vt td::before { display: none; }
   }
 
@@ -1255,10 +1253,10 @@
      under the first. Inline code in the text never breaks either. */
   .sc { margin-block: var(--space-6); container-type: inline-size; }
   .sc :is(table, tbody, tr, th, td) { display: block; text-align: start; }
-  .sc table { inline-size: 100%; border-collapse: collapse; }
+  .sc table { inline-size: 100%; border-collapse: separate; border-spacing: 0; background: var(--raised); border: var(--border-thin) solid var(--rule); border-radius: var(--radius-small); }
   .sc thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .sc tbody tr { padding-block: var(--space-4); border-block-start: var(--border-thin) solid var(--rule); }
-  .sc tbody tr:last-child { border-block-end: var(--border-thin) solid var(--rule); }
+  .sc tbody tr { padding: var(--space-3) var(--space-4) var(--space-4); border-block-start: var(--border-thin) solid var(--rule); }
+  .sc tbody tr:first-child { border-block-start: 0; }
   .sc tbody th { padding: 0; font-family: var(--font-body); font-size: var(--text-label); font-weight: var(--weight-semibold); line-height: 1.4; }
   .sc td { padding: var(--space-3) 0 0; font-size: var(--text-label); line-height: 1.5; }
   .sc td::before { content: attr(data-label); display: block; margin-block-end: var(--space-1); color: var(--muted); font-size: var(--text-fine); font-weight: var(--weight-semibold); }
@@ -1268,19 +1266,19 @@
   .sc__part { white-space: nowrap; }
   .sc__note { margin: 0; }
   .sc__code + .sc__note { margin-block-start: var(--space-2); }
-  .sc :is(.sc__about, .sc__note, th) code { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+  /* Code in the text breaks only between its parts, like the commands, so a bracket never sits alone. */
+  .sc :is(.sc__about, .sc__note, th) code { overflow-wrap: normal; word-break: normal; }
   @container (min-width: 40rem) {
     .sc table { display: table; table-layout: fixed; }
     .sc thead { position: static; display: table-header-group; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; white-space: normal; }
     .sc tbody { display: table-row-group; }
     .sc tr { display: table-row; }
-    .sc :is(th, td) { display: table-cell; padding: var(--space-3); vertical-align: top; }
-    .sc :is(th, td):first-child { padding-inline-start: 0; }
-    .sc :is(th, td):last-child { padding-inline-end: 0; }
-    .sc thead th { padding-block: var(--space-2); color: var(--muted); font-size: var(--text-label); font-weight: var(--weight-semibold); border-block-end: var(--border-thin) solid var(--rule); }
+    .sc :is(th, td), .sc tbody th { display: table-cell; padding: var(--space-3) var(--space-4); vertical-align: top; }
+    .sc thead th { padding-block: var(--space-2); color: var(--text); background: var(--surface); font-size: var(--text-label); font-weight: var(--weight-semibold); border-block-end: var(--border-thin) solid var(--rule); }
+    .sc thead th:first-child { border-start-start-radius: var(--radius-small); }
+    .sc thead th:last-child { border-start-end-radius: var(--radius-small); }
     .sc thead th:first-child { inline-size: 26%; }
     .sc tbody tr { padding: 0; border-block: 0; }
-    .sc tbody tr:last-child { border-block-end: 0; }
     .sc tbody tr + tr > * { border-block-start: var(--border-thin) solid var(--rule); }
     .sc td::before { content: none; }
   }
@@ -1313,10 +1311,11 @@
 }
 
 @layer l2c-utilities {
-  /* Wide figures take the main pane on content pages (container units measure the panel's content
-     box, inside its padding) and centre themselves around the reading column. */
-  .sl-markdown-content :is(.timeline, .implementation-reference, .diagram, .technical-figure, .vt, .sc):not(:where(.not-content .not-content *)) {
-    --l2c-wide: min(100cqw, 72rem);
+  /* Two kinds of block are wider than the reading column: a diagram (drawn at 45rem, plus its frame)
+     and the "What varies by center" table (five columns, a table from 48rem). They centre on the column
+     and take no more than the panel's width (container units measure the panel's content box). */
+  .sl-markdown-content :is(.diagram, .vt):not(:where(.not-content .not-content *)) {
+    --l2c-wide: min(100cqw, 48rem);
     inline-size: var(--l2c-wide);
     max-inline-size: none;
     margin-inline: calc((100% - var(--l2c-wide)) / 2);
@@ -1329,7 +1328,7 @@
      a figure centred on the column would start off the screen or under the sidebar. There it starts
      at the column's edge and takes the room to its right. */
   @media (max-width: 71.99rem) {
-    .sl-markdown-content :is(.timeline, .implementation-reference, .diagram, .technical-figure, .vt, .sc):not(:where(.not-content .not-content *)) {
+    .sl-markdown-content :is(.diagram, .vt):not(:where(.not-content .not-content *)) {
       margin-inline: 0 calc(100% - var(--l2c-wide));
     }
   }
