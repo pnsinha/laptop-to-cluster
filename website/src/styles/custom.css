@@ -791,18 +791,20 @@
   }
 
   /* ---------- home: concept rows ---------- */
+  .concepts { container-type: inline-size; }
   .concepts > h2 { margin-block-end: var(--space-4); }
   .concepts__intro { max-inline-size: var(--measure-prose); font-family: var(--font-reading); font-size: var(--l-body); line-height: 1.5; }
-  .concepts__rows { margin-block-start: var(--space-8); margin-inline: 0; padding: 0; list-style: none; border-block-start: var(--border-thin) solid var(--rule); }
-  .concept { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-8); padding-block: var(--space-3); border-block-end: var(--border-thin) solid var(--rule); }
-  .concept__n { margin: 0; color: var(--muted); font-family: var(--font-technical); font-variant-numeric: tabular-nums; }
-  .concept__side { display: block; margin-block-end: var(--space-1); color: var(--muted); font-family: var(--font-body); font-weight: var(--weight-semibold); }
-  .concept__side, .concept__n { font-size: var(--l-caption); line-height: 1.5; }
-  .concept__was { margin: 0; color: var(--text); font-family: var(--font-display); font-size: var(--l-term); line-height: 1.25; }
-  .concept__term { display: inline-block; font-family: var(--font-display); font-size: var(--l-term); font-weight: var(--weight-semibold); line-height: 1.25; }
-  .concept__note { max-inline-size: 60ch; margin: var(--space-2) 0 0; font-family: var(--font-reading); font-size: var(--l-body); line-height: 1.5; }
-  @media (min-width: 52rem) {
-    .concept { grid-template-columns: 3rem minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+  .concepts__rows { margin-block-start: var(--space-6); margin-inline: 0; padding: 0; list-style: none; border-block-start: var(--border-thin) solid var(--rule); }
+  .concept { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: var(--space-3); align-items: start; padding-block: var(--space-3); border-block-end: var(--border-thin) solid var(--rule); }
+  .concept__n { margin: 0; color: var(--muted); font-family: var(--font-technical); font-size: var(--l-caption); font-variant-numeric: tabular-nums; line-height: 1.9; }
+  .concept__map { margin: 0; font-family: var(--font-display); font-size: var(--l-term); line-height: 1.35; }
+  .concept__was { color: var(--text); }
+  .concept__becomes { color: var(--muted); font-family: var(--font-body); font-size: var(--l-caption); }
+  .concept__term { display: inline-block; font-weight: var(--weight-semibold); }
+  .concept__note { max-inline-size: 60ch; margin: var(--space-1) 0 0; font-family: var(--font-reading); font-size: var(--l-body); line-height: 1.5; }
+  /* Two columns of two when the section has room: the four ideas read in about half the height. */
+  @container (min-width: 52rem) {
+    .concepts__rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); }
   }
 
   /* ---------- six-step timeline: an ordered list; the bars are borders ---------- */
