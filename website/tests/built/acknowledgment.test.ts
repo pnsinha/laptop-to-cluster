@@ -33,6 +33,8 @@ describe('acknowledgment', () => {
     expect(paragraphs).toHaveLength(1);
     expect(text(paragraphs[0][1])).toBe(FULL);
     expect(html).toContain('id="funding-acknowledgment"');
+    // The acknowledgment is the page's first section, ahead of the roles (Parm, Dec 3 and Dec 4, 2026).
+    expect(html.indexOf('id="funding-acknowledgment"')).toBeLessThan(html.indexOf('id="attribution-heading"'));
   });
 
   for (const path of ['/about/cheat-sheet/', '/events/iguide-forum-2026/', '/events/sc26-2026/']) {

@@ -1,7 +1,7 @@
 ---
 title: "Apptainer and Charliecloud"
 description: "The same OCI image under two rootless container runtimes: how Apptainer and Charliecloud build and run it, and where they differ."
-lastUpdated: 2026-12-03
+lastUpdated: 2026-12-04
 l2c:
   kindLine: "Module 5 · Reading · about 20 min"
   lede: "The same OCI image under two rootless container runtimes: how Apptainer and Charliecloud build and run it, and where they differ."
@@ -26,7 +26,7 @@ A container image is a packed file system plus a little metadata, such as defaul
 
 Inside the job, little changes. The services, the readiness gate, the job folder and the result check stay as they are. What changes is the launch line: the command that starts each service in its container, and the options that command needs.
 
-**Status.** This guide has tested Apptainer only: the example job starts every service with `apptainer exec`, and its test records, with Slurm on [Purdue Anvil](/applicability/m2-baseline-anvil-2026-10/) and with PBS on [ALCF Polaris](/applicability/m2-baseline-polaris-2026-12/), say what ran. Charliecloud with this workflow is Designed, not run. The runtime behavior on this page comes from the Apptainer 1.5 and Charliecloud 0.45.2 documentation, listed under Sources and scope.
+**Status.** This guide has tested Apptainer only: the example job starts every service with `apptainer exec`, and its test records, with Slurm on [Purdue Anvil](/applicability/m2-baseline-anvil-2026-10/) and with PBS on [ALCF Polaris](/applicability/m2-baseline-polaris-2026-12/), say what ran. Charliecloud with this workflow is Designed, not run.
 
 **In short.** To try Charliecloud with the same image: build or convert the image with `ch-image` and `ch-convert`, add an empty `/work` folder to it, start each service with `ch-run --unset-env='*' --set-env --bind <job folder>:/work <image> -- <command>`, and keep each service in the foreground. This is Designed, not run. First ask your center the four questions under [What a center must allow](#what-a-center-must-allow).
 
@@ -113,14 +113,14 @@ Ask your center's support these four questions before you try either runtime:
 
 Both runtimes change from one version to the next, so check what your center has with `apptainer --version` or `ch-run --version`.
 
-- **Apptainer.** This page follows the Apptainer 1.5 user and admin guides. The test record names the Apptainer version that ran on Purdue Anvil.
+- **Apptainer.** This page follows the Apptainer 1.5 user and admin guides. The test records name the Apptainer versions that ran on Purdue Anvil and ALCF Polaris.
 - **Charliecloud.** This page follows the current documentation, version 0.45.2, and the project supports only its current release. Some options are recent: `--cdi` first appears in the 0.40 documentation and is absent from 0.39's. Read the documentation for your version at [charliecloud.io](https://charliecloud.io/).
 
 ## What was tested {#what-was-tested}
 
 Pages on this site use three labels; the [glossary](/about/glossary/#evidence-vocabulary) defines them.
 
-- **Apptainer is Tested** on Purdue Anvil, with the Slurm example job. The [test record](/applicability/m2-baseline-anvil-2026-10/) gives the versions and the checks.
+- **Apptainer is Tested** with Slurm on Purdue Anvil and with PBS on ALCF Polaris; the test records ([Anvil](/applicability/m2-baseline-anvil-2026-10/), [Polaris](/applicability/m2-baseline-polaris-2026-12/)) give the versions and the checks.
 - **Charliecloud with this workflow is Designed, not run.** It has no test record. The launch line and the recipe sketch on this page are designs.
 - **GPUs are Designed, not run** for this workflow, under either runtime.
 - **The field notes below are not test evidence** for this workflow.

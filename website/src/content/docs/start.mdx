@@ -1,7 +1,7 @@
 ---
 title: "Run the example"
 description: "Get the code and the image, record your local values, submit the example job, check that it worked, and copy your results out."
-lastUpdated: 2026-12-03
+lastUpdated: 2026-12-04
 l2c:
   kindLine: "Hands-on · about 45 min, plus any wait for a node"
   lede: "Get the code and the image, record your local values, submit the example job, check that it worked, and copy your results out."
@@ -43,7 +43,7 @@ No output means this login node has no Slurm commands. Load your center's Slurm 
 
 Then confirm these assumptions before you run the example:
 
-- **Account and access:** you have Slurm access, an account, and permission to request the CPU, memory, and wall time the script asks for.
+- **Account and access:** you have Slurm access, an account, and permission to request one node with four CPUs for 10 minutes.
 - **Security and network:** the coordinator needs only local-only access ([loopback](/about/glossary/#loopback)) inside one node, where the workers reach it. No root access, privileged daemon, or inbound public port is required. If you are not sure your center allows loopback connections on compute nodes, ask its support.
 - **Storage:** a center-approved private, [job-scoped](/about/glossary/#job-scoped-scratch) path with room for the image, the run files, and the results.
 - **Runtime and image:** Apptainer is available on the compute nodes, and you can build or obtain the image (see "Get the container image").
@@ -97,7 +97,7 @@ Two checks before you build anything: the runtime on a compute node, and a folde
 
 <Fragment slot="before">
 
-A compute node can provide software differently from the login node, so check there. Use the account and partition from [Record your local values](#record-your-local-values), or leave out `--account` or `--partition` if your center sets a default.
+A compute node can provide software differently from the login node, so check there. Use your account and partition ([Record your local values](#record-your-local-values) says how to find them), or leave out `--account` or `--partition` if your center sets a default.
 
 </Fragment>
 
@@ -174,10 +174,10 @@ Then the workflow's own values, which are the same under both schedulers:
 | Value | What it is | How to find it |
 |---|---|---|
 | Apptainer module | How the compute nodes provide the runtime | `module spider apptainer`, or your center's software guide |
-| Scratch root (`BSSW_SCRATCH_ROOT`) | A private, job-scoped directory under which the job makes its `bssw-<job id>` run folder | Your center's storage guide. Set it explicitly; do not rely on the fallback to `/tmp` |
+| Scratch root (`BSSW_SCRATCH_ROOT`) | A private directory that outlives the job, under which the job makes its `bssw-<job id>` run folder | Your center's storage guide. Set it explicitly; do not rely on the fallback to `/tmp` |
 | Image and input paths | Absolute paths to the image, the input, and the expected results | The files you prepare in the next two sections; "Submit the job" shows where they go |
 | Worker and task counts | How many workers run, and how many tasks they share | The defaults are 2 workers and 4 tasks (`WORKER_COUNT`, `TASK_COUNT`). `TASK_COUNT` must equal the number of tasks in `inputs/tasks.json` |
-| Readiness timeout | How long the gate waits for the coordinator | The default is 30 seconds (`READINESS_TIMEOUT`, 1 to 300) |
+| Readiness timeout | The limit on each of the gate's two waits, and on each worker's run | The default is 30 seconds (`READINESS_TIMEOUT`, 1 to 300) |
 | Tunnel or accelerator request | Needed only if you extend the example | Your center's documentation. The example uses neither |
 
 ## Get the container image

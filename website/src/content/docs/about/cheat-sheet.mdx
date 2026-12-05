@@ -22,7 +22,7 @@ Each idea keeps its shape, so the sheet still works in black and white: <span cl
 |---|---|---|
 | 1 Get an allocation | Asks for one node and a time limit, checks its inputs and makes a private job folder <span class="concept-mark" data-concept="scratch" aria-hidden="true">▲</span> | Tested |
 | 2 Start coordinator | Starts the coordinator as a job step <span class="concept-mark" data-concept="step" aria-hidden="true">■</span>. It listens only on `127.0.0.1` <span class="concept-mark" data-concept="net" aria-hidden="true">●</span> and writes its address to `endpoint.json` | Tested |
-| 3 Readiness gate <span class="concept-mark" data-concept="gate" aria-hidden="true">◆</span> | Waits for an exact `/health` answer within the timeout, otherwise stops with `BSSW-READY-TIMEOUT` | Tested |
+| 3 Readiness gate <span class="concept-mark" data-concept="gate" aria-hidden="true">◆</span> | Waits for the coordinator's address, then for an exact `/health` answer, each within the timeout; otherwise stops with `BSSW-READY-TIMEOUT` | Tested |
 | 4 Run workers | Starts the workers as job steps <span class="concept-mark" data-concept="step" aria-hidden="true">■</span> and waits for the workers, never for the coordinator | Tested |
 | 5 Verify results | With the coordinator still up, checks the results. Only a full pass writes `result.json` | Tested |
 | 6a Clean up | An exit trap asks every child process to stop, and the job folder is kept | Tested |

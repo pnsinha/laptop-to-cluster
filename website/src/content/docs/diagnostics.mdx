@@ -4,7 +4,7 @@ description: "Find a failed run by the BSSW- ID it prints, its exit status or wh
 editUrl: false
 tableOfContents: false
 prev: { link: '/adoption/evaluate/', label: 'Evaluate and adopt' }
-lastUpdated: 2026-12-03
+lastUpdated: 2026-12-04
 l2c:
   kindLine: "Troubleshooting"
   lede: "When a run fails, the job’s output names an ID that starts with BSSW-. Find that ID or the job’s exit status below, or start from the symptom you see."
@@ -402,12 +402,13 @@ If your center allows loopback and the coordinator still never answers, report t
 The job prints `BSSW-WORKER-EXIT` and exits with code 76. At least one worker ended with an error: a job step under Slurm, or a background process under PBS.
 
 ### Likely causes {#bssw-worker-exit--likely-causes}
-The job does not have enough CPUs for the number of workers, your center restricts exclusive single-task job steps (Slurm), or the worker could not reach the coordinator.
+The job does not have enough CPUs for the number of workers, your center restricts exclusive single-task job steps (Slurm), the worker could not reach the coordinator, or a worker ran longer than `READINESS_TIMEOUT`, which also limits each worker's run.
 
 ### Recovery steps {#bssw-worker-exit--recovery-steps}
 1. Open the worker logs in the run folder's `logs/` directory. Each worker has its own log.
 2. The coordinator and each worker run as a step with one CPU of its own, so the job needs at least `WORKER_COUNT` + 1 CPUs. Make `--cpus-per-task` at least that, or lower the count. Under PBS the workers share the job's CPUs; make `ncpus` in `-l select` at least `WORKER_COUNT` + 1.
 3. If `srun` rejects the step (Slurm only), ask your center whether exclusive single-task steps are allowed.
+4. If a worker log ends with `worker exceeded bounded wait`, the workers did not finish within `READINESS_TIMEOUT`: raise it (1 to 300) in your `--export` list, or your `qsub -v` list, and submit again.
 
 **Warning:** Do not remove the exclusive option from the step launcher to make it run.
 

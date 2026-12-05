@@ -1,7 +1,7 @@
 ---
 title: "Glossary"
 description: "Definitions for the HPC and container terms used across the Laptop-to-Cluster guide."
-lastUpdated: 2026-12-03
+lastUpdated: 2026-12-04
 l2c:
   lede: "Definitions for the HPC and container terms used across the Laptop-to-Cluster guide."
 ---
@@ -33,7 +33,7 @@ Each entry starts in plain language. The "Compose" notes show what the idea repl
 <dt id="readiness-gate"><strong class="c-gate">readiness gate</strong></dt>
 <dd>A time-limited check that the coordinator gives the exact right answer before any worker starts. It proves the coordinator can serve. It does not prove that any result is right; that is verification. <em>Compose:</em> <code>healthcheck</code> plus <code>depends_on</code>.</dd>
 <dt id="verification"><strong>verification</strong></dt>
-<dd>Your check that every result is correct. Only a full pass writes the success marker (<code>result.json</code>). A job can pass the readiness gate and still produce wrong results; only verification catches that. It belongs to your application, so you replace it with your own definition of correct. <em>Compose:</em> nothing. See also <a href="#verifier">verifier</a> and <a href="#success-marker">success marker</a>.</dd>
+<dd>Your check that every result is correct. Only a full pass writes the success marker (<code>result.json</code>). A job can pass the readiness gate and still produce wrong results; only verification catches that. It belongs to your application, so you replace it with your own definition of correct. <em>Compose:</em> no built-in equivalent; the Module 1 sketch uses a one-shot <code>verify</code> service. See also <a href="#verifier">verifier</a> and <a href="#success-marker">success marker</a>.</dd>
 <dt id="job-scoped-scratch"><strong class="c-scratch">job-scoped scratch</strong></dt>
 <dd>Temporary job storage: a private folder made for one job. Do not keep anything there that you need later. Whether and when it is cleared depends on your center. <em>Compose:</em> a named volume.</dd>
 <dt id="loopback"><strong class="c-net">loopback</strong></dt>

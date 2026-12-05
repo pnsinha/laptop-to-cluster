@@ -1,7 +1,7 @@
 ---
 title: "Slurm and PBS launch templates"
 description: "One example job, two schedulers: what stays the same between the Slurm and PBS versions, what changes and why, and how to submit the PBS one."
-lastUpdated: 2026-12-03
+lastUpdated: 2026-12-04
 l2c:
   kindLine: "Module 4 · Hands-on · about 25 min"
   lede: "One example job, two schedulers: what stays the same between the Slurm and PBS versions, what changes and why, and how to submit the PBS one."
@@ -51,7 +51,7 @@ Whichever scheduler runs the job, four parts of the pattern do not change.
 - **Job-scoped scratch.** Every run file goes into a new private folder, `bssw-<job id>`, under the scratch root. The script refuses to reuse a folder that already exists. See [job-scoped scratch](/about/glossary/#job-scoped-scratch).
 - **Bounded cleanup.** A cleanup step, registered at the start, stops every service when the script exits, whether it passed or failed. It asks first, and forces any service still running after `CLEANUP_TIMEOUT` seconds. The forced stop is Shim-tested; on a cluster it is Designed, not run.
 
-The rest is the same as well: the checksum checks, the input check, the event record in `events.jsonl`, `result.json` as the only success marker, and the `BSSW-` error IDs and exit codes, except that a bad job id prints `BSSW-PREQ-PBS` instead of `BSSW-PREQ-SLURM` (exit 64 in both). Twelve of the 14 [adapter variables](/guide/baseline-single-node-pattern/#adapt-it) are the same, with the same meaning and limits. Four belong to one template only:
+The rest is the same as well: the checksum checks, the input check, the event record in `events.jsonl`, `result.json` as the only success marker, and the `BSSW-` error IDs and exit codes, except that a bad job id prints `BSSW-PREQ-PBS` instead of `BSSW-PREQ-SLURM` (exit 64 in both). Each template takes 14 [adapter variables](/guide/baseline-single-node-pattern/#adapt-it): twelve are the same in both, with the same meaning and limits, and each has two of its own:
 
 | Variable | Slurm template | PBS template |
 |---|---|---|
@@ -184,7 +184,7 @@ The run folder's `versions.txt` names the scheduler that ran the job. Under PBS,
 
 ### Everything else
 
-The rest of the two files is the same code, apart from the wording of the worker error message: the helper functions, the checksum checks, making the run folder, the input check, the readiness gate, the loop that starts and waits for the workers, the verification step, the cleanup step and the exit codes. One thing differs around the cleanup step without any change to its code: the time it has before the scheduler forces the job to stop. Slurm waits `KillWait` after SIGTERM, and PBS waits at least `kill_delay`; [keep `CLEANUP_TIMEOUT` below that time](#cleanup-timeout). The wall-time stop is Designed, not run on a cluster.
+The rest of the two files is the same code, apart from the wording of the worker error message: the helper functions, the checksum checks, making the run folder, the input check, the readiness gate, the loop that starts and waits for the workers, the verification step, the cleanup step and the exit codes. One thing differs around the cleanup step without any change to its code: the time it has before the scheduler forces the job to stop. Slurm waits `KillWait` after SIGTERM, and PBS waits at least `kill_delay`; [keep `CLEANUP_TIMEOUT` at least 5 seconds below that time](#cleanup-timeout). The wall-time stop is Designed, not run on a cluster.
 
 ## Submit under PBS {#submit-under-pbs}
 
@@ -256,7 +256,7 @@ Check each of these with your center before you submit under PBS.
 - **CPU and memory limits.** A center can set PBS to end a job whose processes use more CPUs or memory than it asked for. Keep `ncpus` at least the coordinator plus `WORKER_COUNT`.
 - **How Apptainer is provided.** Under PBS, a module you load before `qsub` does not reach the job unless you add `-V`. Set `BSSW_APPTAINER_CMD` to the absolute path of `apptainer` on the compute nodes, or to a small wrapper that loads the module and then runs `apptainer`.
 - **`TMPDIR`.** Your center chooses where PBS makes each job's `TMPDIR`. It is deleted when the job finishes, so set `BSSW_SCRATCH_ROOT`.
-- **Stopping a job.** The queue's `kill_delay`, 10 seconds by default, is the time the script can count on to clean up before PBS forces the job to stop. Look for `kill_delay` in `qstat -Qf <queue>`, using the queue the job ran in; if it is not listed, the default applies. Keep `CLEANUP_TIMEOUT` below it, as [Submit under PBS](#cleanup-timeout) says. Stop a job with plain `qdel`: `qdel -W force` and `qsig -s TERM` do not give the script time to clean up. A center can also replace the whole stop sequence with its own termination script; ask what it does to a running job. By default there is no warning signal before the wall time ends.
+- **Stopping a job.** The queue's `kill_delay`, 10 seconds by default, is the time the script can count on to clean up before PBS forces the job to stop. Look for `kill_delay` in `qstat -Qf <queue>`, using the queue the job ran in; if it is not listed, the default applies. Keep `CLEANUP_TIMEOUT` at least 5 seconds below it, as [Submit under PBS](#cleanup-timeout) says. Stop a job with plain `qdel`: `qdel -W force` and `qsig -s TERM` do not give the script time to clean up. A center can also replace the whole stop sequence with its own termination script; ask what it does to a running job. By default there is no warning signal before the wall time ends.
 - **Job history.** Whether `qstat -x` still shows a finished job, and for how long, is a center setting. It is off by default.
 - **Epilogue output.** Some centers add a job summary to the end of the output file. Then the completion line is the last line the script printed, not the last line of the file.
 

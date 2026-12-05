@@ -1,7 +1,7 @@
 ---
 title: "Evaluate and adopt"
 description: "What the pattern assumes, where it was tested, and when a service your center already runs is the better choice."
-lastUpdated: 2026-12-03
+lastUpdated: 2026-12-04
 next: { link: '/diagnostics/', label: 'Troubleshooting' }
 l2c:
   kindLine: "Adoption guide · about 5 min"
@@ -47,7 +47,7 @@ A guide, not a rule. Find the row that matches what your stack is for, and the c
 | Exclusive single-task job steps are allowed (Slurm only) | Each service gets its own `srun --exclusive` step. | Ask your center, or submit a short two-step test job and read the scheduler's reply. |
 | Apptainer on the compute nodes | The services run in an Apptainer image. | In a short job on a compute node, run `apptainer --version`. [Run the example](/start/#check-the-prerequisites) shows an interactive job for this. |
 | Loopback connections work on a compute node | The coordinator listens on 127.0.0.1, and the workers connect to it there. | Ask your center whether compute-node loopback connections are permitted on your partition. |
-| A private, writable, job-scoped scratch path | The script keeps all job state in one owner-only folder. | Ask your center which path is job-scoped, then set `BSSW_SCRATCH_ROOT` to it. |
+| A private, writable scratch path that outlives the job | The script keeps all job state in one owner-only folder inside it. | Ask your center which private path outlives the job, then set `BSSW_SCRATCH_ROOT` to it. |
 | `sha256sum` on the compute nodes | The script checks the image and the input against recorded checksums. | Run `command -v sha256sum` in a job on a compute node. |
 | The image and input are regular files with recorded SHA-256 values | The script refuses to run when a checksum does not match. | Run `sha256sum -c` on the input's record, as [Run the example](/start/) shows. |
 
@@ -82,9 +82,9 @@ The PBS template is Tested too: it ran on ALCF Polaris in December 2026, with th
 
 ## Limits
 
-- One node, loopback only, inert and bounded inputs, nothing kept beyond the allocation, and no production support.
+- One node, loopback only, inert and bounded inputs, no durable storage, and no production support.
 - Nothing supervises or restarts a service that dies.
-- Readiness waits 30 seconds by default (`READINESS_TIMEOUT`); you can raise it to at most 300 seconds, so a service that loads more slowly than that needs a new bound.
+- Each readiness wait, and each example worker's run, is capped by `READINESS_TIMEOUT`: 30 seconds by default, at most 300. A service that needs longer does not fit the example as written.
 - The coordinator has no authentication. On a node shared with other jobs, loopback is not private: request whole nodes, or add authentication, for anything sensitive.
 - Never put credentials in the inputs.
 
@@ -96,7 +96,7 @@ This is a draft: v1.0 arrives with the final release, and the full checklist wit
 - Your scheduler allows exclusive single-task job steps (Slurm only).
 - Apptainer is available on the compute nodes.
 - Compute-node loopback connections are permitted.
-- A private, job-scoped scratch path exists, and you know how long it lasts.
+- A private scratch path that outlives the job exists, and you know how long it lasts.
 - Job-scoped scratch outlives the job long enough for users to copy results out.
 - Someone owns building and approving the image.
 - For anything sensitive, you have chosen between whole-node requests and added authentication.

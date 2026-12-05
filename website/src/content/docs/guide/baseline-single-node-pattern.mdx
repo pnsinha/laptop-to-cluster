@@ -1,7 +1,7 @@
 ---
 title: "Baseline pattern: single-node service + workers"
 description: "How the smallest service-and-workers pattern runs inside one allocation, with readiness before workers and verification before success, and what you change to run your own service."
-lastUpdated: 2026-12-03
+lastUpdated: 2026-12-04
 l2c:
   kindLine: "Module 2 · Reading · about 15 min"
   lede: "How the smallest service-and-workers pattern runs inside one allocation, with readiness before workers and verification before success, and what you change to run your own service."
@@ -27,7 +27,7 @@ import { CURRENT_RECORD_ID } from '../../current-record';
 
 - One Slurm compute node
 - Apptainer available on compute nodes
-- A center-approved writable job-scoped directory, set as `BSSW_SCRATCH_ROOT`
+- A center-approved, private, writable directory that outlives the job, set as `BSSW_SCRATCH_ROOT`
 - The workflow folder from the release you cloned: see [Get the code](/start/#get-the-code) on Run the example
 
 </section>
@@ -70,9 +70,9 @@ The script moves through six steps. The table says what each step does and where
 | 3. Readiness gate | Waits until `/health` gives the exact expected answer, or stops with a named error when the time limit passes. | 208–225 |
 | 4. Run workers | Launches each worker as its own job step, then waits for the workers, never for the coordinator. | 227–242 |
 | 5. Verify results | With the coordinator still running, checks every result. Only a full pass writes `result.json`. | 243–251 |
-| 6. Clean up | On any exit, stops every step politely. A failed run leaves no success file. The forced stop after the grace period is **Shim-tested**, and the time-limit path is **Designed, not run**. | trap set at 120, cleanup at 82–114 |
+| 6. Clean up | When the script exits, pass or fail, it asks every step to stop. A failed run leaves no success file. The forced stop after the grace period is **Shim-tested**, and the time-limit path is **Designed, not run**. | trap set at 120, cleanup at 82–114 |
 
-The [readiness gate](/about/glossary/#readiness-gate) proves the coordinator can serve. By default it polls for up to 30 seconds and passes only on the exact expected answer. It does not prove that any result is right. That is [verification](/about/glossary/#verification), and it runs inside the job, as step 5 of the same script (`baseline.sbatch` lines 245–251), not as a separate command afterward. A running process is not yet a successful result.
+The [readiness gate](/about/glossary/#readiness-gate) proves the coordinator can serve. By default it waits up to 30 seconds for the coordinator's address, then up to 30 more for the exact expected answer, and passes only on that answer. It does not prove that any result is right. That is [verification](/about/glossary/#verification), and it runs inside the job, as step 5 of the same script (`baseline.sbatch` lines 243–251), not as a separate command afterward. A running process is not yet a successful result.
 
 <Diagrams name="single-node-architecture" />
 
@@ -107,12 +107,12 @@ Check each of these with your center before you run or adapt the workflow:
 - **Account and partition.** Pass them when you submit (`sbatch --account=<account> --partition=<partition>`), as [Run the example](/start/#submit-the-job) shows; the script sets neither. Ask your center's support for the values, or read its job-script guide.
 - **Time, CPU, and memory limits.** The defaults are small. The job needs one CPU for the coordinator and one for each worker, so `--cpus-per-task` must be at least `WORKER_COUNT` + 1. Raise it before you raise `WORKER_COUNT`.
 - **Apptainer.** How the compute nodes provide it, and the module name. Run `command -v apptainer` on a compute node, in a short interactive job; [Run the example](/start/#check-the-prerequisites) shows the command.
-- **Scratch root.** Set `BSSW_SCRATCH_ROOT` to a private, job-scoped path your center approves. Do not rely on a fallback to `/tmp` on a shared node.
+- **Scratch root.** Set `BSSW_SCRATCH_ROOT` to a private path your center approves that outlives the job; the job makes its own folder inside it. Do not rely on a fallback to `/tmp` on a shared node.
 - **`sha256sum`.** It must be on the compute node's path, or you override `BSSW_SHA256_CMD`.
 - **Exclusive single-task job steps.** Some centers restrict them. A rejected `srun` step is the symptom.
 - **Loopback.** The coordinator and workers talk over loopback on one node. Reaching the coordinator from outside the node needs access your center approves.
 
-PBS is another family of batch schedulers. [Module 4](/guide/slurm-and-pbs-templates/) shows this job written for it, and its [What varies by center table](/guide/slurm-and-pbs-templates/#what-varies-by-center) gives each value in Slurm and PBS Professional (PBS Pro) syntax, with what the test record says for Purdue Anvil.
+PBS is another family of batch schedulers. [Module 4](/guide/slurm-and-pbs-templates/) shows this job written for it, and its [What varies by center table](/guide/slurm-and-pbs-templates/#what-varies-by-center) gives each value in Slurm and PBS Professional (PBS Pro) syntax, with what the test records say for Purdue Anvil (Slurm) and ALCF Polaris (PBS).
 
 ## Failure modes
 
@@ -121,7 +121,7 @@ Every failure prints a stable ID that begins `BSSW-` and exits nonzero. Match th
 - Scheduler command or job context missing: [BSSW-PREQ-SLURM](/diagnostics/#bssw-preq-slurm)
 - Apptainer missing on the compute node: [BSSW-PREQ-APPTAINER](/diagnostics/#bssw-preq-apptainer)
 - Unusable scratch root: [BSSW-PREQ-STORAGE](/diagnostics/#bssw-preq-storage)
-- The container does not start or cannot bind the run folder: [BSSW-PREQ-INPUT](/diagnostics/#bssw-preq-input), exit 73
+- The input fails its schema or bounds check, or the container that runs the check does not start: [BSSW-PREQ-INPUT](/diagnostics/#bssw-preq-input), exit 73
 - Input checksum does not match: [BSSW-INTEGRITY-INPUT](/diagnostics/#bssw-integrity-input)
 - Image checksum does not match: [BSSW-INTEGRITY-IMAGE](/diagnostics/#bssw-integrity-image)
 - Coordinator did not become ready in time: [BSSW-READY-TIMEOUT](/diagnostics/#bssw-ready-timeout)
@@ -135,7 +135,7 @@ A readiness timeout stops the job at the gate: no worker starts and no `result.j
 Two checks guard a run, and they adapt differently:
 
 - **The readiness gate is part of the pattern.** It replaces Compose `depends_on`: workers must not start until the service can really serve. Keep the gate and change only what "ready" means for your service.
-- **Result verification is part of your application.** Compose has no equivalent. For your own application, expect to keep a verification step but not this one: replace `bin/verify.py` with your own definition of correct. Remove it only if a zero exit truly means success for you, which is rarely true. A process can exit cleanly after producing wrong, partial, or stale output, and nothing else in the pattern checks that.
+- **Result verification is part of your application.** For your own application, expect to keep a verification step but not this one: replace `bin/verify.py` with your own definition of correct. Remove it only if a zero exit truly means success for you, which is rarely true. A process can exit cleanly after producing wrong, partial, or stale output, and nothing else in the pattern checks that.
 
 | Part | Keep or replace | Why |
 |---|---|---|
@@ -164,7 +164,7 @@ Files to edit:
 
 These stay as they are: `container/acquire.sh`, `diagnostics.json` and `README.md`.
 
-The 14 adapter variables are the ones in the package README's adapter table: `WORKER_COUNT`, `TASK_COUNT`, `READINESS_TIMEOUT`, `CLEANUP_TIMEOUT`, `IMAGE_PATH`, `IMAGE_SHA256_FILE`, `INPUT_PATH`, `INPUT_SHA256_FILE`, `EXPECTED_PATH`, `BSSW_SCRATCH_ROOT`, `BSSW_APPTAINER_CMD`, `BSSW_SRUN_CMD`, `BSSW_SLURM_VERSION_CMD` and `BSSW_SHA256_CMD`.
+The Slurm template takes 14 adapter variables, all listed in the package README's adapter table: `WORKER_COUNT`, `TASK_COUNT`, `READINESS_TIMEOUT`, `CLEANUP_TIMEOUT`, `IMAGE_PATH`, `IMAGE_SHA256_FILE`, `INPUT_PATH`, `INPUT_SHA256_FILE`, `EXPECTED_PATH`, `BSSW_SCRATCH_ROOT`, `BSSW_APPTAINER_CMD`, `BSSW_SRUN_CMD`, `BSSW_SLURM_VERSION_CMD` and `BSSW_SHA256_CMD`.
 
 </details>
 
@@ -180,7 +180,7 @@ The `baseline.sbatch` excerpts below are lines from the script itself, in order;
 
 ## Safety and scope limitations
 
-The baseline covers one node, loopback communication, bounded inert inputs, and ephemeral allocation-scoped state. It does not establish multi-node networking, durable service operation, cross-center portability, performance scaling, or production support. GPUs and more than one node are **Designed, not run**. The PBS template is Tested on ALCF Polaris ([Module 4](/guide/slurm-and-pbs-templates/)). The full list is at [what hasn't been tested yet](/adoption/evaluate/#not-tested).
+The baseline covers one node, loopback communication, bounded inert inputs, and job-scoped state in scratch that your center may clear. It does not establish multi-node networking, durable service operation, cross-center portability, performance scaling, or production support. GPUs and more than one node are **Designed, not run**. The PBS template is Tested on ALCF Polaris ([Module 4](/guide/slurm-and-pbs-templates/)). The full list is at [what hasn't been tested yet](/adoption/evaluate/#not-tested).
 
 ## Key points
 

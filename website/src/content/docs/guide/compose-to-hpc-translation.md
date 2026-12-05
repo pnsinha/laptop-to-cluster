@@ -1,7 +1,7 @@
 ---
 title: "Translate a Compose file"
 description: "See what each part of your Compose file becomes on a cluster, then edit the example job to run your own services."
-lastUpdated: 2026-12-03
+lastUpdated: 2026-12-04
 l2c:
   kindLine: "Module 3 · Reading · about 25 min"
   lede: "See what each part of your Compose file becomes on a cluster, then edit the example job to run your own services."
@@ -53,6 +53,8 @@ Then flag anything that has no direct cluster equivalent.
 
 For each construct in your Compose file, find its cluster form. The terms [job step](/about/glossary/#job-step), [readiness gate](/about/glossary/#readiness-gate), [job-scoped scratch](/about/glossary/#job-scoped-scratch) and [loopback](/about/glossary/#loopback) are defined in the glossary.
 
+Where a row says Tested without naming a system, it ran on Purdue Anvil under Slurm ([test record](/applicability/m2-baseline-anvil-2026-10/)).
+
 | Compose construct | Cluster form | Status |
 |---|---|---|
 | `docker compose up` and `down` | One `sbatch` submission. The script is the composition. | [Tested](/adoption/evaluate/#not-tested) |
@@ -64,7 +66,7 @@ For each construct in your Compose file, find its cluster form. The terms [job s
 | `ports`, for services that talk to each other | Loopback on a port the coordinator picks, with its address written to a file | [Tested](/adoption/evaluate/#not-tested) |
 | `ports`, to reach a service from your laptop | An SSH tunnel, where your center allows one | Designed, not run |
 | `build:` | A prebuilt image, checked against a recorded checksum before use | [Tested](/adoption/evaluate/#not-tested) |
-| cleanup on `down` | A cleanup step, registered at the start, that runs on any exit and stops every job step | [Tested](/adoption/evaluate/#not-tested) |
+| cleanup on `down` | A cleanup step, registered at the start, that runs when the script exits, pass or fail, and stops every job step | [Tested](/adoption/evaluate/#not-tested) |
 | stopping a stuck service by force | A short grace period, then a forced stop | Shim-tested; Designed, not run on a cluster |
 | the scheduler's time-limit signal | The script catches the signal and runs the same cleanup | Designed, not run |
 | a GPU device request | A scheduler GPU request plus the runtime's GPU flag | Designed, not run |
@@ -87,7 +89,7 @@ Open the [example job](https://github.com/hpc-native/laptop-to-cluster/tree/@rel
 
 - The allocation request structure and the private job folder setup.
 - The readiness gate: the bounded wait, the exact-answer check and the stop-with-a-named-error behavior.
-- The cleanup step that runs on any exit.
+- The cleanup step that runs when the script exits.
 
 **Replace or edit**
 
@@ -106,7 +108,7 @@ Open the [example job](https://github.com/hpc-native/laptop-to-cluster/tree/@rel
 
 **Settings.** The job takes 14 adapter variables, set with `sbatch --export` or a wrapper your center owns. The [package README](https://github.com/hpc-native/laptop-to-cluster/blob/@release/workflows/baseline-slurm-apptainer/README.md) lists the defaults and limits: `WORKER_COUNT`, `TASK_COUNT`, `READINESS_TIMEOUT`, `CLEANUP_TIMEOUT`, `IMAGE_PATH`, `IMAGE_SHA256_FILE`, `INPUT_PATH`, `INPUT_SHA256_FILE`, `EXPECTED_PATH`, `BSSW_SCRATCH_ROOT`, `BSSW_APPTAINER_CMD`, `BSSW_SRUN_CMD`, `BSSW_SLURM_VERSION_CMD` and `BSSW_SHA256_CMD`.
 
-Set `BSSW_SCRATCH_ROOT` explicitly, to a private job-scoped path your center names. Without it the script falls back to the scheduler's temporary directory and then to `/tmp`, and on a shared node that fallback is not private. Check that the allocation has enough CPUs for the workers you ask for: the example gives each step one CPU, so raise the CPU request along with `WORKER_COUNT`.
+Set `BSSW_SCRATCH_ROOT` explicitly, to a private path your center names that outlives the job. Without it the script falls back to the scheduler's temporary directory and then to `/tmp`, and on a shared node that fallback is not private. Check that the allocation has at least `WORKER_COUNT` + 1 CPUs, one for the coordinator and one per worker: under Slurm each step gets one CPU of its own, and under PBS they share `ncpus`. Raise the CPU request along with `WORKER_COUNT`.
 
 ## Step 4: Run it
 
@@ -150,7 +152,7 @@ The structure stays the same. These values change from center to center.
 
 - Account, partition and wall-time limits, and the scheduler's command names.
 - How the container runtime is loaded, and whether single-task job steps are allowed.
-- Which path is private, job-scoped scratch, and how long it lasts.
+- Which private path outlives the job, and how long it lasts.
 - Whether compute-node loopback is allowed, and what access beyond the node your center approves.
 - GPU request syntax and driver locations.
 

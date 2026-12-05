@@ -1,7 +1,7 @@
 ---
 title: "The five-minute tour"
 description: "Why docker compose up stops working on a shared cluster, what you do instead in six steps, and whether this guide is for you."
-lastUpdated: 2026-12-03
+lastUpdated: 2026-12-04
 prev: false
 l2c:
   kindLine: "Module 0 · Reading · about 5 min"
@@ -69,7 +69,7 @@ The coordinator is the one service that hands out tasks and collects results. Th
 
 ### 3. Readiness gate
 
-Before any worker starts, the script waits, for up to 30 seconds by default, for the coordinator to give the exact answer a healthy coordinator gives. An open port is not enough. If the answer never comes, the job stops with a named error and no worker ever starts. This check is the [readiness gate](/about/glossary/#readiness-gate); [Troubleshooting](/diagnostics/) lists the named errors.
+Before any worker starts, the script waits a limited time for the coordinator to answer a health check with the exact expected reply. An open port is not enough. If the answer never comes, the job stops with a named error and no worker ever starts. This check is the [readiness gate](/about/glossary/#readiness-gate); [Troubleshooting](/diagnostics/) lists the named errors.
 
 ### 4. Run workers
 
@@ -81,7 +81,7 @@ With the coordinator still running, a separate check compares every result with 
 
 ### 6. Clean up
 
-At the very start, the script registers a cleanup step that runs last, however the job ends: a normal finish, a failure or the scheduler's time limit. It asks every program still running to stop, and then forces any that do not after a short grace period (the forced stop is Shim-tested and the time-limit path is Designed, not run). The job folder is not deleted. When your center clears it depends on the center, so copy out what you want to keep.
+At the very start, the script registers a cleanup step that runs when the script exits: after a normal finish, a failure or a time-limit stop, but not if the scheduler kills the job outright. It asks every program still running to stop, and then forces any that do not after a short grace period (the forced stop is Shim-tested and the time-limit path is Designed, not run). The job folder is not deleted. When your center clears it depends on the center, so copy out what you want to keep.
 
 </details>
 
@@ -94,7 +94,7 @@ Four Compose ideas change meaning on a cluster. Each keeps the same color and sh
 | a service | a program the scheduler launches and tracks inside your allocation | <a class="c-step" href="/about/glossary/#job-step">job step</a> |
 | `healthcheck` and `depends_on` | a check that the coordinator can really serve before any worker starts | <a class="c-gate" href="/about/glossary/#readiness-gate">readiness gate</a> |
 | a named volume | temporary job storage | <a class="c-scratch" href="/about/glossary/#job-scoped-scratch">job-scoped scratch</a> |
-| a published port | local-only access, which services use by default | <a class="c-net" href="/about/glossary/#loopback">loopback</a> |
+| a published port | local-only access, where the example's coordinator listens | <a class="c-net" href="/about/glossary/#loopback">loopback</a> |
 
 Reaching a service from beyond its node needs access your center approves, such as an [SSH tunnel](/about/glossary/#ssh-tunnel) where it allows one.
 
@@ -119,7 +119,7 @@ Read this tour first. Then follow the path in order, or jump to the page that ma
 - [Module 2: Baseline pattern](/guide/baseline-single-node-pattern/) walks through the baseline workflow.
 - [Module 3: Translate a Compose file](/guide/compose-to-hpc-translation/) adapts it to your stack.
 - [Module 4: Slurm and PBS launch templates](/guide/slurm-and-pbs-templates/) shows the same job written for Slurm and for PBS. Read it if your cluster uses PBS.
-- [Module 5: Apptainer and Charliecloud](/guide/apptainer-and-charliecloud/) runs the same image under both runtimes. Read it to compare them, or if your center offers Charliecloud.
+- [Module 5: Apptainer and Charliecloud](/guide/apptainer-and-charliecloud/) shows how the same image starts under each runtime; Charliecloud with this workflow is Designed, not run. Read it to compare them, or if your center offers Charliecloud.
 - [Evaluate and adopt](/adoption/evaluate/) helps you decide whether the pattern fits your center.
 - [The one-page cheat sheet](/about/cheat-sheet/), to print and keep beside your terminal.
 
