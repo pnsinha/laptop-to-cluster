@@ -6,6 +6,8 @@ l2c:
   kindLine: "Module 4 · Hands-on · about 25 min"
   lede: "One example job, two schedulers: what stays the same between the Slurm and PBS versions, what changes and why, and how to submit the PBS one."
 ---
+import CommandLabel from '../../../components/CommandLabel.astro';
+import RunStep from '../../../components/RunStep.astro';
 import SchedulerComparison from '../../../components/SchedulerComparison.astro';
 import VariationTable from '../../../components/VariationTable.astro';
 import { SLURM_PBS_CROSSWALK } from '../../scheduler-comparisons';
@@ -186,9 +188,21 @@ The rest of the two files is the same code, apart from the wording of the worker
 
 ## Submit under PBS {#submit-under-pbs}
 
-1. [Get the code](/start/#get-the-code), [get the container image](/start/#get-the-container-image) and [check the input](/start/#check-the-input), as for Slurm. The image and the input are the same files.
-2. Choose a private scratch root that you can still read after the job ends. PBS deletes its own `TMPDIR` folder when the job finishes, so set `BSSW_SCRATCH_ROOT` if you want to check the result.
-3. Submit from the workflow folder, so that `pbs/baseline.pbs` is found and PBS copies the job's output file there. The `-v` list passes absolute paths, as for Slurm. If you leave them out, the script looks in the folder you submitted from (`PBS_O_WORKDIR`).
+<RunStep stack>
+
+<Fragment slot="before">
+
+- [Get the code](/start/#get-the-code), [get the container image](/start/#get-the-container-image) and [check the input](/start/#check-the-input), as for Slurm. The image and the input are the same files.
+- Choose a private scratch root that you can still read after the job ends. PBS deletes its own `TMPDIR` folder when the job finishes, so set `BSSW_SCRATCH_ROOT` if you want to check the result.
+- Replace `<path>` with your scratch root, and `<account>` and `<queue>` with your center's values. Leave out `-A` or `-q` if your center does not use them. Add any resource lines your center requires.
+- <span id="cleanup-timeout"></span>The default `CLEANUP_TIMEOUT` of 10 seconds equals PBS's default `kill_delay`, so `CLEANUP_TIMEOUT=5` keeps the cleanup inside it. If your queue's `kill_delay` is longer, you may raise `CLEANUP_TIMEOUT`, but keep it at least 5 seconds below that value. Under Slurm the same rule applies to `KillWait`, 30 seconds by default.
+- If you raise `WORKER_COUNT`, also add `-l select=1:ncpus=<n>` with enough CPUs for the coordinator plus every worker.
+
+</Fragment>
+
+Submit from the workflow folder, so that `pbs/baseline.pbs` is found and PBS copies the job's output file there. The `-v` list passes absolute paths, as for Slurm; if you leave them out, the script looks in the folder you submitted from (`PBS_O_WORKDIR`).
+
+<CommandLabel>From the repository root</CommandLabel>
 
 ```sh
 cd workflows/baseline-slurm-apptainer
@@ -202,13 +216,9 @@ EXPECTED_PATH="$W/expected/results.json" \
   pbs/baseline.pbs
 ```
 
-Before you run it:
+A line that ends in `,\` continues the `-v` list, so the next line starts with no spaces.
 
-- Replace `<path>` with your scratch root, and `<account>` and `<queue>` with your center's values. Leave out `-A` or `-q` if your center does not use them.
-- A line that ends in `,\` continues the `-v` list, so the next line starts with no spaces.
-- Add any resource lines your center requires.
-- <span id="cleanup-timeout"></span>The default `CLEANUP_TIMEOUT` of 10 seconds equals PBS's default `kill_delay`, so `CLEANUP_TIMEOUT=5` keeps the cleanup inside it. If your queue's `kill_delay` is longer, you may raise `CLEANUP_TIMEOUT`, but keep it at least 5 seconds below that value. Under Slurm the same rule applies to `KillWait`, 30 seconds by default.
-- If you raise `WORKER_COUNT`, also add `-l select=1:ncpus=<n>` with enough CPUs for the coordinator plus every worker.
+<Fragment slot="success">
 
 `qsub` prints the job id. Two places then hold the output:
 
@@ -222,9 +232,19 @@ Accept success only when all of these agree:
 - `result.json` in the run folder says `"status": "success"`.
 - In `events.jsonl`, `coordinator-ready` comes before every `worker-start`.
 
-A zero exit alone is not success. If the job prints a `BSSW-` ID, look it up in [Troubleshooting](/diagnostics/). A missing or malformed `PBS_JOBID`, for example when the script runs outside `qsub`, prints [BSSW-PREQ-PBS](/diagnostics/#bssw-preq-pbs).
+A zero exit alone is not success.
+
+</Fragment>
+
+<Fragment slot="fails">
+
+If the job prints a `BSSW-` ID, look it up in [Troubleshooting](/diagnostics/). A missing or malformed `PBS_JOBID`, for example when the script runs outside `qsub`, prints [BSSW-PREQ-PBS](/diagnostics/#bssw-preq-pbs).
 
 If `qdel` or the wall-time limit stops the job, the script prints [BSSW-CLEANUP-SIGNAL](/diagnostics/#bssw-cleanup-signal), stops its services and removes `result.json`. It has until the queue's `kill_delay` has passed, which is why the command above [sets `CLEANUP_TIMEOUT=5`](#cleanup-timeout); then PBS forces anything still running to stop. `qstat -x -f` shows the status of the shell PBS started the job in, not the script's exit code 78: usually 271 after `qdel`, and −29 or 271 after a wall-time stop, depending on the PBS version. The output file then has a line `=>> PBS: job killed: walltime <used> exceeded limit <limit>`.
+
+</Fragment>
+
+</RunStep>
 
 ## What varies by center
 
