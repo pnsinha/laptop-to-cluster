@@ -58,6 +58,8 @@ Page endings: each module (the tour and Modules 1 to 5) ends with Key points, se
 
 Glossary (`article.glossary`): a hairline between entries; the entry a link lands on, by its own id or a folded term's id inside it, takes the surface tint and a primary rule drawn inside its box (an outline in forced colours); each "Compose:" note is a `span.glossary__compose` on its own line, 14px sans in the muted colour.
 
+Run the example numbers its walkthrough steps (01 to 09, CSS counters on `.start-path > h2`) above each heading, in the muted 14px technical figures the big idea uses; "Can I run this?", the quick start (`#quick-start`) and "If it still fails" are not numbered, so those ids are pinned. The home page doors take a rule border at rest and the primary border with the raised surface on hover or keyboard focus of their link. A disclosure that holds a whole block (the tour's steps, the crosswalk, Milestone 2's release notes) is a small bordered control with its marker; other summaries stay as links.
+
 ## Styles
 
 `custom.css` declares the cascade layers first: `l2c-base, starlight, l2c-theme, l2c-components, l2c-utilities`. Starlight's rules sit in `starlight`, so a site rule in a later layer wins without specificity games. Then, in order: tokens (both themes, print, forced colours), the self-hosted `@font-face` rules (two of them preloaded in `astro.config.mjs`), the mapping onto Starlight's `--sl-*` properties, one block per component, utilities, and the crosswalk and cheat-sheet enhancements.
