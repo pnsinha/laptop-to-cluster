@@ -1,17 +1,17 @@
 ---
 title: "Run the example"
-description: "Get the code and the image, record your local values, submit the example job, check that it worked, and copy your results out."
+description: "Get the code, record your local values, get the image, submit the example job, check that it worked, and copy your results out."
 lastUpdated: 2026-12-04
 l2c:
   kindLine: "Hands-on · about 45 min, plus any wait for a node"
-  lede: "Get the code and the image, record your local values, submit the example job, check that it worked, and copy your results out."
+  lede: "Get the code, record your local values, get the image, submit the example job, check that it worked, and copy your results out."
 ---
 import { Aside } from '@astrojs/starlight/components';
 import CommandLabel from '../../components/CommandLabel.astro';
 import RunStep from '../../components/RunStep.astro';
 import SchedulerComparison from '../../components/SchedulerComparison.astro';
 import { SCHEDULER_VALUES } from '../scheduler-comparisons';
-import { CURRENT_RECORD_PATH } from '../current-record';
+import { CURRENT_PBS_RECORD_PATH, CURRENT_RECORD_PATH } from '../current-record';
 
 <article class="start-path" aria-label="Running the example, step by step">
 
@@ -52,6 +52,47 @@ On a PBS cluster, follow this page through [Check the input](#check-the-input), 
 
 New to this guide? The [five-minute tour](/guide/tour/) says who it is for and what you need before you run anything. This page stays focused on running the example.
 
+## Quick start {#quick-start}
+
+<RunStep>
+
+<Fragment slot="before">
+
+You know your account, partition and a private scratch root (see [Record your local values](#record-your-local-values)), and your login node can build images with Apptainer. Replace `<account>`, `<partition>` and `<path>` with your values, leaving out `--account` or `--partition` if your center sets a default.
+
+</Fragment>
+
+Four commands: get the code, build the image, check the input, submit the job.
+
+<CommandLabel>On a login node</CommandLabel>
+
+```sh
+git clone --branch @release https://github.com/hpc-native/laptop-to-cluster.git && cd laptop-to-cluster/workflows/baseline-slurm-apptainer
+container/acquire.sh
+(cd inputs && sha256sum -c tasks.json.sha256)
+sbatch --account=<account> --partition=<partition> \
+  --export=ALL,BSSW_SCRATCH_ROOT=<path>,\
+IMAGE_PATH=$PWD/container/baseline.sif,\
+INPUT_PATH=$PWD/inputs/tasks.json,\
+INPUT_SHA256_FILE=$PWD/inputs/tasks.json.sha256,\
+EXPECTED_PATH=$PWD/expected/results.json \
+  slurm/baseline.sbatch
+```
+
+<Fragment slot="success">
+
+`sbatch` prints `Submitted batch job` and your job id. Then [wait for the job](#wait-for-the-job) and [check that it worked](#check-that-it-worked).
+
+</Fragment>
+
+<Fragment slot="fails">
+
+Take the steps below one at a time, starting with [Get the code](#get-the-code). Each says what success looks like and what to do if it fails.
+
+</Fragment>
+
+</RunStep>
+
 ## Get the code
 
 <RunStep>
@@ -89,6 +130,27 @@ Use the script in the release you cloned; do not rebuild it from the excerpts in
 
 </Aside>
 
+## Record your local values
+
+Write these down first: the checks below and the submit command use them. If a command prints nothing, ask your center's support.
+
+First, the values the scheduler needs. Each scheduler's column says how to find the value there:
+
+<SchedulerComparison label="Scheduler values to record" taskHeading="Value" rows={SCHEDULER_VALUES} />
+
+The PBS commands for finding these values (`qstat -Q`, `qstat -Qf` and `pbsnodes -a`) and the PBS memory form come from the PBS Professional documentation and are Designed, not run; your center's PBS setup may differ. The PBS template itself is Tested on ALCF Polaris.
+
+Then the workflow's own values, which are the same under both schedulers:
+
+| Value | What it is | How to find it |
+|---|---|---|
+| Apptainer module | How the compute nodes provide the runtime | `module spider apptainer`, or your center's software guide |
+| Scratch root (`BSSW_SCRATCH_ROOT`) | A private directory that outlives the job, under which the job makes its `bssw-<job id>` run folder | Your center's storage guide. Set it explicitly; do not rely on the fallback to `/tmp` |
+| Image and input paths | Absolute paths to the image, the input, and the expected results | The files you prepare in "Get the container image" and "Check the input"; "Submit the job" shows where they go |
+| Worker and task counts | How many workers run, and how many tasks they share | The defaults are 2 workers and 4 tasks (`WORKER_COUNT`, `TASK_COUNT`). `TASK_COUNT` must equal the number of tasks in `inputs/tasks.json` |
+| Readiness timeout | The limit on each of the two waits in the [readiness gate](/about/glossary/#readiness-gate), and on each worker's run | The default is 30 seconds (`READINESS_TIMEOUT`, 1 to 300) |
+| Tunnel or accelerator request | Needed only if you extend the example | Your center's documentation. The example uses neither |
+
 ## Check the prerequisites
 
 Two checks before you build anything: the runtime on a compute node, and a folder the job can write to.
@@ -97,7 +159,7 @@ Two checks before you build anything: the runtime on a compute node, and a folde
 
 <Fragment slot="before">
 
-A compute node can provide software differently from the login node, so check there. Use your account and partition (the next section, [Record your local values](#record-your-local-values), says how to find them), or leave out `--account` or `--partition` if your center sets a default.
+A compute node can provide software differently from the login node, so check there. Use the account and partition you recorded, or leave out `--account` or `--partition` if your center sets a default.
 
 </Fragment>
 
@@ -159,27 +221,6 @@ Choose a folder your center's storage guide says you may write to. If the job's 
 
 </RunStep>
 
-## Record your local values
-
-Write these down before you submit. If a command prints nothing, ask your center's support.
-
-First, the values the scheduler needs. Each scheduler's column says how to find the value there:
-
-<SchedulerComparison label="Scheduler values to record" taskHeading="Value" rows={SCHEDULER_VALUES} />
-
-The PBS commands for finding these values (`qstat -Q`, `qstat -Qf` and `pbsnodes -a`) and the PBS memory form come from the PBS Professional documentation and are Designed, not run; your center's PBS setup may differ. The PBS template itself is Tested on ALCF Polaris.
-
-Then the workflow's own values, which are the same under both schedulers:
-
-| Value | What it is | How to find it |
-|---|---|---|
-| Apptainer module | How the compute nodes provide the runtime | `module spider apptainer`, or your center's software guide |
-| Scratch root (`BSSW_SCRATCH_ROOT`) | A private directory that outlives the job, under which the job makes its `bssw-<job id>` run folder | Your center's storage guide. Set it explicitly; do not rely on the fallback to `/tmp` |
-| Image and input paths | Absolute paths to the image, the input, and the expected results | The files you prepare in the next two sections; "Submit the job" shows where they go |
-| Worker and task counts | How many workers run, and how many tasks they share | The defaults are 2 workers and 4 tasks (`WORKER_COUNT`, `TASK_COUNT`). `TASK_COUNT` must equal the number of tasks in `inputs/tasks.json` |
-| Readiness timeout | The limit on each of the two waits in the [readiness gate](/about/glossary/#readiness-gate), and on each worker's run | The default is 30 seconds (`READINESS_TIMEOUT`, 1 to 300) |
-| Tunnel or accelerator request | Needed only if you extend the example | Your center's documentation. The example uses neither |
-
 ## Get the container image
 
 <RunStep stack>
@@ -208,7 +249,7 @@ The script's last line is `Acquired immutable OCI source and recorded SIF SHA-25
 
 If a check in the script fails, it prints a `BSSW-PREQ-*` or `BSSW-INTEGRITY-*` ID; look it up in [Troubleshooting](/diagnostics/).
 
-Some centers do not allow an unprivileged `apptainer build`. On the Apptainer used for the [October 2026 test](/applicability/m2-baseline-anvil-2026-10/), this script could not build the image without extra privileges, and the test used the earlier build with the same digest. If the build fails with an Apptainer error rather than a BSSW ID, build `container/Apptainer.def` where you have privileges (or ask your center's support), copy the `.sif` file into `container/`, and create `container/baseline.sif.sha256` with your SHA-256 tool.
+Some centers do not allow an unprivileged `apptainer build`. If the build fails with an Apptainer error rather than a BSSW ID, build `container/Apptainer.def` where you have privileges (or ask your center's support), copy the `.sif` file into `container/`, and create `container/baseline.sif.sha256` with your SHA-256 tool.
 
 </Fragment>
 
@@ -395,7 +436,7 @@ Use [Troubleshooting](/diagnostics/) to match the ID or symptom you see. If no e
 
 ## How we know this works {#how-we-know-heading}
 
-The example workflow has a published test record: what ran, where it ran, and what it checked. <a href={CURRENT_RECORD_PATH}>Read the full test record</a>.
+The example workflow has two published test records, each saying what ran, where it ran, and what it checked: <a href={CURRENT_RECORD_PATH}>Slurm on Purdue Anvil</a> and <a href={CURRENT_PBS_RECORD_PATH}>PBS on ALCF Polaris</a>.
 
 </section>
 
@@ -417,7 +458,7 @@ The example workflow has a published test record: what ran, where it ran, and wh
 <summary>Review source roles and citations</summary>
 <ul>
 <li data-authority="project-decision"><strong>Project decision:</strong> Prerequisite and adaptation sequence for the single-node baseline. <cite>Milestone 1 bounded workflow</cite></li>
-<li data-authority="project-decision"><strong>Why the October 2026 test applies to this release:</strong> the Slurm job in this release is identical to the tested v0.1.0 revision: <code>slurm/baseline.sbatch</code> and the files in <code>bin/</code>, <code>container/</code>, <code>inputs/</code> and <code>expected/</code> are unchanged. The PBS template <code>pbs/baseline.pbs</code> (Tested on ALCF Polaris), two PBS entries in <code>diagnostics.json</code> and an updated README came in v0.3.0; v0.3.1 changes no file in the workflow folder. <cite>Release notes, v0.3.0 and v0.3.1</cite></li>
+<li data-authority="project-decision"><strong>Why the October 2026 test applies to this release:</strong> the Slurm job in this release is identical to the tested v0.1.0 revision: <code>slurm/baseline.sbatch</code> and the files in <code>bin/</code>, <code>container/</code>, <code>inputs/</code> and <code>expected/</code> are unchanged. The PBS template <code>pbs/baseline.pbs</code> (Tested on ALCF Polaris), two PBS entries in <code>diagnostics.json</code> and an updated README came in v0.3.0; v0.3.1 changes no file in the workflow folder. On the Apptainer used for the <a href="/applicability/m2-baseline-anvil-2026-10/">October 2026 test</a>, this script could not build the image without extra privileges, and the test used the earlier build with the same digest. <cite>Release notes, v0.3.0 and v0.3.1</cite></li>
 <li data-authority="official-docs"><strong>Slurm documentation:</strong> the job id <code>sbatch</code> prints, checking and cancelling jobs, the partition summary <code>sinfo -s</code> prints, and a shell in a job with <code>srun --pty</code>. <cite><a href="https://slurm.schedmd.com/sbatch.html">sbatch</a>, <a href="https://slurm.schedmd.com/squeue.html">squeue</a>, <a href="https://slurm.schedmd.com/sacct.html">sacct</a>, <a href="https://slurm.schedmd.com/scancel.html">scancel</a>, <a href="https://slurm.schedmd.com/sinfo.html">sinfo</a> and <a href="https://slurm.schedmd.com/srun.html">srun</a> manual pages</cite></li>
 </ul>
 <p>Documentation read on 2026-12-02 (sinfo and squeue on 2026-12-03). Project-adopted practices and project decisions are not BSSw Fellowship Program requirements.</p>
